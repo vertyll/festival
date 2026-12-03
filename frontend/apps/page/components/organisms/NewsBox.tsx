@@ -8,16 +8,15 @@ import { useFormatter, useTranslations } from "use-intl";
 
 const ImageBox = styled.div`
   background-color: var(--main-white-smoke-color);
-  padding: 30px 10px;
-  height: 350px;
-  width: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  aspect-ratio: 4 / 3;
   position: relative;
 
   @media screen and (min-width: 480px) {
+    flex: none;
+    aspect-ratio: auto;
+    padding: 30px 10px;
     width: 250px;
+    height: 350px;
   }
 
   @media screen and (min-width: 985px) {
@@ -29,11 +28,16 @@ const Wrapper = styled(Link)`
   background-color: var(--main-white-smoke-color);
   box-shadow: var(--default-box-shadow);
   display: flex;
+  flex-direction: column;
   gap: 10px;
-  padding-right: 10px;
   text-decoration: none;
   color: inherit;
   position: relative;
+
+  @media screen and (min-width: 480px) {
+    flex-direction: row;
+    padding-right: 10px;
+  }
 
   &:hover ${HoverText} {
     display: block;
@@ -43,6 +47,11 @@ const Wrapper = styled(Link)`
 const InfoWrapper = styled.div`
   display: flex;
   flex-direction: column;
+  padding: 0 10px 10px;
+
+  @media screen and (min-width: 480px) {
+    padding: 0;
+  }
 `;
 
 const NewsDate = styled.div`
@@ -64,7 +73,13 @@ export default function NewsBox({ news }: Readonly<{ news: News }>) {
   return (
     <Wrapper href={`/news/${news.id}`}>
       <ImageBox>
-        <Image src={news.images[0] ?? "/images/no-image-found.webp"} alt="" fill sizes="350px" fit="cover" />
+        <Image
+          src={news.images[0] ?? "/images/no-image-found.webp"}
+          alt=""
+          fill
+          sizes="(min-width: 985px) 350px, (min-width: 480px) 250px, 100vw"
+          fit="cover"
+        />
       </ImageBox>
       <InfoWrapper>
         <NewsDate>
