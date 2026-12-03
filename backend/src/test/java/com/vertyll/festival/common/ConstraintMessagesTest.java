@@ -33,6 +33,10 @@ class ConstraintMessagesTest {
 
     @Test
     void everyConstraintMessageIsTranslationKey() throws IOException {
+        assertThat(constraintMessages()).contains(MessageKeys.REQUIRED).isSubsetOf(translationKeys());
+    }
+
+    private static Set<String> constraintMessages() {
         Set<String> messages = new TreeSet<>();
         for (JavaClass javaClass : new ClassFileImporter().withImportOption(new ImportOption.DoNotIncludeTests())
             .importPackages("com.vertyll.festival")) {
@@ -47,8 +51,7 @@ class ConstraintMessagesTest {
                 }
             }
         }
-
-        assertThat(messages).contains(MessageKeys.REQUIRED).isSubsetOf(translationKeys());
+        return messages;
     }
 
     private static boolean isConfigurationProperties(JavaClass javaClass) {

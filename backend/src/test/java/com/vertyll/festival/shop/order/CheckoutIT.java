@@ -65,16 +65,7 @@ class CheckoutIT {
         CountDownLatch start = new CountDownLatch(1);
         List<Callable<Boolean>> attempts = new ArrayList<>();
         for (int i = 0; i < 20; i++) {
-            String customerId = "klient-" + i;
-            attempts.add(() -> {
-                start.await();
-                try {
-                    orders.place(customerId, orderOf(mug, Map.of(), 1));
-                    return true;
-                } catch (InsufficientStockException _) {
-                    return false;
-                }
-            });
+            attempts.add(attemptToOrder(start, "klient-" + i, mug));
         }
 
         List<Boolean> results = new ArrayList<>();
@@ -206,6 +197,18 @@ class CheckoutIT {
 
         assertThatThrownBy(() -> orders.place("klient", request)).isInstanceOf(InsufficientStockException.class);
         assertThat(stockOf(badge)).containsExactly(3);
+    }
+
+    private Callable<Boolean> attemptToOrder(CountDownLatch start, String customerId, ObjectId productId) {
+        return () -> {
+            start.await();
+            try {
+                orders.place(customerId, orderOf(productId, Map.of(), 1));
+                return true;
+            } catch (InsufficientStockException _) {
+                return false;
+            }
+        };
     }
 
     private ObjectId insertProduct(String name, String price, List<Document> options, List<Document> variants) {
