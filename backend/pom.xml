@@ -26,7 +26,6 @@
         <lombok.version>1.18.48</lombok.version>
         <mapstruct.version>1.6.3</mapstruct.version>
         <aws-sdk.version>2.60.0</aws-sdk.version>
-        <mongodb.version>5.15.0</mongodb.version>
         <jspecify.version>1.0.1</jspecify.version>
         <archunit.version>1.5.1</archunit.version>
         <testcontainers.version>2.0.5</testcontainers.version>
