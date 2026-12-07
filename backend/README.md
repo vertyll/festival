@@ -68,7 +68,9 @@ Redis commands and connections have `spring.data.redis.timeout` and `connect-tim
 ./mvnw verify           # Spotless, PMD, SpotBugs and the tests
 ```
 
-The tests start MongoDB and Redis with Testcontainers, so Docker or Podman must be running.
+The tests start MongoDB and Redis with Testcontainers, so Docker or Podman must be running. Their images are named in
+`TestcontainersConfiguration`, at the tags `docker-compose.local.yml` and the cluster run; a version change updates all
+three.
 
 ## Production
 
