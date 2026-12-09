@@ -12,14 +12,14 @@
   "dependencies": {
     "@festival/shared": "workspace:*",
     "@tailwindcss/postcss": "4.3.5",
-    "next": "16.5.0",
+    "next": "16.5.1",
     "postcss": "8.5.34",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-sortablejs": "6.1.4",
     "sortablejs": "1.15.7",
     "tailwindcss": "4.3.5",
-    "use-intl": "4.15.1"
+    "use-intl": "4.16.1"
   },
   "devDependencies": {
     "@types/sortablejs": "1.15.9"
