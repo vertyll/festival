@@ -24,7 +24,7 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
         <mapstruct.version>1.6.3</mapstruct.version>
-        <aws-sdk.version>2.60.1</aws-sdk.version>
+        <aws-sdk.version>2.60.3</aws-sdk.version>
         <archunit.version>1.5.1</archunit.version>
         <icu4j.version>79.1</icu4j.version>
         <poi.version>6.0.0</poi.version>
@@ -37,7 +37,7 @@
         <spotbugs.version>4.10.5</spotbugs.version>
         <findsecbugs.version>1.14.0</findsecbugs.version>
         <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
-        <eclipse-jdt.version>4.41</eclipse-jdt.version>
+        <eclipse-jdt.version>4.42</eclipse-jdt.version>
 
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
         <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
