@@ -13,7 +13,7 @@ import org.testcontainers.mongodb.MongoDBContainer;
 public class TestcontainersConfiguration {
 
     // Kept equal to docker-compose.local.yml and the deployment.
-    public static final String MONGO_IMAGE = "mongo:9.0.8";
+    public static final String MONGO_IMAGE = "mongo:9.0.9";
     public static final String REDIS_IMAGE = "redis:8.12.2-alpine";
 
     @Bean
