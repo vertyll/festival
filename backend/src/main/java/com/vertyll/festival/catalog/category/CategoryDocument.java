@@ -10,11 +10,11 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import com.vertyll.festival.common.LocalizedText;
 
-@Document("categories")
+@Document("category")
 record CategoryDocument(
     @Id ObjectId id,
     LocalizedText name,
-    @Indexed(name = "idx_categories_parent_id") @Nullable ObjectId parentId,
+    @Indexed(name = "idx_category_parent_id") @Nullable ObjectId parentId,
     Instant createdAt,
     Instant updatedAt
 ) {

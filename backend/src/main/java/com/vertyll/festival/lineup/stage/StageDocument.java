@@ -8,7 +8,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import com.vertyll.festival.common.LocalizedText;
 
-@Document("stages")
+@Document("stage")
 record StageDocument(@Id ObjectId id, LocalizedText name, Instant createdAt, Instant updatedAt) {
 
     static StageDocument create(StageRequest request, Instant now) {

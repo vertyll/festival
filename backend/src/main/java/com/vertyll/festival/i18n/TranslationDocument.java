@@ -7,7 +7,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import com.vertyll.festival.common.LocalizedText;
 
-@Document("translations")
+@Document("translation")
 record TranslationDocument(
     @Id String key,
     LocalizedText messages,

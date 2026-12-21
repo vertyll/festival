@@ -213,7 +213,7 @@ class CheckoutIT {
 
     private ObjectId insertProduct(String name, String price, List<Document> options, List<Document> variants) {
         ObjectId id = new ObjectId();
-        mongo.getCollection("products")
+        mongo.getCollection("product")
             .insertOne(
                 new Document("_id", id).append("name", localized(name))
                     .append("description", null)
@@ -229,7 +229,7 @@ class CheckoutIT {
     }
 
     private List<Integer> stockOf(ObjectId productId) {
-        Document product = mongo.findOne(query(where("_id").is(productId)), Document.class, "products");
+        Document product = mongo.findOne(query(where("_id").is(productId)), Document.class, "product");
         assertThat(product).isNotNull();
         return product.getList("variants", Document.class)
             .stream()

@@ -13,13 +13,13 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import com.vertyll.festival.common.LocalizedText;
 
-@Document("artists")
+@Document("artist")
 record ArtistDocument(
     @Id ObjectId id,
     String name,
     @Nullable LocalizedText description,
     List<String> images,
-    @Indexed(name = "idx_artists_stage_id") @Nullable ObjectId stageId,
+    @Indexed(name = "idx_artist_stage_id") @Nullable ObjectId stageId,
     @Nullable LocalDate concertDate,
     @Nullable LocalTime concertTime,
     Instant createdAt,

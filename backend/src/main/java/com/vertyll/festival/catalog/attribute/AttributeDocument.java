@@ -10,7 +10,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import com.vertyll.festival.catalog.OptionValue;
 import com.vertyll.festival.common.LocalizedText;
 
-@Document("attributes")
+@Document("attribute")
 record AttributeDocument(
     @Id ObjectId id,
     LocalizedText name,

@@ -17,13 +17,13 @@ import com.vertyll.festival.common.InvalidRequestException;
 import com.vertyll.festival.common.LocalizedText;
 import com.vertyll.festival.common.MessageKeys;
 
-@Document("products")
+@Document("product")
 record ProductDocument(
     @Id ObjectId id,
     LocalizedText name,
     @Nullable LocalizedText description,
     BigDecimal price,
-    @Indexed(name = "idx_products_category_id") @Nullable ObjectId categoryId,
+    @Indexed(name = "idx_product_category_id") @Nullable ObjectId categoryId,
     List<String> images,
     List<ProductOption> options,
     List<ProductVariant> variants,

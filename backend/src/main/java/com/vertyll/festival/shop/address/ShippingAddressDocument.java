@@ -7,6 +7,6 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import com.vertyll.festival.shop.ShippingDetails;
 
-@Document("shipping_addresses")
+@Document("shipping_address")
 record ShippingAddressDocument(@Id String customerId, ShippingDetails details, Instant updatedAt) {
 }

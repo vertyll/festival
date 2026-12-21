@@ -17,8 +17,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @IntegrationTest
 class MongoIndexesIT {
 
-    private static final String WISHLIST = "wishlist_items";
-    private static final String ORDERS = "orders";
+    private static final String WISHLIST = "wishlist_item";
+    private static final String ORDERS = "order";
 
     @Autowired
     MongoTemplate mongo;
@@ -45,23 +45,21 @@ class MongoIndexesIT {
         assertThat(indexes(WISHLIST)).extracting(index -> index.getString("name"))
             .containsExactlyInAnyOrder(
                 "_id_",
-                "uk_wishlist_items_customer_id_product_id",
-                "idx_wishlist_items_product_id"
+                "uk_wishlist_item_customer_id_product_id",
+                "idx_wishlist_item_product_id"
             );
         assertThat(indexes(WISHLIST)).filteredOn(index -> index.getString("name").startsWith("uk_"))
             .singleElement()
             .satisfies(index -> assertThat(index.getBoolean("unique")).isTrue());
         assertThat(indexes(ORDERS)).extracting(index -> index.getString("name"))
-            .containsExactlyInAnyOrder("_id_", "idx_orders_customer_id_created_at");
+            .containsExactlyInAnyOrder("_id_", "idx_order_customer_id_created_at");
     }
 
     @Test
     void everyDeclaredIndexIsCreatedAtStartUp() {
-        assertThat(indexes("categories")).extracting(index -> index.getString("name"))
-            .contains("idx_categories_parent_id");
-        assertThat(indexes("products")).extracting(index -> index.getString("name"))
-            .contains("idx_products_category_id");
-        assertThat(indexes("artists")).extracting(index -> index.getString("name")).contains("idx_artists_stage_id");
+        assertThat(indexes("category")).extracting(index -> index.getString("name")).contains("idx_category_parent_id");
+        assertThat(indexes("product")).extracting(index -> index.getString("name")).contains("idx_product_category_id");
+        assertThat(indexes("artist")).extracting(index -> index.getString("name")).contains("idx_artist_stage_id");
     }
 
     private List<Document> indexes(String collection) {
