@@ -12,6 +12,7 @@ import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import com.vertyll.festival.common.LocalizedText;
+import com.vertyll.festival.common.ObjectReference;
 
 @Document("artist")
 record ArtistDocument(
@@ -36,7 +37,7 @@ record ArtistDocument(
             request.name(),
             request.description(),
             request.images(),
-            request.stageId(),
+            ObjectReference.idOf(request.stage()),
             request.concertDate(),
             request.concertTime(),
             now,
@@ -50,7 +51,7 @@ record ArtistDocument(
             request.name(),
             request.description(),
             request.images(),
-            request.stageId(),
+            ObjectReference.idOf(request.stage()),
             request.concertDate(),
             request.concertTime(),
             createdAt,

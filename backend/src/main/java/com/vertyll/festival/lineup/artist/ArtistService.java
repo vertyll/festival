@@ -14,6 +14,7 @@ import com.vertyll.festival.common.InvalidRequestException;
 import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.MongoQueries;
 import com.vertyll.festival.common.NotFoundException;
+import com.vertyll.festival.common.ObjectReference;
 import com.vertyll.festival.common.Reference;
 import com.vertyll.festival.lineup.stage.StageDeletedEvent;
 import com.vertyll.festival.lineup.stage.StageService;
@@ -53,13 +54,13 @@ class ArtistService {
     }
 
     ArtistResponse create(ArtistRequest request) {
-        requireStageExists(request.stageId());
+        requireStageExists(ObjectReference.idOf(request.stage()));
         return mapper.toResponse(repository.insert(ArtistDocument.create(request, clock.instant())));
     }
 
     ArtistResponse update(ObjectId id, ArtistRequest request) {
         ArtistDocument current = get(id);
-        requireStageExists(request.stageId());
+        requireStageExists(ObjectReference.idOf(request.stage()));
         return mapper.toResponse(repository.save(current.update(request, clock.instant())));
     }
 

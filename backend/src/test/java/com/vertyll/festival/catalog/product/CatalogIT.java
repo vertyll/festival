@@ -42,7 +42,7 @@ class CatalogIT {
                   "name": {"pl": "Koszulka festiwalowa", "en": "Festival T-shirt"},
                   "description": null,
                   "price": 79.90,
-                  "categoryId": "%s",
+                  "category": {"id": "%s"},
                   "images": ["https://media.example.com/uploads/a.webp"],
                   "options": [{
                     "code": "size",
@@ -80,7 +80,7 @@ class CatalogIT {
                   "name": {"pl": "Bluza", "en": "Hoodie"},
                   "description": {"pl": "Ciepła", "en": "Warm"},
                   "price": 129.00,
-                  "categoryId": null,
+                  "category": null,
                   "images": ["https://media.example.com/uploads/b.webp"],
                   "options": [{
                     "code": "size",
@@ -110,7 +110,7 @@ class CatalogIT {
                   "name": {"pl": "Bluza", "en": "Hoodie"},
                   "description": {"pl": "Ciepła", "en": "Warm"},
                   "price": 129.00,
-                  "categoryId": null,
+                  "category": null,
                   "images": ["https://media.example.com/uploads/b.webp"],
                   "options": [{
                     "code": "size",
@@ -159,7 +159,7 @@ class CatalogIT {
         mvc.perform(asAdmin(post("/api/admin/products")).content("""
                 {
                   "name": {"pl": "Czapka", "en": "Cap"}, "description": null, "price": 10.00,
-                  "categoryId": null, "images": [],
+                  "category": null, "images": [],
                   "options": [{
                     "code": "color",
                     "name": {"pl": "Kolor", "en": "Colour"},
@@ -182,7 +182,7 @@ class CatalogIT {
         mvc.perform(asAdmin(post("/api/admin/products")).content("""
                 {
                   "name": {"pl": "Czapka", "en": "Cap"}, "description": null, "price": 10.00,
-                  "categoryId": null, "images": [],
+                  "category": null, "images": [],
                   "options": [{
                     "code": "color",
                     "name": {"pl": "Kolor", "en": "Colour"},
@@ -203,7 +203,7 @@ class CatalogIT {
         mvc.perform(asAdmin(post("/api/admin/products")).content("""
                 {
                   "name": {"pl": "Czapka", "en": "Cap"}, "description": null, "price": 100000000.00,
-                  "categoryId": null, "images": [], "options": [],
+                  "category": null, "images": [], "options": [],
                   "variants": [{"valueCodes": [], "stock": 1000001}]
                 }
                 """))
@@ -258,8 +258,8 @@ class CatalogIT {
     }
 
     private static String category(String name, @Nullable String parentId) {
-        return "{\"name\":{\"pl\":\"%s\",\"en\":\"%s (en)\"},\"parentId\":%s}"
-            .formatted(name, name, parentId == null ? "null" : "\"" + parentId + "\"");
+        return "{\"name\":{\"pl\":\"%s\",\"en\":\"%s (en)\"},\"parent\":%s}"
+            .formatted(name, name, parentId == null ? "null" : "{\"id\":\"" + parentId + "\"}");
     }
 
     private static MockHttpServletRequestBuilder asAdmin(MockHttpServletRequestBuilder request) {

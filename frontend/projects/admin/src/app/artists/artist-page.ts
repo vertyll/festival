@@ -63,10 +63,10 @@ export class ArtistPage {
     id: this.id,
     form: this.form,
     nameOf: ({ name }) => name,
-    fill: ({ name, stageId, concertDate, concertTime, images, description }) =>
+    fill: ({ name, stage, concertDate, concertTime, images, description }) =>
       this.form.setValue({
         name,
-        stageId: stageId ?? '',
+        stageId: stage?.id ?? '',
         concertDate,
         concertTime,
         images,
@@ -74,7 +74,7 @@ export class ArtistPage {
       }),
     request: () => {
       const { stageId, description, ...rest } = this.form.getRawValue();
-      return { ...rest, stageId: stageId || null, description: orNone(description) };
+      return { ...rest, stage: stageId ? { id: stageId } : null, description: orNone(description) };
     },
   });
 

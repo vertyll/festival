@@ -79,7 +79,7 @@ class OrderService {
         Map<CartKey, Integer> cart = items.stream()
             .collect(
                 Collectors.toMap(
-                    item -> new CartKey(item.productId(), item.selectedOptions()),
+                    item -> new CartKey(item.product().id(), item.selectedOptions()),
                     PlaceOrderRequest.Item::quantity,
                     Integer::sum,
                     LinkedHashMap::new

@@ -14,13 +14,13 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
-import org.bson.types.ObjectId;
 import org.jspecify.annotations.Nullable;
 
 import com.vertyll.festival.catalog.OptionValueRequest;
 import com.vertyll.festival.common.LocalizedLength;
 import com.vertyll.festival.common.LocalizedText;
 import com.vertyll.festival.common.MessageKeys;
+import com.vertyll.festival.common.ObjectReference;
 import com.vertyll.festival.common.ValidationLimits;
 import com.vertyll.festival.media.MediaUrl;
 
@@ -35,7 +35,7 @@ record ProductRequest(
         value = ValidationLimits.MAX_PRICE,
         message = MessageKeys.TOO_LARGE
     ) @Digits(integer = 12, fraction = 2, message = MessageKeys.PRICE_INVALID) BigDecimal price,
-    @Nullable ObjectId categoryId,
+    @Nullable @Valid ObjectReference category,
     @Size(max = ValidationLimits.MAX_IMAGES, message = MessageKeys.TOO_MANY_IMAGES) List<@MediaUrl String> images,
     @Size(
         max = ValidationLimits.MAX_PRODUCT_OPTIONS,

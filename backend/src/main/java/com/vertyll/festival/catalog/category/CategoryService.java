@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import com.vertyll.festival.common.LocalizedText;
 import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.NotFoundException;
+import com.vertyll.festival.common.ObjectReference;
 import com.vertyll.festival.common.Reference;
 
 import lombok.RequiredArgsConstructor;
@@ -47,14 +48,14 @@ public class CategoryService {
 
     CategoryResponse create(CategoryRequest request) {
         ObjectId id = new ObjectId();
-        tree().validateParent(id, request.parentId());
+        tree().validateParent(id, ObjectReference.idOf(request.parent()));
         CategoryDocument saved = repository.insert(CategoryDocument.create(id, request, clock.instant()));
         return toResponse(saved, tree());
     }
 
     CategoryResponse update(ObjectId id, CategoryRequest request) {
         CategoryDocument current = get(id);
-        tree().validateParent(id, request.parentId());
+        tree().validateParent(id, ObjectReference.idOf(request.parent()));
         CategoryDocument saved = repository.save(current.update(request, clock.instant()));
         return toResponse(saved, tree());
     }

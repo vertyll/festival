@@ -16,6 +16,7 @@ import com.vertyll.festival.catalog.OptionValue;
 import com.vertyll.festival.common.InvalidRequestException;
 import com.vertyll.festival.common.LocalizedText;
 import com.vertyll.festival.common.MessageKeys;
+import com.vertyll.festival.common.ObjectReference;
 
 @Document("product")
 record ProductDocument(
@@ -48,7 +49,7 @@ record ProductDocument(
             request.name(),
             request.description(),
             request.price(),
-            request.categoryId(),
+            ObjectReference.idOf(request.category()),
             request.images(),
             options,
             ProductVariants.validate(options, variants),
@@ -68,7 +69,7 @@ record ProductDocument(
             request.name(),
             request.description(),
             request.price(),
-            request.categoryId(),
+            ObjectReference.idOf(request.category()),
             request.images(),
             options,
             ProductVariants.validate(options, variants),

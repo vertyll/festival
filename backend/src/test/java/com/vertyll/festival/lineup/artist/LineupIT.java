@@ -49,7 +49,7 @@ class LineupIT {
 
         mvc.perform(asAdmin(get("/api/admin/artists/" + artist)))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.stageId").isEmpty());
+            .andExpect(jsonPath("$.stage").isEmpty());
         mvc.perform(get("/api/artists/" + artist)).andExpect(status().isOk());
     }
 
@@ -61,7 +61,7 @@ class LineupIT {
 
     private static String artist(String stageId) {
         return """
-                {"name": "Artysta", "description": null, "images": [], "stageId": "%s",
+                {"name": "Artysta", "description": null, "images": [], "stage": {"id": "%s"},
                  "concertDate": "2027-07-01", "concertTime": "21:00"}
                 """.formatted(stageId);
     }

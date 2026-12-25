@@ -48,7 +48,7 @@ export class CategoryPage {
     fill: ({ name, parent }) => this.form.setValue({ name, parentId: parent?.id ?? '' }),
     request: () => {
       const { name, parentId } = this.form.getRawValue();
-      return { name, parentId: parentId || null };
+      return { name, parent: parentId ? { id: parentId } : null };
     },
   });
 

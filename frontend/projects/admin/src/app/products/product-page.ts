@@ -99,10 +99,10 @@ export class ProductPage {
     this.form.setControl('variants', new FormArray(variantGroupsFor(options, this.form.controls.variants.controls)));
   }
 
-  private fill({ name, categoryId, price: amount, description, images, options, variants }: AdminProduct): void {
+  private fill({ name, category, price: amount, description, images, options, variants }: AdminProduct): void {
     this.form.patchValue({
       name,
-      categoryId: categoryId ?? '',
+      categoryId: category?.id ?? '',
       price: amount.toFixed(2),
       description: description ?? NO_TEXT,
       images,
@@ -116,7 +116,7 @@ export class ProductPage {
     const { categoryId, price: amount, description, ...rest } = this.form.getRawValue();
     return {
       ...rest,
-      categoryId: categoryId || null,
+      category: categoryId ? { id: categoryId } : null,
       price: decimalOf(amount),
       description: orNone(description),
       variants: variantsOf(this.form.controls.variants.controls),

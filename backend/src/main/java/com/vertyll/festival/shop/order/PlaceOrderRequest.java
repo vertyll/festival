@@ -11,9 +11,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-import org.bson.types.ObjectId;
-
 import com.vertyll.festival.common.MessageKeys;
+import com.vertyll.festival.common.ObjectReference;
 import com.vertyll.festival.common.ValidationLimits;
 import com.vertyll.festival.shop.ShippingDetailsRequest;
 
@@ -32,7 +31,7 @@ record PlaceOrderRequest(
     }
 
     record Item(
-        @NotNull(message = MessageKeys.REQUIRED) ObjectId productId,
+        @NotNull(message = MessageKeys.REQUIRED) @Valid ObjectReference product,
         @Size(
             max = ValidationLimits.MAX_PRODUCT_OPTIONS,
             message = MessageKeys.TOO_MANY_PRODUCT_OPTIONS

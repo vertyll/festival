@@ -115,7 +115,7 @@ export class CartPage {
     }
     const items = this.cart
       .items()
-      .map(({ productId, selectedOptions, quantity }) => ({ productId, selectedOptions, quantity }));
+      .map(({ productId, selectedOptions, quantity }) => ({ product: { id: productId }, selectedOptions, quantity }));
     const request: PlaceOrderRequest = { shipping: this.form.getRawValue(), items };
     this.placing.set(true);
     this.http

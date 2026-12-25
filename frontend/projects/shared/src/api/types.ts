@@ -4,6 +4,11 @@ export type Language = (typeof LANGUAGES)[number];
 
 export type LocalizedText = Readonly<Record<Language, string>>;
 
+/** Another object, named by its id alone. */
+export interface ObjectReference {
+  id: string;
+}
+
 export interface Reference {
   id: string;
   name: LocalizedText;
@@ -34,7 +39,7 @@ export interface Artist {
   name: string;
   description: LocalizedText | null;
   images: string[];
-  stageId: string | null;
+  stage: ObjectReference | null;
   concertDate: string | null;
   concertTime: string | null;
   createdAt: string;
@@ -55,7 +60,7 @@ export interface ArtistRequest {
   name: string;
   description: LocalizedText | null;
   images: string[];
-  stageId: string | null;
+  stage: ObjectReference | null;
   concertDate: string | null;
   concertTime: string | null;
 }
@@ -98,7 +103,7 @@ export interface Category {
 
 export interface CategoryRequest {
   name: LocalizedText;
-  parentId: string | null;
+  parent: ObjectReference | null;
 }
 
 export interface OptionValue {
@@ -158,7 +163,7 @@ export interface AdminProduct {
   name: LocalizedText;
   description: LocalizedText | null;
   price: number;
-  categoryId: string | null;
+  category: ObjectReference | null;
   images: string[];
   options: ProductOption[];
   variants: ProductVariant[];
@@ -170,7 +175,7 @@ export interface ProductRequest {
   name: LocalizedText;
   description: LocalizedText | null;
   price: number;
-  categoryId: string | null;
+  category: ObjectReference | null;
   images: string[];
   options: ProductOption[];
   variants: ProductVariant[];
@@ -242,7 +247,7 @@ export interface Order {
 export type SelectedOptions = Record<string, string>;
 
 export interface OrderItemRequest {
-  productId: string;
+  product: ObjectReference;
   selectedOptions: SelectedOptions;
   quantity: number;
 }

@@ -21,6 +21,7 @@ import com.vertyll.festival.common.InvalidRequestException;
 import com.vertyll.festival.common.LocalizedText;
 import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.NotFoundException;
+import com.vertyll.festival.common.ObjectReference;
 import com.vertyll.festival.common.Reference;
 import com.vertyll.festival.common.SearchPatterns;
 import com.vertyll.festival.settings.ShopSettingsService;
@@ -66,7 +67,7 @@ class ProductService {
     }
 
     ProductAdminResponse create(ProductRequest request) {
-        requireCategoryExists(request.categoryId());
+        requireCategoryExists(ObjectReference.idOf(request.category()));
         ProductDocument product = ProductDocument.create(
             request,
             mapper.toOptions(request.options()),
@@ -78,7 +79,7 @@ class ProductService {
 
     ProductAdminResponse update(ObjectId id, ProductRequest request) {
         ProductDocument current = get(id);
-        requireCategoryExists(request.categoryId());
+        requireCategoryExists(ObjectReference.idOf(request.category()));
         ProductDocument product = current.update(
             request,
             mapper.toOptions(request.options()),

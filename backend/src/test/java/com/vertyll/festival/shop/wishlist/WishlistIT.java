@@ -96,7 +96,7 @@ class WishlistIT {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(
                         """
-                                {"name": {"pl": "Kubek", "en": "Mug"}, "description": null, "price": 19.99, "categoryId": null,
+                                {"name": {"pl": "Kubek", "en": "Mug"}, "description": null, "price": 19.99, "category": null,
                                  "images": [], "options": [], "variants": [{"valueCodes": [], "stock": 5}]}
                                 """
                     )

@@ -28,6 +28,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import com.vertyll.festival.IntegrationTest;
 import com.vertyll.festival.catalog.product.InsufficientStockException;
 import com.vertyll.festival.common.LocalizedText;
+import com.vertyll.festival.common.ObjectReference;
 import com.vertyll.festival.shop.ShippingDetailsRequest;
 
 import com.jayway.jsonpath.JsonPath;
@@ -130,7 +131,7 @@ class CheckoutIT {
                             "name": " Jan ", "email": "jan@example.com", "streetAddress": "Długa 1",
                             "postalCode": "80-001", "city": "Gdańsk", "country": "Polska"
                           },
-                          "items": [{"productId": "%s", "selectedOptions": {"size": "m"}, "quantity": 2}]
+                          "items": [{"product": {"id": "%s"}, "selectedOptions": {"size": "m"}, "quantity": 2}]
                         }
                         """.formatted(tShirt))
             );
@@ -176,8 +177,8 @@ class CheckoutIT {
         PlaceOrderRequest request = new PlaceOrderRequest(
             SHIPPING,
             List.of(
-                new PlaceOrderRequest.Item(available, Map.of(), 2),
-                new PlaceOrderRequest.Item(soldOut, Map.of(), 1)
+                new PlaceOrderRequest.Item(new ObjectReference(available), Map.of(), 2),
+                new PlaceOrderRequest.Item(new ObjectReference(soldOut), Map.of(), 1)
             )
         );
 
@@ -191,7 +192,10 @@ class CheckoutIT {
         ObjectId badge = insertProduct("Przypinka", "3.00", List.of(), List.of(variant(List.of(), 3)));
         PlaceOrderRequest request = new PlaceOrderRequest(
             SHIPPING,
-            List.of(new PlaceOrderRequest.Item(badge, Map.of(), 2), new PlaceOrderRequest.Item(badge, Map.of(), 2))
+            List.of(
+                new PlaceOrderRequest.Item(new ObjectReference(badge), Map.of(), 2),
+                new PlaceOrderRequest.Item(new ObjectReference(badge), Map.of(), 2)
+            )
         );
 
         assertThatThrownBy(() -> orders.place("klient", request)).isInstanceOf(InsufficientStockException.class);
@@ -249,6 +253,9 @@ class CheckoutIT {
     }
 
     private static PlaceOrderRequest orderOf(ObjectId productId, Map<String, String> selection, int quantity) {
-        return new PlaceOrderRequest(SHIPPING, List.of(new PlaceOrderRequest.Item(productId, selection, quantity)));
+        return new PlaceOrderRequest(
+            SHIPPING,
+            List.of(new PlaceOrderRequest.Item(new ObjectReference(productId), selection, quantity))
+        );
     }
 }

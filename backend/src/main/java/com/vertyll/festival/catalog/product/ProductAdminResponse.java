@@ -8,13 +8,14 @@ import org.bson.types.ObjectId;
 import org.jspecify.annotations.Nullable;
 
 import com.vertyll.festival.common.LocalizedText;
+import com.vertyll.festival.common.ObjectReference;
 
 record ProductAdminResponse(
     ObjectId id,
     LocalizedText name,
     @Nullable LocalizedText description,
     BigDecimal price,
-    @Nullable ObjectId categoryId,
+    @Nullable ObjectReference category,
     List<String> images,
     List<ProductOptionResponse> options,
     List<Variant> variants,

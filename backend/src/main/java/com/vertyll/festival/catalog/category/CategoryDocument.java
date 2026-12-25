@@ -9,6 +9,7 @@ import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import com.vertyll.festival.common.LocalizedText;
+import com.vertyll.festival.common.ObjectReference;
 
 @Document("category")
 record CategoryDocument(
@@ -20,10 +21,10 @@ record CategoryDocument(
 ) {
 
     static CategoryDocument create(ObjectId id, CategoryRequest request, Instant now) {
-        return new CategoryDocument(id, request.name(), request.parentId(), now, now);
+        return new CategoryDocument(id, request.name(), ObjectReference.idOf(request.parent()), now, now);
     }
 
     CategoryDocument update(CategoryRequest request, Instant now) {
-        return new CategoryDocument(id, request.name(), request.parentId(), createdAt, now);
+        return new CategoryDocument(id, request.name(), ObjectReference.idOf(request.parent()), createdAt, now);
     }
 }
