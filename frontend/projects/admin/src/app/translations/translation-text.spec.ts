@@ -3,7 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Translation } from '@festival/shared/api/types';
 import { LOGIN_CLIENT } from '@festival/shared/keycloak';
-import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateLoader, TranslateService } from '@ngx-translate/core';
+import { NEVER } from 'rxjs';
 import { TranslationText } from './translation-text';
 
 const OUTDATED: Translation = {
@@ -62,5 +63,19 @@ describe('TranslationText', () => {
     press('admin.translations.outdated.take');
 
     expect(requests.expectOne(URL).request.method).toBe('DELETE');
+  });
+
+  it('is saved once the back end has the text, without waiting for the catalogue', async () => {
+    vi.spyOn(TestBed.inject(TranslateLoader), 'getTranslation').mockReturnValue(NEVER);
+    const kept = vi.fn();
+    fixture.componentInstance.kept.subscribe(kept);
+
+    press('admin.translations.outdated.keep');
+    const saved = { ...OUTDATED, outdated: {} };
+    requests.expectOne(URL).flush(saved);
+    await fixture.whenStable();
+
+    expect(kept).toHaveBeenCalledWith(saved);
+    expect(element().querySelector('[aria-busy="true"]')).toBeNull();
   });
 });
