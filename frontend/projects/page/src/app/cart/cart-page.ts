@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { API } from '@festival/shared/api/api';
+import { entriesOf } from '@festival/shared/api/entries-of';
 import { Order, PlaceOrderRequest, ProductCard, SelectedOption } from '@festival/shared/api/types';
 import { fieldMessagesOf, Message } from '@festival/shared/errors/api-error';
 import { Failure } from '@festival/shared/forms/failure';
@@ -66,8 +67,9 @@ export class CartPage {
   private readonly ids = computed(() =>
     [...new Set(this.cart.items().map(item => item.productId))].sort((a, b) => a.localeCompare(b)).join(','),
   );
-  protected readonly source = translatedResource<ProductCard[]>(() =>
-    this.ids() ? { url: `${API}/products`, params: { ids: this.ids() } } : undefined,
+  protected readonly source = translatedResource<ProductCard[]>(
+    () => (this.ids() ? { url: `${API}/products`, params: { ids: this.ids() } } : undefined),
+    { parse: entriesOf },
   );
   private readonly products = latest(this.source);
 

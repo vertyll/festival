@@ -1,7 +1,5 @@
 package com.vertyll.festival.content.sponsor;
 
-import java.util.List;
-
 import jakarta.validation.Valid;
 
 import org.bson.types.ObjectId;
@@ -16,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.vertyll.festival.common.ListResponse;
+
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -26,8 +26,8 @@ class SponsorAdminController {
     private final SponsorService service;
 
     @GetMapping
-    List<SponsorResponse> list() {
-        return service.findAll();
+    ListResponse<SponsorResponse> list() {
+        return new ListResponse<>(service.findAll());
     }
 
     @GetMapping("/{id}")

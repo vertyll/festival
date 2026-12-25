@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { API } from '@festival/shared/api/api';
+import { entriesOf } from '@festival/shared/api/entries-of';
 import { Sponsor } from '@festival/shared/api/types';
 import { latest } from '@festival/shared/ui/latest';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -19,6 +20,6 @@ import { Reveal } from '../shared/reveal';
   styleUrls: ['../shared/picture-link.css', './sponsors-page.css'],
 })
 export class SponsorsPage {
-  protected readonly source = httpResource<Sponsor[]>(() => `${API}/sponsors`);
+  protected readonly source = httpResource<Sponsor[]>(() => `${API}/sponsors`, { parse: entriesOf });
   protected readonly sponsors = latest(this.source);
 }

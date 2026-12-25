@@ -1,7 +1,5 @@
 package com.vertyll.festival.shop.order;
 
-import java.util.List;
-
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -12,6 +10,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.vertyll.festival.common.Language;
+import com.vertyll.festival.common.ListResponse;
 import com.vertyll.festival.security.UserIdentity;
 
 import lombok.RequiredArgsConstructor;
@@ -29,7 +28,7 @@ class CustomerOrderController {
     }
 
     @GetMapping("/api/account/orders")
-    List<OrderResponse> myOrders(UserIdentity user, Language language) {
-        return service.findByCustomer(user.id(), language);
+    ListResponse<OrderResponse> myOrders(UserIdentity user, Language language) {
+        return new ListResponse<>(service.findByCustomer(user.id(), language));
     }
 }

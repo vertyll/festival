@@ -1,5 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { entriesOf } from '@festival/shared/api/entries-of';
 import { ArtistForm, ArtistRequest, Stage } from '@festival/shared/api/types';
 import {
   atMost,
@@ -81,7 +82,7 @@ export class ArtistPage {
     },
   });
 
-  private readonly stages = translatedResource<Stage[]>(() => urlOf('stages'));
+  private readonly stages = translatedResource<Stage[]>(() => urlOf('stages'), { parse: entriesOf });
   protected readonly stageOptions = computed(() => [
     { value: '', label: this.translate.instant('admin.artists.noStage') as string },
     ...(this.stages.hasValue() ? this.stages.value() : []).map(({ id, name }) => ({

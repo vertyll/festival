@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.vertyll.festival.common.Language;
+import com.vertyll.festival.common.ListResponse;
 
 import lombok.RequiredArgsConstructor;
 
@@ -26,14 +27,16 @@ class ProductPublicController {
     private final ProductService service;
 
     @GetMapping
-    List<ProductCardResponse> search(
+    ListResponse<ProductCardResponse> search(
         @RequestParam(required = false) @Nullable @Size(max = 100) String term,
         @RequestParam(required = false) @Nullable @Size(max = 50) List<ObjectId> ids,
         @RequestParam(defaultValue = "NEWEST") ProductSort sort,
         @RequestParam(required = false) @Nullable @Min(1) @Max(100) Integer limit,
         Language language
     ) {
-        return service.searchCards(new ProductSearch(term, ids == null ? List.of() : ids, sort, limit), language);
+        return new ListResponse<>(
+            service.searchCards(new ProductSearch(term, ids == null ? List.of() : ids, sort, limit), language)
+        );
     }
 
     @GetMapping("/{id}")

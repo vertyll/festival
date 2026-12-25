@@ -139,8 +139,8 @@ class TranslationsIT {
                 )
             );
         mvc.perform(get("/api/admin/translations").with(admin()))
-            .andExpect(jsonPath("$[?(@.key == 'legal.termsOfUse.p1')].locked").value(true))
-            .andExpect(jsonPath("$[?(@.key == 'validation.required')].locked").value(false));
+            .andExpect(jsonPath("$.items[?(@.key == 'legal.termsOfUse.p1')].locked").value(true))
+            .andExpect(jsonPath("$.items[?(@.key == 'validation.required')].locked").value(false));
     }
 
     @Test
@@ -214,7 +214,7 @@ class TranslationsIT {
         mvc.perform(importFile(exported)).andExpect(status().isOk()).andExpect(jsonPath("$.updated").value(1));
         mvc.perform(get("/api/admin/translations").with(admin()))
             .andExpect(
-                jsonPath("$[?(@.key == 'validation.required')].translations[?(@.customized == true)]").isEmpty()
+                jsonPath("$.items[?(@.key == 'validation.required')].translations[?(@.customized == true)]").isEmpty()
             );
     }
 

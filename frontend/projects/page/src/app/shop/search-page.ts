@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, input, linkedSignal } from '@angular/core';
 import { Router } from '@angular/router';
 import { API } from '@festival/shared/api/api';
+import { entriesOf } from '@festival/shared/api/entries-of';
 import { ProductCard } from '@festival/shared/api/types';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
@@ -37,10 +38,13 @@ export class SearchPage {
   protected readonly wanted = computed(() => this.typed().trim());
   private readonly rested = debouncedSignal(this.wanted, REST);
 
-  protected readonly source = translatedResource<ProductCard[]>(() => {
-    const term = this.term()?.trim();
-    return term ? { url: `${API}/products`, params: { term } } : undefined;
-  });
+  protected readonly source = translatedResource<ProductCard[]>(
+    () => {
+      const term = this.term()?.trim();
+      return term ? { url: `${API}/products`, params: { term } } : undefined;
+    },
+    { parse: entriesOf },
+  );
   protected readonly products = latest(this.source);
 
   /** Whether what is shown is not yet what was typed. */

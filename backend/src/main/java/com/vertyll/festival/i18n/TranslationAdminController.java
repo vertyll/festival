@@ -1,7 +1,5 @@
 package com.vertyll.festival.i18n;
 
-import java.util.List;
-
 import jakarta.validation.Valid;
 
 import org.springframework.http.ContentDisposition;
@@ -20,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.vertyll.festival.common.Language;
+import com.vertyll.festival.common.ListResponse;
 import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.NotFoundException;
 
@@ -33,8 +32,8 @@ class TranslationAdminController {
     private final TranslationService service;
 
     @GetMapping
-    List<TranslationResponse> list() {
-        return service.findAll();
+    ListResponse<TranslationResponse> list() {
+        return new ListResponse<>(service.findAll());
     }
 
     @GetMapping("/export")

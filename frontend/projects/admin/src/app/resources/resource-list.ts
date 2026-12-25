@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { entriesOf } from '@festival/shared/api/entries-of';
 import { ErrorMessages } from '@festival/shared/errors/error-messages';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
@@ -82,7 +83,7 @@ export class ResourceList<T extends Resource> {
   protected readonly find = querySignal('find', { replaceUrl: true });
   protected readonly paging = pageQuery();
 
-  protected readonly items = translatedResource<T[]>(() => urlOf(this.kind()));
+  protected readonly items = translatedResource<T[]>(() => urlOf(this.kind()), { parse: entriesOf });
   private readonly all = latest(this.items);
   protected readonly found = computed(() => this.all()?.filter(item => contains(this.nameOf()(item), this.find())));
   protected readonly rows = pageOf(this.found, this.paging);

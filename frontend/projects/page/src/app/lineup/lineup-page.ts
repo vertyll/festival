@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { API } from '@festival/shared/api/api';
+import { entriesOf } from '@festival/shared/api/entries-of';
 import { Artist } from '@festival/shared/api/types';
 import { latest } from '@festival/shared/ui/latest';
 import { Grid } from '../shared/grid';
@@ -27,6 +28,6 @@ import { ArtistBox } from './artist-box';
   `,
 })
 export class LineupPage {
-  protected readonly source = httpResource<Artist[]>(() => `${API}/artists`);
+  protected readonly source = httpResource<Artist[]>(() => `${API}/artists`, { parse: entriesOf });
   protected readonly artists = latest(this.source);
 }

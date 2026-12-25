@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { effect, inject, Injectable, signal } from '@angular/core';
 import { API } from '@festival/shared/api/api';
-
+import { entriesOf } from '@festival/shared/api/entries-of';
 import { Session } from '@festival/shared/session/session';
 import { catchError, map, Observable, throwError } from 'rxjs';
 
@@ -36,7 +36,7 @@ export class Wishlist {
 
   private load(): void {
     if (this.session.signedIn()) {
-      this.http.get<string[]>(`${URL}/product-ids`).subscribe(ids => this.liked.set(new Set(ids)));
+      this.http.get(`${URL}/product-ids`).subscribe(ids => this.liked.set(new Set(entriesOf<string>(ids))));
     }
   }
 

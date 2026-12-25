@@ -1,6 +1,7 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { API } from '@festival/shared/api/api';
+import { entriesOf } from '@festival/shared/api/entries-of';
 import { LANGUAGES, Translation, TranslationImportResult } from '@festival/shared/api/types';
 import { ErrorMessages } from '@festival/shared/errors/error-messages';
 import { DateTextPipe } from '@festival/shared/i18n/formats';
@@ -115,7 +116,7 @@ export class TranslationsPage {
   ]);
 
   /** All at once: the catalogue is bounded by the code, and the page searches it in both languages as one types. */
-  protected readonly resource = httpResource<Translation[]>(() => TRANSLATIONS);
+  protected readonly resource = httpResource<Translation[]>(() => TRANSLATIONS, { parse: entriesOf });
   private readonly all = latest(this.resource);
   protected readonly found = computed(() => {
     const all = this.all();

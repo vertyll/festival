@@ -1,5 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { entriesOf } from '@festival/shared/api/entries-of';
 import { Category, CategoryForm, CategoryRequest } from '@festival/shared/api/types';
 import { localizedGroup } from '@festival/shared/forms/checks';
 import { LIMITS } from '@festival/shared/forms/limits';
@@ -53,7 +54,7 @@ export class CategoryPage {
     },
   });
 
-  private readonly categories = translatedResource<Category[]>(() => urlOf('categories'));
+  private readonly categories = translatedResource<Category[]>(() => urlOf('categories'), { parse: entriesOf });
   /** A category cannot stand in itself. */
   protected readonly parentOptions = computed(() => [
     { value: '', label: this.translate.instant('admin.categories.noParent') as string },

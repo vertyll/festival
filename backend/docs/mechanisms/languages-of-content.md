@@ -23,6 +23,8 @@ Whoever reads gets one language, and whoever edits gets them all:
 }
 ```
 
+- **A list is an object** with its entries in `items` (`common/ListResponse`), so that a page or a total can be added
+  without breaking a client.
 - **The reader's language** is the one of `Accept-Language` the application speaks, and Polish without the header
   (`config/LanguageConfig`). The front-end sends the language chosen in it, and asks again once another is chosen.
 - **A translation is needed for every language** (`common/EveryLanguage`), so a reader always gets a text. A description

@@ -1,7 +1,5 @@
 package com.vertyll.festival.lineup.artist;
 
-import java.util.List;
-
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 
@@ -14,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.vertyll.festival.common.Language;
+import com.vertyll.festival.common.ListResponse;
 
 import lombok.RequiredArgsConstructor;
 
@@ -25,8 +24,8 @@ class ArtistPublicController {
     private final ArtistService service;
 
     @GetMapping
-    List<ArtistResponse> list(@RequestParam(required = false) @Nullable @Min(1) @Max(100) Integer limit) {
-        return service.findNewest(limit);
+    ListResponse<ArtistResponse> list(@RequestParam(required = false) @Nullable @Min(1) @Max(100) Integer limit) {
+        return new ListResponse<>(service.findNewest(limit));
     }
 
     @GetMapping("/{id}")

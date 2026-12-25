@@ -2,6 +2,7 @@ import { httpResource } from '@angular/common/http';
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { API } from '@festival/shared/api/api';
+import { entriesOf } from '@festival/shared/api/entries-of';
 import { Artist, News, ProductCard } from '@festival/shared/api/types';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
@@ -45,12 +46,19 @@ export class HomePage {
   /** What came of a sign-in, from the address: `failed`, or nothing. */
   readonly login = input<string>();
 
-  protected readonly artists = httpResource<Artist[]>(() => ({ url: `${API}/artists`, params: { limit: 4 } }));
-  protected readonly products = translatedResource<ProductCard[]>(() => ({
-    url: `${API}/products`,
-    params: { limit: 8 },
-  }));
-  protected readonly news = translatedResource<News[]>(() => ({ url: `${API}/news`, params: { limit: 2 } }));
+  protected readonly artists = httpResource<Artist[]>(() => ({ url: `${API}/artists`, params: { limit: 4 } }), {
+    parse: entriesOf,
+  });
+  protected readonly products = translatedResource<ProductCard[]>(
+    () => ({
+      url: `${API}/products`,
+      params: { limit: 8 },
+    }),
+    { parse: entriesOf },
+  );
+  protected readonly news = translatedResource<News[]>(() => ({ url: `${API}/news`, params: { limit: 2 } }), {
+    parse: entriesOf,
+  });
 
   private readonly newestArtists = latest(this.artists);
   private readonly newestProducts = latest(this.products);

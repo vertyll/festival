@@ -310,7 +310,7 @@ class CatalogIT {
     @Test
     void aListIsInOneLanguageAndTheFormInEvery() throws Exception {
         String id = createdId(post("/api/admin/categories"), category("Kubki", null));
-        String inList = "$[?(@.id == '" + id + "')]";
+        String inList = "$.items[?(@.id == '" + id + "')]";
 
         mvc.perform(asAdmin(get("/api/admin/categories")).header(HttpHeaders.ACCEPT_LANGUAGE, "en"))
             .andExpect(jsonPath(inList + ".name").value("Kubki (en)"))

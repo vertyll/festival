@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { API } from '@festival/shared/api/api';
+import { entriesOf } from '@festival/shared/api/entries-of';
 import { News } from '@festival/shared/api/types';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
@@ -33,6 +34,6 @@ import { NewsBox } from './news-box';
   `,
 })
 export class NewsListPage {
-  protected readonly source = translatedResource<News[]>(() => `${API}/news`);
+  protected readonly source = translatedResource<News[]>(() => `${API}/news`, { parse: entriesOf });
   protected readonly news = latest(this.source);
 }

@@ -44,13 +44,13 @@ class WishlistIT {
         mvc.perform(put("/api/account/wishlist/" + product).with(customer()).with(csrf()))
             .andExpect(status().isNoContent());
         mvc.perform(get("/api/account/wishlist/product-ids").with(customer()))
-            .andExpect(jsonPath("$", hasItem(product)));
+            .andExpect(jsonPath("$.items", hasItem(product)));
 
         mvc.perform(delete("/api/admin/products/" + product).with(admin()).with(csrf()))
             .andExpect(status().isNoContent());
 
         mvc.perform(get("/api/account/wishlist/product-ids").with(customer()))
-            .andExpect(jsonPath("$", not(hasItem(product))));
+            .andExpect(jsonPath("$.items", not(hasItem(product))));
     }
 
     @Test

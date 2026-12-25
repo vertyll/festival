@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { API } from '@festival/shared/api/api';
+import { entriesOf } from '@festival/shared/api/entries-of';
 import { Order, ORDER_STATUSES, OrderStatus } from '@festival/shared/api/types';
 import { DateTextPipe, PricePipe, SelectionPipe } from '@festival/shared/i18n/formats';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
@@ -77,7 +78,7 @@ export class OrdersPage {
     })),
   );
 
-  protected readonly orders = translatedResource<Order[]>(() => `${API}/admin/orders`);
+  protected readonly orders = translatedResource<Order[]>(() => `${API}/admin/orders`, { parse: entriesOf });
   private readonly all = latest(this.orders);
   protected readonly found = computed(() =>
     this.all()?.filter(

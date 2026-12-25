@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { API } from '@festival/shared/api/api';
+import { entriesOf } from '@festival/shared/api/entries-of';
 import { ProductCard } from '@festival/shared/api/types';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
@@ -33,6 +34,6 @@ import { ProductBox } from './product-box';
   `,
 })
 export class ProductsPage {
-  protected readonly source = translatedResource<ProductCard[]>(() => `${API}/products`);
+  protected readonly source = translatedResource<ProductCard[]>(() => `${API}/products`, { parse: entriesOf });
   protected readonly products = latest(this.source);
 }

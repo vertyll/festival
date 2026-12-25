@@ -1,7 +1,5 @@
 package com.vertyll.festival.shop.wishlist;
 
-import java.util.List;
-
 import org.bson.types.ObjectId;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.vertyll.festival.catalog.product.ProductCardResponse;
 import com.vertyll.festival.common.Language;
+import com.vertyll.festival.common.ListResponse;
 import com.vertyll.festival.security.UserIdentity;
 
 import lombok.RequiredArgsConstructor;
@@ -26,13 +25,13 @@ class WishlistController {
     private final WishlistService service;
 
     @GetMapping
-    List<ProductCardResponse> products(UserIdentity user, Language language) {
-        return service.products(user.id(), language);
+    ListResponse<ProductCardResponse> products(UserIdentity user, Language language) {
+        return new ListResponse<>(service.products(user.id(), language));
     }
 
     @GetMapping("/product-ids")
-    List<ObjectId> productIds(UserIdentity user) {
-        return service.productIds(user.id());
+    ListResponse<ObjectId> productIds(UserIdentity user) {
+        return new ListResponse<>(service.productIds(user.id()));
     }
 
     @PutMapping("/{productId}")

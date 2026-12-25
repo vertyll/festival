@@ -1,7 +1,5 @@
 package com.vertyll.festival.catalog.category;
 
-import java.util.List;
-
 import jakarta.validation.Valid;
 
 import org.bson.types.ObjectId;
@@ -17,6 +15,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.vertyll.festival.common.Language;
+import com.vertyll.festival.common.ListResponse;
 
 import lombok.RequiredArgsConstructor;
 
@@ -28,8 +27,8 @@ class CategoryAdminController {
     private final CategoryService service;
 
     @GetMapping
-    List<CategoryResponse> list(Language language) {
-        return service.findAll(language);
+    ListResponse<CategoryResponse> list(Language language) {
+        return new ListResponse<>(service.findAll(language));
     }
 
     @GetMapping("/{id}")

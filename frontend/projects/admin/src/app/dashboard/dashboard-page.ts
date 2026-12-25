@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject } from '@angular/core';
 import { API } from '@festival/shared/api/api';
+import { entriesOf } from '@festival/shared/api/entries-of';
 import { Order, ShopSettings } from '@festival/shared/api/types';
 import { Formats } from '@festival/shared/i18n/formats';
 import { LoadFailure } from '@festival/shared/ui/load-failure';
@@ -27,7 +28,7 @@ const PERIODS = [
 export class DashboardPage {
   private readonly formats = inject(Formats);
 
-  protected readonly orders = httpResource<Order[]>(() => `${API}/admin/orders`);
+  protected readonly orders = httpResource<Order[]>(() => `${API}/admin/orders`, { parse: entriesOf });
   private readonly settings = httpResource<ShopSettings>(() => `${API}/admin/settings`);
 
   protected readonly periods = computed(() => {

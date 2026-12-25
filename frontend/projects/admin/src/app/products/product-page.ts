@@ -1,6 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { entriesOf } from '@festival/shared/api/entries-of';
 import {
   Attribute,
   Category,
@@ -79,7 +80,7 @@ export class ProductPage {
     clear: () => this.form.setControl('variants', new FormArray(variantGroupsFor([], []))),
   });
 
-  private readonly categories = translatedResource<Category[]>(() => urlOf('categories'));
+  private readonly categories = translatedResource<Category[]>(() => urlOf('categories'), { parse: entriesOf });
   protected readonly categoryOptions = computed(() => [
     { value: '', label: this.translate.instant('admin.products.noCategory') as string },
     ...(this.categories.hasValue() ? this.categories.value() : []).map(category => ({
@@ -88,7 +89,7 @@ export class ProductPage {
     })),
   ]);
 
-  private readonly allAttributes = translatedResource<Attribute[]>(() => urlOf('attributes'));
+  private readonly allAttributes = translatedResource<Attribute[]>(() => urlOf('attributes'), { parse: entriesOf });
   protected readonly attributes = computed(() => (this.allAttributes.hasValue() ? this.allAttributes.value() : []));
 
   constructor() {

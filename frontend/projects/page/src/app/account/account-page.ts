@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { API } from '@festival/shared/api/api';
+import { entriesOf } from '@festival/shared/api/entries-of';
 import { Order, ProductCard } from '@festival/shared/api/types';
 import { ErrorMessages } from '@festival/shared/errors/error-messages';
 import { Failure } from '@festival/shared/forms/failure';
@@ -58,8 +59,10 @@ export class AccountPage {
 
   protected readonly secondFactor = toSignal(this.session.signedIn() ? this.account.secondFactor() : of(null));
 
-  protected readonly orders = translatedResource<Order[]>(() => this.ofAccount('orders'));
-  protected readonly products = translatedResource<ProductCard[]>(() => this.ofAccount('wishlist'));
+  protected readonly orders = translatedResource<Order[]>(() => this.ofAccount('orders'), { parse: entriesOf });
+  protected readonly products = translatedResource<ProductCard[]>(() => this.ofAccount('wishlist'), {
+    parse: entriesOf,
+  });
   protected readonly placed = latest(this.orders);
   private readonly likedProducts = latest(this.products);
 
