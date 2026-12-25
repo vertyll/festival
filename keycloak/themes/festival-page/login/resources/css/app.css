@@ -1,5 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Almendra&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap");
+@import url("fonts.css");
 
 /* The festival site's look on the sign-in pages: the colors of `frontend/projects/page/src/styles.css`, its maize
    buttons and its Almendra name, light only, as the site is. PatternFly reads them through its own variables, set
