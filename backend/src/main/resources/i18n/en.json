@@ -461,6 +461,7 @@
   "validation.cartTooManyLines": "{max, plural, one {The cart can contain at most # item.} other {The cart can contain at most # items.}}",
   "validation.code": "Invalid code.",
   "validation.email": "Invalid email address.",
+  "validation.everyLanguage": "Give the text in every language, once in each.",
   "validation.icu": "Invalid ICU message syntax.",
   "validation.invalidValue": "Invalid value.",
   "validation.mediaUrl": "The image must come from the festival storage (upload it in the panel).",

@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -37,67 +38,77 @@ class CatalogIT {
     void customerSeesProductInNestedCategoryWithStockHiddenPerSettings() throws Exception {
         String clothes = createdId(post("/api/admin/categories"), category("Odzież", null));
         String tShirts = createdId(post("/api/admin/categories"), category("Koszulki", clothes));
-        String product = createdId(post("/api/admin/products"), """
-                {
-                  "name": {"pl": "Koszulka festiwalowa", "en": "Festival T-shirt"},
-                  "description": null,
-                  "price": 79.90,
-                  "category": {"id": "%s"},
-                  "images": ["https://media.example.com/uploads/a.webp"],
-                  "options": [{
-                    "code": "size",
-                    "name": {"pl": "Rozmiar", "en": "Size"},
-                    "values": [
-                      {"code": "s", "label": {"pl": "S", "en": "S"}},
-                      {"code": "m", "label": {"pl": "M", "en": "M"}}
-                    ]
-                  }],
-                  "variants": [
-                    {"valueCodes": ["m"], "stock": 0},
-                    {"valueCodes": ["s"], "stock": 3}
-                  ]
-                }
-                """.formatted(tShirts));
+        String product = createdId(
+            post("/api/admin/products"),
+            """
+                      {
+                        "translations": [
+                      {"language": "pl", "name": "Koszulka festiwalowa", "description": null},
+                      {"language": "en", "name": "Festival T-shirt", "description": null}
+                    ],
+                        "price": 79.90,
+                        "category": {"id": "%s"},
+                        "images": ["https://media.example.com/uploads/a.webp"],
+                        "options": [{
+                          "code": "size",
+                          "translations": [{"language": "pl", "name": "Rozmiar"}, {"language": "en", "name": "Size"}],
+                          "values": [
+                            {"code": "s", "translations": [{"language": "pl", "label": "S"}, {"language": "en", "label": "S"}]},
+                            {"code": "m", "translations": [{"language": "pl", "label": "M"}, {"language": "en", "label": "M"}]}
+                          ]
+                        }],
+                        "variants": [
+                          {"valueCodes": ["m"], "stock": 0},
+                          {"valueCodes": ["s"], "stock": 3}
+                        ]
+                      }
+                      """
+                .formatted(tShirts)
+        );
 
-        mvc.perform(get("/api/products/" + product))
+        mvc.perform(get("/api/products/" + product).header(HttpHeaders.ACCEPT_LANGUAGE, "en-GB,pl;q=0.5"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(product))
             .andExpect(jsonPath("$.price").value(79.9))
             .andExpect(jsonPath("$.totalStock").value(3))
-            .andExpect(jsonPath("$.name.en").value("Festival T-shirt"))
+            .andExpect(jsonPath("$.name").value("Festival T-shirt"))
+            .andExpect(jsonPath("$.language").value("en"))
+            .andExpect(jsonPath("$.translations").doesNotExist())
+            .andExpect(jsonPath("$.options[0].name").value("Size"))
             .andExpect(jsonPath("$.variants[0].valueCodes[0]").value("s"))
             .andExpect(jsonPath("$.variants[0].available").value(true))
             .andExpect(jsonPath("$.variants[0].stock").isEmpty())
             .andExpect(jsonPath("$.variants[1].available").value(false))
-            .andExpect(jsonPath("$.categoryPath[0].name.pl").value("Odzież"))
-            .andExpect(jsonPath("$.categoryPath[1].name.en").value("Koszulki (en)"));
+            .andExpect(jsonPath("$.categoryPath[0].name").value("Odzież (en)"))
+            .andExpect(jsonPath("$.categoryPath[1].name").value("Koszulki (en)"));
     }
 
     @Test
     void adminProductIsAnsweredInTheShapeTheAdminPanelReads() {
-        String product = """
-                {
-                  "name": {"pl": "Bluza", "en": "Hoodie"},
-                  "description": {"pl": "Ciepła", "en": "Warm"},
-                  "price": 129.00,
-                  "category": null,
-                  "images": ["https://media.example.com/uploads/b.webp"],
-                  "options": [{
-                    "code": "size",
-                    "name": {"pl": "Rozmiar", "en": "Size"},
-                    "values": [
-                      {"code": "s", "label": {"pl": "S", "en": "S"}},
-                      {"code": "m", "label": {"pl": "M", "en": "M"}}
-                    ]
-                  }],
-                  "variants": [
-                    {"valueCodes": ["m"], "stock": 4},
-                    {"valueCodes": ["s"], "stock": 2}
-                  ]
-                }
-                """;
+        String product =
+                """
+                        {
+                          "translations": [{"language": "pl", "name": "Bluza", "description": "Ciepła"}, {"language": "en", "name": "Hoodie", "description": "Warm"}],
+                          "price": 129.00,
+                          "category": null,
+                          "images": ["https://media.example.com/uploads/b.webp"],
+                          "options": [{
+                            "code": "size",
+                            "translations": [{"language": "pl", "name": "Rozmiar"}, {"language": "en", "name": "Size"}],
+                            "values": [
+                              {"code": "s", "translations": [{"language": "pl", "label": "S"}, {"language": "en", "label": "S"}]},
+                              {"code": "m", "translations": [{"language": "pl", "label": "M"}, {"language": "en", "label": "M"}]}
+                            ]
+                          }],
+                          "variants": [
+                            {"valueCodes": ["m"], "stock": 4},
+                            {"valueCodes": ["s"], "stock": 2}
+                          ]
+                        }
+                        """;
 
-        MvcTestResult result = MockMvcTester.create(mvc).perform(asAdmin(post("/api/admin/products")).content(product));
+        MvcTestResult result = MockMvcTester.create(mvc)
+            .perform(asAdmin(post("/api/admin/products")).header(HttpHeaders.ACCEPT_LANGUAGE, "en").content(product));
 
         assertThat(result).hasStatus(HttpStatus.CREATED);
         String body = new String(result.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8);
@@ -107,17 +118,31 @@ class CatalogIT {
         assertThat(result).bodyJson().isStrictlyEqualTo("""
                 {
                   "id": "%s",
-                  "name": {"pl": "Bluza", "en": "Hoodie"},
-                  "description": {"pl": "Ciepła", "en": "Warm"},
+                  "name": "Hoodie",
+                  "description": "Warm",
+                  "language": "en",
+                  "translations": [
+                    {"language": "pl", "name": "Bluza", "description": "Ciepła"},
+                    {"language": "en", "name": "Hoodie", "description": "Warm"}
+                  ],
                   "price": 129.00,
                   "category": null,
                   "images": ["https://media.example.com/uploads/b.webp"],
                   "options": [{
                     "code": "size",
-                    "name": {"pl": "Rozmiar", "en": "Size"},
+                    "name": "Size",
+                    "translations": [{"language": "pl", "name": "Rozmiar"}, {"language": "en", "name": "Size"}],
                     "values": [
-                      {"code": "s", "label": {"pl": "S", "en": "S"}},
-                      {"code": "m", "label": {"pl": "M", "en": "M"}}
+                      {
+                        "code": "s",
+                        "label": "S",
+                        "translations": [{"language": "pl", "label": "S"}, {"language": "en", "label": "S"}]
+                      },
+                      {
+                        "code": "m",
+                        "label": "M",
+                        "translations": [{"language": "pl", "label": "M"}, {"language": "en", "label": "M"}]
+                      }
                     ]
                   }],
                   "variants": [
@@ -132,12 +157,13 @@ class CatalogIT {
 
     @Test
     void attributeIsAnsweredInTheShapeTheAdminPanelReads() {
-        String attribute = """
-                {
-                  "name": {"pl": "Kolor", "en": "Colour"},
-                  "values": [{"code": "black", "label": {"pl": "Czarny", "en": "Black"}}]
-                }
-                """;
+        String attribute =
+                """
+                        {
+                          "translations": [{"language": "pl", "name": "Kolor"}, {"language": "en", "name": "Colour"}],
+                          "values": [{"code": "black", "translations": [{"language": "pl", "label": "Czarny"}, {"language": "en", "label": "Black"}]}]
+                        }
+                        """;
 
         MvcTestResult result =
                 MockMvcTester.create(mvc).perform(asAdmin(post("/api/admin/attributes")).content(attribute));
@@ -148,65 +174,90 @@ class CatalogIT {
         assertThat(result).bodyJson().isStrictlyEqualTo("""
                 {
                   "id": "%s",
-                  "name": {"pl": "Kolor", "en": "Colour"},
-                  "values": [{"code": "black", "label": {"pl": "Czarny", "en": "Black"}}]
+                  "name": "Kolor",
+                  "language": "pl",
+                  "translations": [{"language": "pl", "name": "Kolor"}, {"language": "en", "name": "Colour"}],
+                  "values": [{
+                    "code": "black",
+                    "label": "Czarny",
+                    "translations": [{"language": "pl", "label": "Czarny"}, {"language": "en", "label": "Black"}]
+                  }]
                 }
                 """.formatted(id));
     }
 
     @Test
     void nestedOptionValuesAreValidatedWithMessageKeys() throws Exception {
-        mvc.perform(asAdmin(post("/api/admin/products")).content("""
-                {
-                  "name": {"pl": "Czapka", "en": "Cap"}, "description": null, "price": 10.00,
-                  "category": null, "images": [],
-                  "options": [{
-                    "code": "color",
-                    "name": {"pl": "Kolor", "en": "Colour"},
-                    "values": [{"code": "Black!", "label": {"pl": "Czarny", "en": "Black"}}]
-                  }],
-                  "variants": [{"valueCodes": ["black"], "stock": 1}]
-                }
-                """))
+        mvc.perform(
+            asAdmin(post("/api/admin/products")).content(
+                """
+                              {
+                                "translations": [
+                          {"language": "pl", "name": "Czapka", "description": null},
+                          {"language": "en", "name": "Cap", "description": null}
+                        ], "price": 10.00,
+                                "category": null, "images": [],
+                                "options": [{
+                                  "code": "color",
+                                  "translations": [{"language": "pl", "name": "Kolor"}, {"language": "en", "name": "Colour"}],
+                                  "values": [{"code": "Black!", "translations": [{"language": "pl", "label": "Czarny"}, {"language": "en", "label": "Black"}]}]
+                                }],
+                                "variants": [{"valueCodes": ["black"], "stock": 1}]
+                              }
+                              """
+            )
+        )
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errors['options[0].values[0].code'].code").value(MessageKeys.CODE_INVALID));
-        mvc.perform(asAdmin(post("/api/admin/attributes")).content("""
-                {"name": {"pl": "Kolor", "en": "Colour"}, "values": [{"code": "black", "label": null}]}
-                """))
+        mvc.perform(
+            asAdmin(post("/api/admin/attributes")).content(
+                """
+                        {"translations": [{"language": "pl", "name": "Kolor"}, {"language": "en", "name": "Colour"}], "values": [{"code": "black", "translations": []}]}
+                        """
+            )
+        )
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.errors['values[0].label'].code").value(MessageKeys.REQUIRED));
+            .andExpect(jsonPath("$.errors['values[0].translations'].code").value(MessageKeys.EVERY_LANGUAGE));
     }
 
     @Test
     void variantsMustCoverEveryCombination() throws Exception {
-        mvc.perform(asAdmin(post("/api/admin/products")).content("""
-                {
-                  "name": {"pl": "Czapka", "en": "Cap"}, "description": null, "price": 10.00,
-                  "category": null, "images": [],
-                  "options": [{
-                    "code": "color",
-                    "name": {"pl": "Kolor", "en": "Colour"},
-                    "values": [
-                      {"code": "black", "label": {"pl": "Czarny", "en": "Black"}},
-                      {"code": "white", "label": {"pl": "Biały", "en": "White"}}
-                    ]
-                  }],
-                  "variants": [{"valueCodes": ["black"], "stock": 1}]
-                }
-                """))
-            .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value(MessageKeys.PRODUCT_VARIANTS_MISMATCH));
+        mvc.perform(
+            asAdmin(post("/api/admin/products")).content(
+                """
+                              {
+                                "translations": [
+                          {"language": "pl", "name": "Czapka", "description": null},
+                          {"language": "en", "name": "Cap", "description": null}
+                        ], "price": 10.00,
+                                "category": null, "images": [],
+                                "options": [{
+                                  "code": "color",
+                                  "translations": [{"language": "pl", "name": "Kolor"}, {"language": "en", "name": "Colour"}],
+                                  "values": [
+                                    {"code": "black", "translations": [{"language": "pl", "label": "Czarny"}, {"language": "en", "label": "Black"}]},
+                                    {"code": "white", "translations": [{"language": "pl", "label": "Biały"}, {"language": "en", "label": "White"}]}
+                                  ]
+                                }],
+                                "variants": [{"valueCodes": ["black"], "stock": 1}]
+                              }
+                              """
+            )
+        ).andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value(MessageKeys.PRODUCT_VARIANTS_MISMATCH));
     }
 
     @Test
     void priceAndStockHaveUpperLimits() throws Exception {
         mvc.perform(asAdmin(post("/api/admin/products")).content("""
-                {
-                  "name": {"pl": "Czapka", "en": "Cap"}, "description": null, "price": 100000000.00,
-                  "category": null, "images": [], "options": [],
-                  "variants": [{"valueCodes": [], "stock": 1000001}]
-                }
-                """))
+                      {
+                        "translations": [
+                  {"language": "pl", "name": "Czapka", "description": null},
+                  {"language": "en", "name": "Cap", "description": null}
+                ], "price": 100000000.00,
+                        "category": null, "images": [], "options": [],
+                        "variants": [{"valueCodes": [], "stock": 1000001}]
+                      }
+                      """))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errors.price.code").value(MessageKeys.TOO_LARGE))
             .andExpect(jsonPath("$.errors.price.args.value").value("99999999.99"))
@@ -216,24 +267,73 @@ class CatalogIT {
 
     @Test
     void everyLanguageIsRequiredAndErrorsAreReturnedAsKeys() throws Exception {
-        mvc.perform(asAdmin(post("/api/admin/stages")).content("{\"name\":{\"pl\":\"Scena\",\"en\":\" \"}}"))
-            .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value(MessageKeys.INVALID_FORM))
-            .andExpect(jsonPath("$.errors['name.en'].code").value(MessageKeys.REQUIRED));
         mvc.perform(
-            asAdmin(post("/api/admin/stages"))
-                .content("{\"name\":{\"pl\":\"Scena\",\"en\":\"%s\"}}".formatted("x".repeat(51)))
+            asAdmin(post("/api/admin/stages")).content(
+                "{\"translations\":[{\"language\":\"pl\",\"name\":\"Scena\"},{\"language\":\"en\",\"name\":\" \"}]}"
+            )
         )
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.errors['name.en'].code").value(MessageKeys.TOO_LONG))
-            .andExpect(jsonPath("$.errors['name.en'].args.max").value(50));
+            .andExpect(jsonPath("$.code").value(MessageKeys.INVALID_FORM))
+            .andExpect(jsonPath("$.errors['translations[1].name'].code").value(MessageKeys.REQUIRED));
+        mvc.perform(
+            asAdmin(post("/api/admin/stages")).content(
+                "{\"translations\":[{\"language\":\"pl\",\"name\":\"Scena\"},{\"language\":\"en\",\"name\":\"%s\"}]}"
+                    .formatted("x".repeat(51))
+            )
+        )
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors['translations[1].name'].code").value(MessageKeys.TOO_LONG))
+            .andExpect(jsonPath("$.errors['translations[1].name'].args.max").value(50));
+    }
+
+    @Test
+    void aTextInOneLanguageOnlyIsRefused() throws Exception {
+        mvc.perform(asAdmin(post("/api/admin/stages")).content("""
+                {"translations": [{"language": "pl", "name": "Scena"}]}
+                """))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors.translations.code").value(MessageKeys.EVERY_LANGUAGE));
+        mvc.perform(asAdmin(post("/api/admin/products")).content("""
+                {
+                  "translations": [
+                    {"language": "pl", "name": "Czapka", "description": "Ciepła"},
+                    {"language": "en", "name": "Cap", "description": null}
+                  ],
+                  "price": 10.00, "category": null, "images": [], "options": [],
+                  "variants": [{"valueCodes": [], "stock": 1}]
+                }
+                """))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors['translations[1].description'].code").value(MessageKeys.REQUIRED));
+    }
+
+    @Test
+    void aListIsInOneLanguageAndTheFormInEvery() throws Exception {
+        String id = createdId(post("/api/admin/categories"), category("Kubki", null));
+        String inList = "$[?(@.id == '" + id + "')]";
+
+        mvc.perform(asAdmin(get("/api/admin/categories")).header(HttpHeaders.ACCEPT_LANGUAGE, "en"))
+            .andExpect(jsonPath(inList + ".name").value("Kubki (en)"))
+            .andExpect(jsonPath(inList + ".language").value("en"))
+            .andExpect(jsonPath(inList + ".translations").doesNotExist());
+        mvc.perform(asAdmin(get("/api/admin/categories")))
+            .andExpect(jsonPath(inList + ".name").value("Kubki"))
+            .andExpect(jsonPath(inList + ".language").value("pl"));
+        mvc.perform(asAdmin(get("/api/admin/categories")).header(HttpHeaders.ACCEPT_LANGUAGE, "de"))
+            .andExpect(jsonPath(inList + ".language").value("pl"));
+        mvc.perform(asAdmin(get("/api/admin/categories/" + id)))
+            .andExpect(jsonPath("$.translations[0].language").value("pl"))
+            .andExpect(jsonPath("$.translations[0].name").value("Kubki"))
+            .andExpect(jsonPath("$.translations[1].language").value("en"))
+            .andExpect(jsonPath("$.translations[1].name").value("Kubki (en)"));
     }
 
     @Test
     void unknownFieldsAreRejected() throws Exception {
         mvc.perform(
-            asAdmin(post("/api/admin/stages"))
-                .content("{\"name\":{\"pl\":\"Scena\",\"en\":\"Stage\"},\"createdAt\":\"2020-01-01\"}")
+            asAdmin(post("/api/admin/stages")).content(
+                "{\"translations\":[{\"language\":\"pl\",\"name\":\"Scena\"},{\"language\":\"en\",\"name\":\"Stage\"}],\"createdAt\":\"2020-01-01\"}"
+            )
         ).andExpect(status().isBadRequest());
     }
 
@@ -258,7 +358,7 @@ class CatalogIT {
     }
 
     private static String category(String name, @Nullable String parentId) {
-        return "{\"name\":{\"pl\":\"%s\",\"en\":\"%s (en)\"},\"parent\":%s}"
+        return "{\"translations\":[{\"language\":\"pl\",\"name\":\"%s\"},{\"language\":\"en\",\"name\":\"%s (en)\"}],\"parent\":%s}"
             .formatted(name, name, parentId == null ? "null" : "{\"id\":\"" + parentId + "\"}");
     }
 

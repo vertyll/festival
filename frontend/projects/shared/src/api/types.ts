@@ -2,16 +2,29 @@ import { Message } from '../errors/api-error';
 export const LANGUAGES = ['pl', 'en'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
-export type LocalizedText = Readonly<Record<Language, string>>;
+/** What a thing says in one language; a form gets and sends one of these for every language, a reader none. */
+export interface Translated {
+  language: Language;
+}
+
+export interface NameTranslation extends Translated {
+  name: string;
+}
+
+export interface LabelTranslation extends Translated {
+  label: string;
+}
 
 /** Another object, named by its id alone. */
 export interface ObjectReference {
   id: string;
 }
 
+/** Another object with its name, in the language it was asked for in. */
 export interface Reference {
   id: string;
-  name: LocalizedText;
+  name: string;
+  language: Language;
 }
 
 export interface SessionUser {
@@ -27,56 +40,80 @@ export interface MeResponse {
 
 export interface Stage {
   id: string;
-  name: LocalizedText;
+  name: string;
+  language: Language;
+}
+
+export interface StageForm extends Stage {
+  translations: NameTranslation[];
 }
 
 export interface StageRequest {
-  name: LocalizedText;
+  translations: NameTranslation[];
+}
+
+/** Where and when an artist plays, as much of it as is known. */
+export interface Concert<Place> {
+  stage: Place | null;
+  date: string | null;
+  time: string | null;
 }
 
 export interface Artist {
   id: string;
   name: string;
-  description: LocalizedText | null;
   images: string[];
-  stage: ObjectReference | null;
-  concertDate: string | null;
-  concertTime: string | null;
+  concert: Concert<ObjectReference>;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface DescriptionTranslation extends Translated {
+  description: string;
+}
+
+export interface ArtistForm extends Artist {
+  /** None, or one for every language. */
+  translations: DescriptionTranslation[];
 }
 
 export interface ArtistDetails {
   id: string;
   name: string;
-  description: LocalizedText | null;
+  description: string | null;
+  language: Language;
   images: string[];
-  stage: Reference | null;
-  concertDate: string | null;
-  concertTime: string | null;
+  concert: Concert<Reference>;
 }
 
 export interface ArtistRequest {
   name: string;
-  description: LocalizedText | null;
+  translations: DescriptionTranslation[];
   images: string[];
-  stage: ObjectReference | null;
-  concertDate: string | null;
-  concertTime: string | null;
+  concert: Concert<ObjectReference>;
 }
 
 export interface News {
   id: string;
-  name: LocalizedText;
-  description: LocalizedText;
+  name: string;
+  description: string;
+  language: Language;
   images: string[];
   createdAt: string;
   updatedAt: string;
 }
 
+export interface NewsTranslation extends Translated {
+  name: string;
+  description: string;
+}
+
+export interface NewsForm extends News {
+  translations: NewsTranslation[];
+}
+
 export interface NewsRequest {
-  name: LocalizedText;
-  description: LocalizedText;
+  translations: NewsTranslation[];
   images: string[];
 }
 
@@ -97,35 +134,67 @@ export interface SponsorRequest {
 
 export interface Category {
   id: string;
-  name: LocalizedText;
+  name: string;
+  language: Language;
   parent: Reference | null;
 }
 
+export interface CategoryForm extends Category {
+  translations: NameTranslation[];
+}
+
 export interface CategoryRequest {
-  name: LocalizedText;
+  translations: NameTranslation[];
   parent: ObjectReference | null;
 }
 
 export interface OptionValue {
   code: string;
-  label: LocalizedText;
+  label: string;
+}
+
+export interface OptionValueForm extends OptionValue {
+  translations: LabelTranslation[];
+}
+
+export interface OptionValueRequest {
+  code: string;
+  translations: LabelTranslation[];
 }
 
 export interface Attribute {
   id: string;
-  name: LocalizedText;
+  name: string;
+  language: Language;
   values: OptionValue[];
+}
+
+export interface AttributeForm extends Attribute {
+  translations: NameTranslation[];
+  values: OptionValueForm[];
 }
 
 export interface AttributeRequest {
-  name: LocalizedText;
+  translations: NameTranslation[];
+  values: OptionValueRequest[];
+}
+
+/** What a buyer chooses of a product, its texts in the language of the product. */
+export interface ProductOption {
+  code: string;
+  name: string;
   values: OptionValue[];
 }
 
-export interface ProductOption {
+export interface ProductOptionForm extends ProductOption {
+  translations: NameTranslation[];
+  values: OptionValueForm[];
+}
+
+export interface ProductOptionRequest {
   code: string;
-  name: LocalizedText;
-  values: OptionValue[];
+  translations: NameTranslation[];
+  values: OptionValueRequest[];
 }
 
 export interface ProductVariant {
@@ -135,9 +204,11 @@ export interface ProductVariant {
 
 export interface ProductCard {
   id: string;
-  name: LocalizedText;
+  name: string;
+  language: Language;
   price: number;
   images: string[];
+  options: ProductOption[];
 }
 
 export interface VariantAvailability {
@@ -148,8 +219,9 @@ export interface VariantAvailability {
 
 export interface ProductDetails {
   id: string;
-  name: LocalizedText;
-  description: LocalizedText | null;
+  name: string;
+  description: string | null;
+  language: Language;
   price: number;
   images: string[];
   options: ProductOption[];
@@ -160,24 +232,40 @@ export interface ProductDetails {
 
 export interface AdminProduct {
   id: string;
-  name: LocalizedText;
-  description: LocalizedText | null;
+  name: string;
+  language: Language;
+  price: number;
+  images: string[];
+  totalStock: number;
+}
+
+export interface ProductTranslation extends Translated {
+  name: string;
+  /** In every language or in none. */
+  description: string | null;
+}
+
+export interface ProductForm {
+  id: string;
+  name: string;
+  description: string | null;
+  language: Language;
+  translations: ProductTranslation[];
   price: number;
   category: ObjectReference | null;
   images: string[];
-  options: ProductOption[];
+  options: ProductOptionForm[];
   variants: ProductVariant[];
   createdAt: string;
   updatedAt: string;
 }
 
 export interface ProductRequest {
-  name: LocalizedText;
-  description: LocalizedText | null;
+  translations: ProductTranslation[];
   price: number;
   category: ObjectReference | null;
   images: string[];
-  options: ProductOption[];
+  options: ProductOptionRequest[];
   variants: ProductVariant[];
 }
 
@@ -218,8 +306,8 @@ export const ORDER_STATUSES = ['AWAITING_PAYMENT', 'PAID', 'CANCELLED'] as const
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 export interface SelectedOption {
-  option: LocalizedText;
-  value: LocalizedText;
+  option: string;
+  value: string;
 }
 
 export interface OrderLine {
@@ -261,14 +349,19 @@ export interface UploadResponse {
   urls: string[];
 }
 
+/** What a key says in one language. */
+export interface KeyTranslation extends Translated {
+  text: string;
+  defaultText: string;
+  /** Whether an administrator has worded it differently from the default. */
+  customized: boolean;
+  /** The default it was written against, once there is another; it may have been empty. */
+  overriddenDefault: string | null;
+}
+
 export interface Translation {
   key: string;
-  messages: LocalizedText;
-  defaults: LocalizedText;
-  /** The languages an administrator has worded differently from the default. */
-  customized: Language[];
-  /** Those of them whose default has changed since, each with the default it was written against. */
-  outdated: Partial<LocalizedText>;
+  translations: KeyTranslation[];
   /** Nobody may word it differently: it changes only with the code. */
   locked: boolean;
   updatedAt: string;

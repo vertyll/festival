@@ -25,6 +25,7 @@ import { forkJoin } from 'rxjs';
 import { CatalogueLoader } from './i18n/catalogue-loader';
 import { IcuMessageCompiler } from './i18n/icu-message-compiler';
 import { LanguageChoice } from './i18n/language-choice';
+import { languageInterceptor } from './i18n/language-interceptor';
 import { ReportingMissingTranslationHandler } from './i18n/reporting-missing-translation-handler';
 import { LOGIN_CLIENT, LoginClient } from './keycloak';
 import { PageTitle } from './page-title';
@@ -43,7 +44,7 @@ export function provideFestival(client: LoginClient, routes: Routes): Environmen
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(
       withXsrfConfiguration({ cookieName: csrfCookieName(location.protocol), headerName: 'X-XSRF-TOKEN' }),
-      withInterceptors([sessionInterceptor]),
+      withInterceptors([languageInterceptor, sessionInterceptor]),
     ),
     provideRouter(routes, withComponentInputBinding(), withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
     { provide: TitleStrategy, useExisting: PageTitle },

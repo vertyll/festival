@@ -13,6 +13,8 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 
+import com.vertyll.festival.common.Language;
+
 import lombok.RequiredArgsConstructor;
 
 import static org.springframework.data.mongodb.core.query.Criteria.where;
@@ -28,19 +30,18 @@ public class ProductCatalog {
 
     private final ProductRepository repository;
     private final MongoTemplate mongo;
-    private final ProductMapper mapper;
 
     public boolean exists(ObjectId id) {
         return repository.existsById(id);
     }
 
-    public List<ProductCardResponse> cardsInOrder(List<ObjectId> ids) {
+    public List<ProductCardResponse> cardsInOrder(List<ObjectId> ids, Language language) {
         Map<ObjectId, ProductDocument> byId = findAllById(ids);
         List<ProductCardResponse> cards = new ArrayList<>(ids.size());
         for (ObjectId id : ids) {
             ProductDocument product = byId.get(id);
             if (product != null) {
-                cards.add(mapper.toCard(product));
+                cards.add(ProductCardResponse.of(product, language));
             }
         }
         return List.copyOf(cards);

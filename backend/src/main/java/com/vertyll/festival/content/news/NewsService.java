@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Service;
 
+import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.MongoQueries;
 import com.vertyll.festival.common.NotFoundException;
@@ -20,26 +21,29 @@ class NewsService {
 
     private final NewsRepository repository;
     private final MongoTemplate mongo;
-    private final NewsMapper mapper;
     private final Clock clock;
 
-    List<NewsResponse> findNewest(@Nullable Integer limit) {
+    List<NewsResponse> findNewest(@Nullable Integer limit, Language language) {
         return mongo.find(MongoQueries.newestFirst(limit), NewsDocument.class)
             .stream()
-            .map(mapper::toResponse)
+            .map(news -> NewsResponse.of(news, language))
             .toList();
     }
 
-    NewsResponse findById(ObjectId id) {
-        return mapper.toResponse(get(id));
+    NewsResponse findById(ObjectId id, Language language) {
+        return NewsResponse.of(get(id), language);
     }
 
-    NewsResponse create(NewsRequest request) {
-        return mapper.toResponse(repository.insert(NewsDocument.create(request, clock.instant())));
+    NewsFormResponse findForForm(ObjectId id, Language language) {
+        return NewsFormResponse.of(get(id), language);
     }
 
-    NewsResponse update(ObjectId id, NewsRequest request) {
-        return mapper.toResponse(repository.save(get(id).update(request, clock.instant())));
+    NewsFormResponse create(NewsRequest request, Language language) {
+        return NewsFormResponse.of(repository.insert(NewsDocument.create(request, clock.instant())), language);
+    }
+
+    NewsFormResponse update(ObjectId id, NewsRequest request, Language language) {
+        return NewsFormResponse.of(repository.save(get(id).update(request, clock.instant())), language);
     }
 
     void delete(ObjectId id) {

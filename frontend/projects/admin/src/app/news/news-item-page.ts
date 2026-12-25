@@ -1,8 +1,9 @@
 import { Component, inject, input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { News } from '@festival/shared/api/types';
+import { NewsForm, NewsRequest } from '@festival/shared/api/types';
 import { localizedGroup, picturesCheck } from '@festival/shared/forms/checks';
 import { LIMITS } from '@festival/shared/forms/limits';
+import { textsOf, translationsOf } from '@festival/shared/forms/translations';
 import { Formats } from '@festival/shared/i18n/formats';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UiFormSection } from '@vertyll/ui/form-layout';
@@ -27,12 +28,20 @@ export class NewsItemPage {
     images: new FormControl<string[]>([], { nonNullable: true, validators: picturesCheck }),
     description: localizedGroup(LIMITS.description),
   });
-  protected readonly editor = new ResourceEditor<News>({
+  protected readonly editor = new ResourceEditor<NewsForm>({
     kind: 'news',
     id: this.id,
     form: this.form,
-    nameOf: ({ name }) => this.formats.localized(name),
-    fill: ({ name, images, description }) => this.form.setValue({ name, images, description }),
-    request: () => this.form.getRawValue(),
+    nameOf: ({ translations }) => this.formats.inLanguage(translations)?.name ?? '',
+    fill: ({ translations, images }) =>
+      this.form.setValue({
+        name: textsOf(translations, ({ name }) => name),
+        images,
+        description: textsOf(translations, ({ description }) => description),
+      }),
+    request: (): NewsRequest => {
+      const { images, ...texts } = this.form.getRawValue();
+      return { translations: translationsOf(texts), images };
+    },
   });
 }

@@ -1,8 +1,8 @@
-import { httpResource } from '@angular/common/http';
 import { Component, computed, effect, inject, input, linkedSignal } from '@angular/core';
 import { Router } from '@angular/router';
 import { API } from '@festival/shared/api/api';
 import { ProductCard } from '@festival/shared/api/types';
+import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
 import { LoadFailure } from '@festival/shared/ui/load-failure';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -37,7 +37,7 @@ export class SearchPage {
   protected readonly wanted = computed(() => this.typed().trim());
   private readonly rested = debouncedSignal(this.wanted, REST);
 
-  protected readonly source = httpResource<ProductCard[]>(() => {
+  protected readonly source = translatedResource<ProductCard[]>(() => {
     const term = this.term()?.trim();
     return term ? { url: `${API}/products`, params: { term } } : undefined;
   });

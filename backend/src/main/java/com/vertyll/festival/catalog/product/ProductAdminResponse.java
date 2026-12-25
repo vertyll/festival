@@ -1,28 +1,30 @@
 package com.vertyll.festival.catalog.product;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.util.List;
 
 import org.bson.types.ObjectId;
-import org.jspecify.annotations.Nullable;
 
-import com.vertyll.festival.common.LocalizedText;
-import com.vertyll.festival.common.ObjectReference;
+import com.vertyll.festival.common.Language;
 
+/** A product in the list of the admin panel. */
 record ProductAdminResponse(
     ObjectId id,
-    LocalizedText name,
-    @Nullable LocalizedText description,
+    String name,
+    Language language,
     BigDecimal price,
-    @Nullable ObjectReference category,
     List<String> images,
-    List<ProductOptionResponse> options,
-    List<Variant> variants,
-    Instant createdAt,
-    Instant updatedAt
+    int totalStock
 ) {
 
-    record Variant(List<String> valueCodes, int stock) {
+    static ProductAdminResponse of(ProductDocument product, Language language) {
+        return new ProductAdminResponse(
+            product.id(),
+            product.name().in(language),
+            language,
+            product.price(),
+            product.images(),
+            product.totalStock()
+        );
     }
 }

@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.vertyll.festival.common.Language;
+
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -26,19 +28,28 @@ class AttributeAdminController {
     private final AttributeService service;
 
     @GetMapping
-    List<AttributeResponse> list() {
-        return service.findAll();
+    List<AttributeResponse> list(Language language) {
+        return service.findAll(language);
+    }
+
+    @GetMapping("/{id}")
+    AttributeFormResponse get(@PathVariable ObjectId id, Language language) {
+        return service.findForForm(id, language);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    AttributeResponse create(@Valid @RequestBody AttributeRequest request) {
-        return service.create(request);
+    AttributeFormResponse create(@Valid @RequestBody AttributeRequest request, Language language) {
+        return service.create(request, language);
     }
 
     @PutMapping("/{id}")
-    AttributeResponse update(@PathVariable ObjectId id, @Valid @RequestBody AttributeRequest request) {
-        return service.update(id, request);
+    AttributeFormResponse update(
+        @PathVariable ObjectId id,
+        @Valid @RequestBody AttributeRequest request,
+        Language language
+    ) {
+        return service.update(id, request, language);
     }
 
     @DeleteMapping("/{id}")

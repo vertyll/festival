@@ -1,11 +1,10 @@
 import { ProductDetails } from '@festival/shared/api/types';
 import { isSelectable, selectedVariant, toggled } from './variants';
 
-const text = (value: string) => ({ pl: value, en: value });
 const option = (code: string, ...values: string[]) => ({
   code,
-  name: text(code),
-  values: values.map(value => ({ code: value, label: text(value) })),
+  name: code,
+  values: values.map(value => ({ code: value, label: value })),
 });
 
 const shirt: Pick<ProductDetails, 'options' | 'variants'> = {

@@ -20,10 +20,11 @@
           uiToggle
           type="button"
           [value]="choice.code"
+          [disabled]="!item.ready"
           [pressed]="item.chosen.has(choice.code)"
           (pressedChange)="toggle(item.option, choice.code)"
         >
-          {{ choice.label | localized }}
+          {{ choice.label }}
         </button>
       }
     </div>
@@ -40,7 +41,7 @@
 <ng-template #attributesMenu>
   <ui-menu>
     @for (attribute of unused(); track attribute.id) {
-      <button uiMenuItem type="button" (activated)="add(attribute)">{{ attribute.name | localized }}</button>
+      <button uiMenuItem type="button" (activated)="add(attribute)">{{ attribute.name }}</button>
     }
   </ui-menu>
 </ng-template>

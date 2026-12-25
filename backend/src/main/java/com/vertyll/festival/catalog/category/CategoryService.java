@@ -10,6 +10,7 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 
+import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.LocalizedText;
 import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.NotFoundException;
@@ -34,30 +35,34 @@ public class CategoryService {
         return repository.existsById(id);
     }
 
-    public List<Reference> pathTo(ObjectId categoryId) {
-        return tree().pathTo(categoryId);
+    public List<Reference> pathTo(ObjectId categoryId, Language language) {
+        return tree().pathTo(categoryId, language);
     }
 
-    List<CategoryResponse> findAll() {
+    List<CategoryResponse> findAll(Language language) {
         CategoryTree tree = tree();
-        return repository.findAll(Sort.by(LocalizedText.defaultLanguagePath("name")))
+        return repository.findAll(Sort.by(LocalizedText.fieldPath("name", language)))
             .stream()
-            .map(category -> toResponse(category, tree))
+            .map(category -> CategoryResponse.of(category, tree, language))
             .toList();
     }
 
-    CategoryResponse create(CategoryRequest request) {
+    CategoryFormResponse findForForm(ObjectId id, Language language) {
+        return CategoryFormResponse.of(get(id), tree(), language);
+    }
+
+    CategoryFormResponse create(CategoryRequest request, Language language) {
         ObjectId id = new ObjectId();
         tree().validateParent(id, ObjectReference.idOf(request.parent()));
         CategoryDocument saved = repository.insert(CategoryDocument.create(id, request, clock.instant()));
-        return toResponse(saved, tree());
+        return CategoryFormResponse.of(saved, tree(), language);
     }
 
-    CategoryResponse update(ObjectId id, CategoryRequest request) {
+    CategoryFormResponse update(ObjectId id, CategoryRequest request, Language language) {
         CategoryDocument current = get(id);
         tree().validateParent(id, ObjectReference.idOf(request.parent()));
         CategoryDocument saved = repository.save(current.update(request, clock.instant()));
-        return toResponse(saved, tree());
+        return CategoryFormResponse.of(saved, tree(), language);
     }
 
     void delete(ObjectId id) {
@@ -75,7 +80,4 @@ public class CategoryService {
         return repository.findById(id).orElseThrow(() -> new NotFoundException(MessageKeys.CATEGORY_NOT_FOUND));
     }
 
-    private static CategoryResponse toResponse(CategoryDocument category, CategoryTree tree) {
-        return new CategoryResponse(category.id(), category.name(), tree.parentOf(category));
-    }
 }

@@ -3,6 +3,8 @@ import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { API } from '@festival/shared/api/api';
 import { Artist, News, ProductCard } from '@festival/shared/api/types';
+import { translatedResource } from '@festival/shared/i18n/translated-resource';
+import { latest } from '@festival/shared/ui/latest';
 import { LoadFailure } from '@festival/shared/ui/load-failure';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroCreditCard } from '@ng-icons/heroicons/outline';
@@ -44,15 +46,23 @@ export class HomePage {
   readonly login = input<string>();
 
   protected readonly artists = httpResource<Artist[]>(() => ({ url: `${API}/artists`, params: { limit: 4 } }));
-  protected readonly products = httpResource<ProductCard[]>(() => ({ url: `${API}/products`, params: { limit: 8 } }));
-  protected readonly news = httpResource<News[]>(() => ({ url: `${API}/news`, params: { limit: 2 } }));
+  protected readonly products = translatedResource<ProductCard[]>(() => ({
+    url: `${API}/products`,
+    params: { limit: 8 },
+  }));
+  protected readonly news = translatedResource<News[]>(() => ({ url: `${API}/news`, params: { limit: 2 } }));
+
+  private readonly newestArtists = latest(this.artists);
+  private readonly newestProducts = latest(this.products);
+  private readonly newestNews = latest(this.news);
 
   /** All together, so that no part pushes another down. */
-  protected readonly newest = computed(() =>
-    this.artists.hasValue() && this.products.hasValue() && this.news.hasValue()
-      ? { artists: this.artists.value(), products: this.products.value(), news: this.news.value() }
-      : undefined,
-  );
+  protected readonly newest = computed(() => {
+    const artists = this.newestArtists();
+    const products = this.newestProducts();
+    const news = this.newestNews();
+    return artists && products && news ? { artists, products, news } : undefined;
+  });
   protected readonly error = computed(() => this.artists.error() ?? this.products.error() ?? this.news.error());
 
   protected reload(): void {

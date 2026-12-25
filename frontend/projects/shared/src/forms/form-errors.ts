@@ -3,6 +3,7 @@ import { AbstractControl } from '@angular/forms';
 import { Message } from '../errors/api-error';
 import { Messages } from '../errors/messages';
 import { Refusal } from './refusal';
+import { translationPath } from './translations';
 
 /**
  * What is wrong with a form, once the person has tried to send it: here at once, or as the back end says.
@@ -25,7 +26,9 @@ export class FormErrors {
 
   /** What to say of a field, by its path in the form, such as `name.pl`. */
   of(path: string): string | undefined {
-    const message = this.tried() ? (this.wrongIn(path) ?? this.refusal.of(this.prefix + indexed(path))) : undefined;
+    const message = this.tried()
+      ? (this.wrongIn(path) ?? this.refusal.of(this.prefix + indexed(translationPath(path))))
+      : undefined;
     return message && this.messages.textOf(message);
   }
 

@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.vertyll.festival.common.Language;
+
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -26,19 +28,28 @@ class CategoryAdminController {
     private final CategoryService service;
 
     @GetMapping
-    List<CategoryResponse> list() {
-        return service.findAll();
+    List<CategoryResponse> list(Language language) {
+        return service.findAll(language);
+    }
+
+    @GetMapping("/{id}")
+    CategoryFormResponse get(@PathVariable ObjectId id, Language language) {
+        return service.findForForm(id, language);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    CategoryResponse create(@Valid @RequestBody CategoryRequest request) {
-        return service.create(request);
+    CategoryFormResponse create(@Valid @RequestBody CategoryRequest request, Language language) {
+        return service.create(request, language);
     }
 
     @PutMapping("/{id}")
-    CategoryResponse update(@PathVariable ObjectId id, @Valid @RequestBody CategoryRequest request) {
-        return service.update(id, request);
+    CategoryFormResponse update(
+        @PathVariable ObjectId id,
+        @Valid @RequestBody CategoryRequest request,
+        Language language
+    ) {
+        return service.update(id, request, language);
     }
 
     @DeleteMapping("/{id}")

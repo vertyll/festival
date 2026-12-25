@@ -1,4 +1,4 @@
-import { Component, computed, input, Resource } from '@angular/core';
+import { Component, computed, input, linkedSignal, Resource } from '@angular/core';
 import { LoadFailure } from '@festival/shared/ui/load-failure';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Busy } from './busy';
@@ -24,7 +24,11 @@ export class ListingPage {
   /** The address of the picture over the heading. */
   readonly banner = input<string>();
 
-  protected readonly loaded = computed(() => this.source().hasValue());
+  /** Once it is, it stays so while the list loads in another language: the page shows the last one until then. */
+  protected readonly loaded = linkedSignal<boolean, boolean>({
+    source: () => this.source().hasValue(),
+    computation: (loaded, previous) => loaded || !!previous?.value,
+  });
   protected readonly empty = computed(() => {
     const source = this.source();
     return source.hasValue() && source.value()?.length === 0;

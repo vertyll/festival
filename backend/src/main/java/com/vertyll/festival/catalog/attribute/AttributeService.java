@@ -7,6 +7,7 @@ import org.bson.types.ObjectId;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.LocalizedText;
 import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.NotFoundException;
@@ -18,26 +19,27 @@ import lombok.RequiredArgsConstructor;
 class AttributeService {
 
     private final AttributeRepository repository;
-    private final AttributeMapper mapper;
     private final Clock clock;
 
-    List<AttributeResponse> findAll() {
-        return repository.findAll(Sort.by(LocalizedText.defaultLanguagePath("name")))
+    List<AttributeResponse> findAll(Language language) {
+        return repository.findAll(Sort.by(LocalizedText.fieldPath("name", language)))
             .stream()
-            .map(mapper::toResponse)
+            .map(attribute -> AttributeResponse.of(attribute, language))
             .toList();
     }
 
-    AttributeResponse create(AttributeRequest request) {
-        AttributeDocument attribute =
-                AttributeDocument.create(request.name(), mapper.toValues(request.values()), clock.instant());
-        return mapper.toResponse(repository.insert(attribute));
+    AttributeFormResponse findForForm(ObjectId id, Language language) {
+        return AttributeFormResponse.of(get(id), language);
     }
 
-    AttributeResponse update(ObjectId id, AttributeRequest request) {
-        AttributeDocument attribute =
-                get(id).update(request.name(), mapper.toValues(request.values()), clock.instant());
-        return mapper.toResponse(repository.save(attribute));
+    AttributeFormResponse create(AttributeRequest request, Language language) {
+        AttributeDocument attribute = AttributeDocument.create(request.name(), request.toValues(), clock.instant());
+        return AttributeFormResponse.of(repository.insert(attribute), language);
+    }
+
+    AttributeFormResponse update(ObjectId id, AttributeRequest request, Language language) {
+        AttributeDocument attribute = get(id).update(request.name(), request.toValues(), clock.instant());
+        return AttributeFormResponse.of(repository.save(attribute), language);
     }
 
     void delete(ObjectId id) {

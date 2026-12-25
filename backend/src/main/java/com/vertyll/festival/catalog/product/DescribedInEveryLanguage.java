@@ -1,4 +1,4 @@
-package com.vertyll.festival.common;
+package com.vertyll.festival.catalog.product;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.Retention;
@@ -7,30 +7,27 @@ import java.lang.annotation.Target;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 
+import com.vertyll.festival.common.MessageKeys;
+
 import static java.lang.annotation.ElementType.FIELD;
 import static java.lang.annotation.ElementType.PARAMETER;
 import static java.lang.annotation.ElementType.RECORD_COMPONENT;
-import static java.lang.annotation.ElementType.TYPE_USE;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
+/** A product is described in every language or in none. */
 @Documented
-@Constraint(validatedBy = LocalizedLengthValidator.class)
+@Constraint(validatedBy = DescribedInEveryLanguageValidator.class)
 @Target(
     {
         FIELD,
         PARAMETER,
-        RECORD_COMPONENT,
-        TYPE_USE
+        RECORD_COMPONENT
     }
 )
 @Retention(RUNTIME)
-public @interface LocalizedLength {
+@interface DescribedInEveryLanguage {
 
-    int max();
-
-    boolean required() default true;
-
-    String message() default MessageKeys.TOO_LONG;
+    String message() default MessageKeys.REQUIRED;
 
     Class<?>[] groups() default {};
 

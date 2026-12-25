@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.vertyll.festival.common.Language;
+
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -23,12 +25,15 @@ class NewsPublicController {
     private final NewsService service;
 
     @GetMapping
-    List<NewsResponse> list(@RequestParam(required = false) @Nullable @Min(1) @Max(100) Integer limit) {
-        return service.findNewest(limit);
+    List<NewsResponse> list(
+        @RequestParam(required = false) @Nullable @Min(1) @Max(100) Integer limit,
+        Language language
+    ) {
+        return service.findNewest(limit, language);
     }
 
     @GetMapping("/{id}")
-    NewsResponse details(@PathVariable ObjectId id) {
-        return service.findById(id);
+    NewsResponse details(@PathVariable ObjectId id, Language language) {
+        return service.findById(id, language);
     }
 }

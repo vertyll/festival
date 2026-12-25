@@ -46,7 +46,6 @@ class TranslationService implements SmartInitializingSingleton {
 
     private final TranslationRepository repository;
     private final MongoTemplate mongo;
-    private final TranslationMapper mapper;
     private final ObjectMapper objectMapper;
     private final Clock clock;
 
@@ -65,7 +64,7 @@ class TranslationService implements SmartInitializingSingleton {
     }
 
     List<TranslationResponse> findAll() {
-        return repository.findAll(Sort.by(KEY)).stream().map(mapper::toResponse).toList();
+        return repository.findAll(Sort.by(KEY)).stream().map(TranslationResponse::of).toList();
     }
 
     /** Words the text of one language; an empty one is not kept, since a text is given up by resetting it. */
@@ -87,11 +86,11 @@ class TranslationService implements SmartInitializingSingleton {
                 Map.of(LANGUAGE, language.code(), "placeholders", String.join(", ", unknown))
             );
         }
-        return mapper.toResponse(repository.save(current.customize(language, message, clock.instant())));
+        return TranslationResponse.of(repository.save(current.customize(language, message, clock.instant())));
     }
 
     TranslationResponse reset(String key, Language language) {
-        return mapper.toResponse(repository.save(findUnlocked(key).reset(language, clock.instant())));
+        return TranslationResponse.of(repository.save(findUnlocked(key).reset(language, clock.instant())));
     }
 
     byte[] exportSpreadsheet() {

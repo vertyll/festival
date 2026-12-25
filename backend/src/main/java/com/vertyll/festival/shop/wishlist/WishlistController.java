@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.vertyll.festival.catalog.product.ProductCardResponse;
+import com.vertyll.festival.common.Language;
 import com.vertyll.festival.security.UserIdentity;
 
 import lombok.RequiredArgsConstructor;
@@ -25,8 +26,8 @@ class WishlistController {
     private final WishlistService service;
 
     @GetMapping
-    List<ProductCardResponse> products(UserIdentity user) {
-        return service.products(user.id());
+    List<ProductCardResponse> products(UserIdentity user, Language language) {
+        return service.products(user.id(), language);
     }
 
     @GetMapping("/product-ids")

@@ -1,7 +1,7 @@
-import { httpResource } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { API } from '@festival/shared/api/api';
 import { ProductCard } from '@festival/shared/api/types';
+import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
 import { Grid } from '../shared/grid';
 import { ListingPage } from '../shared/listing-page';
@@ -33,6 +33,6 @@ import { ProductBox } from './product-box';
   `,
 })
 export class ProductsPage {
-  protected readonly source = httpResource<ProductCard[]>(() => `${API}/products`);
+  protected readonly source = translatedResource<ProductCard[]>(() => `${API}/products`);
   protected readonly products = latest(this.source);
 }

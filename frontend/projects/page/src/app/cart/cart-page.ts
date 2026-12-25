@@ -1,15 +1,17 @@
-import { HttpClient, httpResource } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { API } from '@festival/shared/api/api';
-import { Order, PlaceOrderRequest, ProductCard } from '@festival/shared/api/types';
+import { Order, PlaceOrderRequest, ProductCard, SelectedOption } from '@festival/shared/api/types';
 import { fieldMessagesOf, Message } from '@festival/shared/errors/api-error';
 import { Failure } from '@festival/shared/forms/failure';
 import { FormErrors } from '@festival/shared/forms/form-errors';
-import { Formats, LocalizedPipe, SelectionPipe } from '@festival/shared/i18n/formats';
+import { Formats, SelectionPipe } from '@festival/shared/i18n/formats';
 import { RichText } from '@festival/shared/i18n/rich-text';
+import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { KeycloakPages } from '@festival/shared/keycloak';
 import { Session } from '@festival/shared/session/session';
+import { selectionOf } from '@festival/shared/shop/selection';
 import { latest } from '@festival/shared/ui/latest';
 import { LoadFailure } from '@festival/shared/ui/load-failure';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -25,7 +27,7 @@ import { FirstPicturePipe } from '../shared/picture';
 import { showPictures } from '../shared/picture-dialog';
 import { Price } from '../shop/price';
 import { ShopSettings } from '../shop/shop-settings';
-import { canIncrease, Cart, keyOf } from './cart';
+import { canIncrease, Cart, CartItem, keyOf } from './cart';
 import { shippingForm, ShippingForm } from './shipping-form';
 
 /** What is in the cart, and beside it where it is to be sent. */
@@ -36,7 +38,6 @@ import { shippingForm, ShippingForm } from './shipping-form';
     Failure,
     FirstPicturePipe,
     LoadFailure,
-    LocalizedPipe,
     NgIcon,
     Price,
     RichText,
@@ -65,7 +66,7 @@ export class CartPage {
   private readonly ids = computed(() =>
     [...new Set(this.cart.items().map(item => item.productId))].sort((a, b) => a.localeCompare(b)).join(','),
   );
-  protected readonly source = httpResource<ProductCard[]>(() =>
+  protected readonly source = translatedResource<ProductCard[]>(() =>
     this.ids() ? { url: `${API}/products`, params: { ids: this.ids() } } : undefined,
   );
   private readonly products = latest(this.source);
@@ -79,7 +80,9 @@ export class CartPage {
     }
     return items.flatMap(item => {
       const product = products?.find(({ id }) => id === item.productId);
-      return product ? [{ key: keyOf(item), item, product, more: canIncrease(item) }] : [];
+      return product
+        ? [{ key: keyOf(item), item, product, selection: chosenOf(item, product), more: canIncrease(item) }]
+        : [];
     });
   });
   protected readonly itemsTotal = computed(() =>
@@ -140,4 +143,12 @@ export class CartPage {
       this.cart.retain(new Set(this.source.value().map(({ id }) => id)));
     }
   }
+}
+
+/** The names of what was chosen, in the language the products came in. */
+function chosenOf({ selectedOptions }: CartItem, { options }: ProductCard): SelectedOption[] {
+  return selectionOf(
+    options,
+    options.map(({ code }) => selectedOptions[code]),
+  );
 }

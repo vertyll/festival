@@ -16,6 +16,7 @@ import com.vertyll.festival.catalog.product.OrderableProduct;
 import com.vertyll.festival.catalog.product.ProductCatalog;
 import com.vertyll.festival.common.FeatureUnavailableException;
 import com.vertyll.festival.common.InvalidRequestException;
+import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.settings.ShopProperties;
 import com.vertyll.festival.settings.ShopSettingsService;
@@ -37,7 +38,7 @@ class OrderService {
     private final OrderMapper mapper;
     private final Clock clock;
 
-    OrderResponse place(String customerId, PlaceOrderRequest request) {
+    OrderResponse place(String customerId, PlaceOrderRequest request, Language language) {
         if (!properties.checkoutEnabled()) {
             throw new FeatureUnavailableException(MessageKeys.CHECKOUT_DISABLED);
         }
@@ -57,7 +58,7 @@ class OrderService {
                 properties.currency(),
                 clock.instant()
             );
-            OrderResponse response = mapper.toResponse(repository.insert(order));
+            OrderResponse response = mapper.toResponse(repository.insert(order), language);
             placed = true;
             return response;
         } finally {
@@ -67,12 +68,15 @@ class OrderService {
         }
     }
 
-    List<OrderResponse> findByCustomer(String customerId) {
-        return repository.findByCustomerId(customerId, NEWEST_FIRST).stream().map(mapper::toResponse).toList();
+    List<OrderResponse> findByCustomer(String customerId, Language language) {
+        return repository.findByCustomerId(customerId, NEWEST_FIRST)
+            .stream()
+            .map(order -> mapper.toResponse(order, language))
+            .toList();
     }
 
-    List<OrderResponse> findAll() {
-        return repository.findAll(NEWEST_FIRST).stream().map(mapper::toResponse).toList();
+    List<OrderResponse> findAll(Language language) {
+        return repository.findAll(NEWEST_FIRST).stream().map(order -> mapper.toResponse(order, language)).toList();
     }
 
     private static Map<CartKey, Integer> mergeItems(List<PlaceOrderRequest.Item> items) {

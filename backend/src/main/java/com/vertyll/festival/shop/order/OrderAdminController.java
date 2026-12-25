@@ -6,6 +6,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.vertyll.festival.common.Language;
+
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -16,7 +18,7 @@ class OrderAdminController {
     private final OrderService service;
 
     @GetMapping
-    List<OrderResponse> list() {
-        return service.findAll();
+    List<OrderResponse> list(Language language) {
+        return service.findAll(language);
     }
 }

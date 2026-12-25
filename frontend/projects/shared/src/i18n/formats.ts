@@ -1,6 +1,6 @@
 import { inject, Injectable, Pipe, PipeTransform } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { LocalizedText, SelectedOption } from '../api/types';
+import { SelectedOption, Translated } from '../api/types';
 import { LanguageChoice } from './language-choice';
 
 /** Where the festival takes place, whose clock every time is told by. */
@@ -21,8 +21,9 @@ export class Formats {
   private readonly language = inject(LanguageChoice);
   private readonly translate = inject(TranslateService);
 
-  localized(text: LocalizedText): string {
-    return text[this.language.current()];
+  /** Of what a form has in every language, what the reader reads. */
+  inLanguage<T extends Translated>(translations: readonly T[]): T | undefined {
+    return translations.find(({ language }) => language === this.language.current());
   }
 
   price(amount: number, currency: string): string {
@@ -49,18 +50,9 @@ export class Formats {
   /** What was chosen of a product, such as "Size: M and Color: Black". */
   selection(selection: readonly SelectedOption[]): string {
     const options = selection.map(({ option, value }) =>
-      this.translate.instant('common.selectedOption', { option: this.localized(option), value: this.localized(value) }),
+      this.translate.instant('common.selectedOption', { option, value }),
     ) as string[];
     return new Intl.ListFormat(this.language.locale(), { type: 'conjunction' }).format(options);
-  }
-}
-
-@Pipe({ name: 'localized', pure: false })
-export class LocalizedPipe implements PipeTransform {
-  private readonly formats = inject(Formats);
-
-  transform(text: LocalizedText): string {
-    return this.formats.localized(text);
   }
 }
 

@@ -7,6 +7,7 @@ import java.util.List;
 import org.bson.types.ObjectId;
 import org.jspecify.annotations.Nullable;
 
+import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.LocalizedText;
 import com.vertyll.festival.common.Reference;
 
@@ -15,22 +16,29 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 record ArtistDetailsResponse(
     ObjectId id,
     String name,
-    @Nullable LocalizedText description,
+    @Nullable String description,
+    Language language,
     List<String> images,
-    @Nullable Reference stage,
-    @Nullable LocalDate concertDate,
-    @Nullable @JsonFormat(pattern = "HH:mm") LocalTime concertTime
+    Concert concert
 ) {
 
-    static ArtistDetailsResponse of(ArtistDocument artist, @Nullable Reference stage) {
+    static ArtistDetailsResponse of(ArtistDocument artist, @Nullable Reference stage, Language language) {
+        LocalizedText description = artist.description();
         return new ArtistDetailsResponse(
             artist.id(),
             artist.name(),
-            artist.description(),
+            description == null ? null : description.in(language),
+            language,
             artist.images(),
-            stage,
-            artist.concertDate(),
-            artist.concertTime()
+            new Concert(stage, artist.concertDate(), artist.concertTime())
         );
+    }
+
+    /** Where and when an artist plays, as much of it as is known. */
+    record Concert(
+        @Nullable Reference stage,
+        @Nullable LocalDate date,
+        @Nullable @JsonFormat(pattern = "HH:mm") LocalTime time
+    ) {
     }
 }

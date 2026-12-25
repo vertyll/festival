@@ -21,8 +21,8 @@
     <ui-tabs [label]="'page.account.title' | translate">
       <ui-tab value="orders" [label]="'page.account.tabs.orders' | translate">
         <div class="content">
-          @if (orders.hasValue()) {
-            @for (order of orders.value(); track order.id) {
+          @if (placed(); as placed) {
+            @for (order of placed; track order.id) {
               <app-order-summary [order]="order" />
             } @empty {
               <p class="empty">{{ 'page.account.noOrders' | translate }}</p>

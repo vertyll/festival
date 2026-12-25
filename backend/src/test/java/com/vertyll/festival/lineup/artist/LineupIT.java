@@ -42,14 +42,18 @@ class LineupIT {
 
     @Test
     void deletingStageDetachesItsArtists() throws Exception {
-        String stage = createdId(post("/api/admin/stages"), "{\"name\":{\"pl\":\"Scena\",\"en\":\"Stage\"}}");
+        String stage = createdId(
+            post("/api/admin/stages"),
+            "{\"translations\":[{\"language\":\"pl\",\"name\":\"Scena\"},{\"language\":\"en\",\"name\":\"Stage\"}]}"
+        );
         String artist = createdId(post("/api/admin/artists"), artist(stage));
 
         mvc.perform(asAdmin(delete("/api/admin/stages/" + stage))).andExpect(status().isNoContent());
 
         mvc.perform(asAdmin(get("/api/admin/artists/" + artist)))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.stage").isEmpty());
+            .andExpect(jsonPath("$.concert.stage").isEmpty())
+            .andExpect(jsonPath("$.concert.time").value("21:00"));
         mvc.perform(get("/api/artists/" + artist)).andExpect(status().isOk());
     }
 
@@ -61,8 +65,8 @@ class LineupIT {
 
     private static String artist(String stageId) {
         return """
-                {"name": "Artysta", "description": null, "images": [], "stage": {"id": "%s"},
-                 "concertDate": "2027-07-01", "concertTime": "21:00"}
+                {"name": "Artysta", "translations": [], "images": [],
+                 "concert": {"stage": {"id": "%s"}, "date": "2027-07-01", "time": "21:00"}}
                 """.formatted(stageId);
     }
 

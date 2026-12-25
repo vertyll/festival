@@ -1,8 +1,8 @@
-import { httpResource } from '@angular/common/http';
 import { Component, computed, inject } from '@angular/core';
 import { API } from '@festival/shared/api/api';
 import { Order, ORDER_STATUSES, OrderStatus } from '@festival/shared/api/types';
-import { DateTextPipe, LocalizedPipe, PricePipe, SelectionPipe } from '@festival/shared/i18n/formats';
+import { DateTextPipe, PricePipe, SelectionPipe } from '@festival/shared/i18n/formats';
+import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
 import { LoadFailure } from '@festival/shared/ui/load-failure';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -36,7 +36,6 @@ const TONES = { AWAITING_PAYMENT: 'warning', PAID: 'success', CANCELLED: 'danger
   imports: [
     DateTextPipe,
     LoadFailure,
-    LocalizedPipe,
     NgIcon,
     Paginator,
     PricePipe,
@@ -78,7 +77,7 @@ export class OrdersPage {
     })),
   );
 
-  protected readonly orders = httpResource<Order[]>(() => `${API}/admin/orders`);
+  protected readonly orders = translatedResource<Order[]>(() => `${API}/admin/orders`);
   private readonly all = latest(this.orders);
   protected readonly found = computed(() =>
     this.all()?.filter(

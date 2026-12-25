@@ -1,8 +1,9 @@
 import { Component, inject, input } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Stage } from '@festival/shared/api/types';
+import { StageForm, StageRequest } from '@festival/shared/api/types';
 import { localizedGroup } from '@festival/shared/forms/checks';
 import { LIMITS } from '@festival/shared/forms/limits';
+import { textsOf, translationsOf } from '@festival/shared/forms/translations';
 import { Formats } from '@festival/shared/i18n/formats';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UiFormSection } from '@vertyll/ui/form-layout';
@@ -24,13 +25,12 @@ export class StagePage {
   protected readonly form = new FormGroup({
     name: localizedGroup(LIMITS.name),
   });
-  protected readonly editor = new ResourceEditor<Stage>({
+  protected readonly editor = new ResourceEditor<StageForm>({
     kind: 'stages',
     id: this.id,
     form: this.form,
-    fromList: true,
-    nameOf: ({ name }) => this.formats.localized(name),
-    fill: ({ name }) => this.form.setValue({ name }),
-    request: () => this.form.getRawValue(),
+    nameOf: ({ translations }) => this.formats.inLanguage(translations)?.name ?? '',
+    fill: ({ translations }) => this.form.setValue({ name: textsOf(translations, ({ name }) => name) }),
+    request: (): StageRequest => ({ translations: translationsOf(this.form.getRawValue()) }),
   });
 }

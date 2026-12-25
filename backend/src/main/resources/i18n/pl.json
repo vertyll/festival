@@ -461,6 +461,7 @@
   "validation.cartTooManyLines": "{max, plural, one {Koszyk może zawierać maksymalnie # pozycję.} few {Koszyk może zawierać maksymalnie # pozycje.} many {Koszyk może zawierać maksymalnie # pozycji.} other {Koszyk może zawierać maksymalnie # pozycji.}}",
   "validation.code": "Nieprawidłowy kod.",
   "validation.email": "Nieprawidłowy format adresu email.",
+  "validation.everyLanguage": "Podaj tekst w każdym języku, po jednym na język.",
   "validation.icu": "Nieprawidłowa składnia komunikatu ICU.",
   "validation.invalidValue": "Nieprawidłowa wartość.",
   "validation.mediaUrl": "Zdjęcie musi pochodzić z magazynu festiwalu (prześlij je przez panel).",

@@ -6,14 +6,16 @@ import java.util.List;
 import org.bson.types.ObjectId;
 import org.jspecify.annotations.Nullable;
 
+import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.LocalizedText;
 import com.vertyll.festival.common.Reference;
 import com.vertyll.festival.settings.ShopSettings;
 
 record ProductDetailsResponse(
     ObjectId id,
-    LocalizedText name,
-    @Nullable LocalizedText description,
+    String name,
+    @Nullable String description,
+    Language language,
     BigDecimal price,
     List<String> images,
     List<ProductOptionResponse> options,
@@ -27,10 +29,11 @@ record ProductDetailsResponse(
 
     static ProductDetailsResponse of(
         ProductDocument product,
-        List<ProductOptionResponse> options,
         ShopSettings settings,
-        List<Reference> categoryPath
+        List<Reference> categoryPath,
+        Language language
     ) {
+        LocalizedText description = product.description();
         List<VariantAvailability> variants = product.variants()
             .stream()
             .map(
@@ -43,11 +46,12 @@ record ProductDetailsResponse(
             .toList();
         return new ProductDetailsResponse(
             product.id(),
-            product.name(),
-            product.description(),
+            product.name().in(language),
+            description == null ? null : description.in(language),
+            language,
             product.price(),
             product.images(),
-            options,
+            product.options().stream().map(option -> ProductOptionResponse.of(option, language)).toList(),
             variants,
             settings.stockVisible() ? product.totalStock() : null,
             categoryPath

@@ -1,7 +1,7 @@
-import { httpResource } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { API } from '@festival/shared/api/api';
 import { News } from '@festival/shared/api/types';
+import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
 import { Grid } from '../shared/grid';
 import { ListingPage } from '../shared/listing-page';
@@ -33,6 +33,6 @@ import { NewsBox } from './news-box';
   `,
 })
 export class NewsListPage {
-  protected readonly source = httpResource<News[]>(() => `${API}/news`);
+  protected readonly source = translatedResource<News[]>(() => `${API}/news`);
   protected readonly news = latest(this.source);
 }

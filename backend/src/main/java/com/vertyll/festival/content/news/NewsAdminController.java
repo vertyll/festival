@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.vertyll.festival.common.Language;
+
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -26,24 +28,24 @@ class NewsAdminController {
     private final NewsService service;
 
     @GetMapping
-    List<NewsResponse> list() {
-        return service.findNewest(null);
+    List<NewsResponse> list(Language language) {
+        return service.findNewest(null, language);
     }
 
     @GetMapping("/{id}")
-    NewsResponse get(@PathVariable ObjectId id) {
-        return service.findById(id);
+    NewsFormResponse get(@PathVariable ObjectId id, Language language) {
+        return service.findForForm(id, language);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    NewsResponse create(@Valid @RequestBody NewsRequest request) {
-        return service.create(request);
+    NewsFormResponse create(@Valid @RequestBody NewsRequest request, Language language) {
+        return service.create(request, language);
     }
 
     @PutMapping("/{id}")
-    NewsResponse update(@PathVariable ObjectId id, @Valid @RequestBody NewsRequest request) {
-        return service.update(id, request);
+    NewsFormResponse update(@PathVariable ObjectId id, @Valid @RequestBody NewsRequest request, Language language) {
+        return service.update(id, request, language);
     }
 
     @DeleteMapping("/{id}")

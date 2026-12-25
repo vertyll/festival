@@ -15,19 +15,19 @@
       />
     </ui-form-section>
     <ui-form-section [heading]="'admin.section.concert' | translate">
-      <ui-form-grid>
-        <ui-field [label]="'admin.artists.stage' | translate" [error]="editor.errors.of('stageId')">
-          <ui-select formControlName="stageId" [options]="stageOptions()" />
+      <ui-form-grid formGroupName="concert">
+        <ui-field [label]="'admin.artists.stage' | translate" [error]="editor.errors.of('concert.stage')">
+          <ui-select formControlName="stage" [options]="stageOptions()" />
         </ui-field>
-        <ui-field [label]="'admin.artists.concertDate' | translate" [error]="editor.errors.of('concertDate')">
+        <ui-field [label]="'admin.artists.concertDate' | translate" [error]="editor.errors.of('concert.date')">
           <ui-date-picker
-            formControlName="concertDate"
+            formControlName="date"
             [placeholder]="'admin.artists.noDate' | translate"
             [clearLabel]="'admin.artists.noDate' | translate"
           />
         </ui-field>
-        <ui-field [label]="'admin.artists.concertTime' | translate" [error]="editor.errors.of('concertTime')">
-          <ui-time-picker formControlName="concertTime" [placeholder]="'admin.artists.noTime' | translate" />
+        <ui-field [label]="'admin.artists.concertTime' | translate" [error]="editor.errors.of('concert.time')">
+          <ui-time-picker formControlName="time" [placeholder]="'admin.artists.noTime' | translate" />
         </ui-field>
       </ui-form-grid>
     </ui-form-section>

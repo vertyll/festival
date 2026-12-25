@@ -1,11 +1,11 @@
-import { ProductOption } from '@festival/shared/api/types';
+import { AttributeForm, ProductOptionForm } from '@festival/shared/api/types';
 import { choicesOf, toggled, variantGroup, variantGroupsFor, variantsOf } from './variants';
 
-const label = (text: string) => ({ pl: text, en: text });
-const option = (code: string, ...values: string[]): ProductOption => ({
+const option = (code: string, ...values: string[]): ProductOptionForm => ({
   code,
-  name: label(code),
-  values: values.map(value => ({ code: value, label: label(value) })),
+  name: code,
+  translations: [{ language: 'pl', name: code }],
+  values: values.map(value => ({ code: value, label: value, translations: [{ language: 'pl', label: value }] })),
 });
 
 describe('variantGroupsFor', () => {
@@ -25,14 +25,14 @@ describe('variantGroupsFor', () => {
 });
 
 describe('the values of an option', () => {
-  const attributes = [{ id: 'size', name: label('size'), values: option('size', 's', 'm', 'l').values }];
+  const attribute: AttributeForm = { id: 'size', language: 'pl', ...option('size', 's', 'm', 'l') };
 
   it('are those of its attribute, and a retired one the product has', () => {
-    expect(choicesOf(option('size', 'xs', 'm'), attributes).map(({ code }) => code)).toEqual(['s', 'm', 'l', 'xs']);
+    expect(choicesOf(option('size', 'xs', 'm'), attribute).map(({ code }) => code)).toEqual(['s', 'm', 'l', 'xs']);
   });
 
   it('keep the order of the attribute, however they are pressed', () => {
-    const choices = choicesOf(option('size', 'l'), attributes);
+    const choices = choicesOf(option('size', 'l'), attribute);
     const more = toggled(option('size', 'l'), 's', choices);
 
     expect(more.values.map(({ code }) => code)).toEqual(['s', 'l']);

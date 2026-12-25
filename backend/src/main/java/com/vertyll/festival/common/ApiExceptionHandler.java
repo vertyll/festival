@@ -35,8 +35,8 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             Set.of("message", "groups", "payload", "regexp", "flags");
 
     @ExceptionHandler(ApiException.class)
-    ProblemDetail handleApiException(ApiException exception) {
-        return problem(exception.status(), exception.messageKey(), exception.messageArgs());
+    ProblemDetail handleApiException(ApiException exception, Language language) {
+        return problem(exception.status(), exception.messageKey(), inLanguage(exception.messageArgs(), language));
     }
 
     @ExceptionHandler(DuplicateKeyException.class)
@@ -82,6 +82,18 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             problem.setProperty(ARGS_PROPERTY, Map.of());
         }
         return super.handleExceptionInternal(exception, body, headers, statusCode, request);
+    }
+
+    /** A name among the arguments, such as a product's, is said as the reader reads it. */
+    private static Map<String, Object> inLanguage(Map<String, Object> args, Language language) {
+        return args.entrySet()
+            .stream()
+            .collect(
+                Collectors.toUnmodifiableMap(
+                    Map.Entry::getKey,
+                    arg -> arg.getValue() instanceof LocalizedText text ? text.in(language) : arg.getValue()
+                )
+            );
     }
 
     private static ProblemDetail problem(HttpStatusCode status, String code, Map<String, Object> args) {

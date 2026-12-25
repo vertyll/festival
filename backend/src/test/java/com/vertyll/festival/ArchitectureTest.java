@@ -20,7 +20,6 @@ import org.springframework.data.repository.Repository;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.vertyll.festival.common.LocalizedText;
 import com.vertyll.festival.keycloak.KeycloakAccounts;
 import com.vertyll.festival.keycloak.KeycloakHttp;
 import com.vertyll.festival.keycloak.KeycloakProperties;
@@ -126,7 +125,6 @@ final class ArchitectureTest {
                 allClasses.stream()
                     .filter(javaClass -> javaClass.isAnnotatedWith(Document.class))
                     .forEach(document -> collectStoredRecords(document.reflect(), storedRecords));
-                storedRecords.remove(LocalizedText.class);
             }
 
             @Override

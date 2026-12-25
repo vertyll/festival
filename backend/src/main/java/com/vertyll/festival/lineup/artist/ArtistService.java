@@ -11,6 +11,7 @@ import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 
 import com.vertyll.festival.common.InvalidRequestException;
+import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.MongoQueries;
 import com.vertyll.festival.common.NotFoundException;
@@ -31,37 +32,36 @@ class ArtistService {
     private final ArtistRepository repository;
     private final MongoTemplate mongo;
     private final StageService stages;
-    private final ArtistMapper mapper;
     private final Clock clock;
 
     List<ArtistResponse> findNewest(@Nullable Integer limit) {
         return mongo.find(MongoQueries.newestFirst(limit), ArtistDocument.class)
             .stream()
-            .map(mapper::toResponse)
+            .map(ArtistResponse::of)
             .toList();
     }
 
-    ArtistResponse findById(ObjectId id) {
-        return mapper.toResponse(get(id));
+    ArtistFormResponse findForForm(ObjectId id) {
+        return ArtistFormResponse.of(get(id));
     }
 
-    ArtistDetailsResponse details(ObjectId id) {
+    ArtistDetailsResponse details(ObjectId id, Language language) {
         ArtistDocument artist = get(id);
         ObjectId stageId = artist.stageId();
-        Reference stage = stageId == null ? null : stages.findReference(stageId)
+        Reference stage = stageId == null ? null : stages.findReference(stageId, language)
             .orElseThrow(() -> new IllegalStateException("Artist " + id + " points to a deleted stage"));
-        return ArtistDetailsResponse.of(artist, stage);
+        return ArtistDetailsResponse.of(artist, stage, language);
     }
 
-    ArtistResponse create(ArtistRequest request) {
-        requireStageExists(ObjectReference.idOf(request.stage()));
-        return mapper.toResponse(repository.insert(ArtistDocument.create(request, clock.instant())));
+    ArtistFormResponse create(ArtistRequest request) {
+        requireStageExists(ObjectReference.idOf(request.concert().stage()));
+        return ArtistFormResponse.of(repository.insert(ArtistDocument.create(request, clock.instant())));
     }
 
-    ArtistResponse update(ObjectId id, ArtistRequest request) {
+    ArtistFormResponse update(ObjectId id, ArtistRequest request) {
         ArtistDocument current = get(id);
-        requireStageExists(ObjectReference.idOf(request.stage()));
-        return mapper.toResponse(repository.save(current.update(request, clock.instant())));
+        requireStageExists(ObjectReference.idOf(request.concert().stage()));
+        return ArtistFormResponse.of(repository.save(current.update(request, clock.instant())));
     }
 
     void delete(ObjectId id) {

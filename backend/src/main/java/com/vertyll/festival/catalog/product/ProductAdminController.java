@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.vertyll.festival.common.Language;
+
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -26,24 +28,28 @@ class ProductAdminController {
     private final ProductService service;
 
     @GetMapping
-    List<ProductAdminResponse> list() {
-        return service.findAllForAdmin();
+    List<ProductAdminResponse> list(Language language) {
+        return service.findAllForAdmin(language);
     }
 
     @GetMapping("/{id}")
-    ProductAdminResponse get(@PathVariable ObjectId id) {
-        return service.findForAdmin(id);
+    ProductFormResponse get(@PathVariable ObjectId id, Language language) {
+        return service.findForForm(id, language);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    ProductAdminResponse create(@Valid @RequestBody ProductRequest request) {
-        return service.create(request);
+    ProductFormResponse create(@Valid @RequestBody ProductRequest request, Language language) {
+        return service.create(request, language);
     }
 
     @PutMapping("/{id}")
-    ProductAdminResponse update(@PathVariable ObjectId id, @Valid @RequestBody ProductRequest request) {
-        return service.update(id, request);
+    ProductFormResponse update(
+        @PathVariable ObjectId id,
+        @Valid @RequestBody ProductRequest request,
+        Language language
+    ) {
+        return service.update(id, request, language);
     }
 
     @DeleteMapping("/{id}")

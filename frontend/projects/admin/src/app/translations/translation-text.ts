@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Language, LANGUAGES, Translation } from '@festival/shared/api/types';
+import { Language, Translation } from '@festival/shared/api/types';
 import { Message } from '@festival/shared/errors/api-error';
 import { Messages } from '@festival/shared/errors/messages';
 import { Failure } from '@festival/shared/forms/failure';
@@ -63,14 +63,17 @@ export class TranslationText {
   protected readonly refusal = new Refusal();
   private readonly tried = signal(false);
 
-  private readonly message = computed(() => this.translation().messages[this.language()]);
-  protected readonly default = computed(() => this.translation().defaults[this.language()]);
-  protected readonly customized = computed(() => this.translation().customized.includes(this.language()));
+  private readonly entry = computed(() =>
+    this.translation().translations.find(({ language }) => language === this.language()),
+  );
+  private readonly message = computed(() => this.entry()?.text ?? '');
+  protected readonly default = computed(() => this.entry()?.defaultText ?? '');
+  protected readonly customized = computed(() => !!this.entry()?.customized);
   protected readonly changed = computed(() => this.typed() !== this.message());
 
   /** The default the text was written against, once there is another; it may have been empty. */
   protected readonly previousDefault = computed(() => {
-    const text = this.translation().outdated[this.language()];
+    const text = this.entry()?.overriddenDefault ?? undefined;
     return text === undefined ? undefined : { text };
   });
 
@@ -147,8 +150,9 @@ export class TranslationText {
 
   /** The code fills in the same arguments whatever the language, so those of every default are known in each. */
   private knownArguments(): Set<string> {
-    const { defaults } = this.translation();
-    const patterns = LANGUAGES.map(language => IcuPattern.parse(defaults[language], language));
+    const patterns = this.translation().translations.map(({ language, defaultText }) =>
+      IcuPattern.parse(defaultText, language),
+    );
     return new Set(patterns.flatMap(pattern => [...(pattern?.arguments() ?? [])]));
   }
 

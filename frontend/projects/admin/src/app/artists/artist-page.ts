@@ -1,18 +1,17 @@
-import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Artist, Stage } from '@festival/shared/api/types';
+import { ArtistForm, ArtistRequest, Stage } from '@festival/shared/api/types';
 import {
   atMost,
-  NO_TEXT,
+  isBlank,
   optionalLocalizedGroup,
-  orNone,
   picturesCheck,
   required,
   textControl,
 } from '@festival/shared/forms/checks';
 import { LIMITS } from '@festival/shared/forms/limits';
-import { Formats } from '@festival/shared/i18n/formats';
+import { textsOf, translationsOf } from '@festival/shared/forms/translations';
+import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UiDatePicker } from '@vertyll/ui/date-picker';
 import { UiField, UiInput } from '@vertyll/ui/field';
@@ -44,7 +43,6 @@ import { ResourceForm } from '../resources/resource-form';
   templateUrl: './artist-page.html',
 })
 export class ArtistPage {
-  private readonly formats = inject(Formats);
   private readonly translate = inject(TranslateService);
 
   /** From the address; `new` for one to be added. */
@@ -52,38 +50,43 @@ export class ArtistPage {
 
   protected readonly form = new FormGroup({
     name: textControl('', required, atMost(LIMITS.name)),
-    stageId: new FormControl('', { nonNullable: true }),
-    concertDate: new FormControl<string | null>(null),
-    concertTime: new FormControl<string | null>(null),
+    concert: new FormGroup({
+      stage: new FormControl('', { nonNullable: true }),
+      date: new FormControl<string | null>(null),
+      time: new FormControl<string | null>(null),
+    }),
     images: new FormControl<string[]>([], { nonNullable: true, validators: picturesCheck }),
     description: optionalLocalizedGroup(LIMITS.description),
   });
-  protected readonly editor = new ResourceEditor<Artist>({
+  protected readonly editor = new ResourceEditor<ArtistForm>({
     kind: 'artists',
     id: this.id,
     form: this.form,
     nameOf: ({ name }) => name,
-    fill: ({ name, stage, concertDate, concertTime, images, description }) =>
+    fill: ({ name, concert, images, translations }) =>
       this.form.setValue({
         name,
-        stageId: stage?.id ?? '',
-        concertDate,
-        concertTime,
+        concert: { ...concert, stage: concert.stage?.id ?? '' },
         images,
-        description: description ?? NO_TEXT,
+        description: textsOf(translations, ({ description }) => description),
       }),
-    request: () => {
-      const { stageId, description, ...rest } = this.form.getRawValue();
-      return { ...rest, stage: stageId ? { id: stageId } : null, description: orNone(description) };
+    request: (): ArtistRequest => {
+      const { name, images, concert, description } = this.form.getRawValue();
+      return {
+        name,
+        translations: isBlank(description) ? [] : translationsOf({ description }),
+        images,
+        concert: { ...concert, stage: concert.stage ? { id: concert.stage } : null },
+      };
     },
   });
 
-  private readonly stages = httpResource<Stage[]>(() => urlOf('stages'));
+  private readonly stages = translatedResource<Stage[]>(() => urlOf('stages'));
   protected readonly stageOptions = computed(() => [
     { value: '', label: this.translate.instant('admin.artists.noStage') as string },
     ...(this.stages.hasValue() ? this.stages.value() : []).map(({ id, name }) => ({
       value: id,
-      label: this.formats.localized(name),
+      label: name,
     })),
   ]);
 }

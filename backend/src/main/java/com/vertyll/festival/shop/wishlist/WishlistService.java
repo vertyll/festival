@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import com.vertyll.festival.catalog.product.ProductCardResponse;
 import com.vertyll.festival.catalog.product.ProductCatalog;
 import com.vertyll.festival.catalog.product.ProductDeletedEvent;
+import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.NotFoundException;
 
@@ -30,8 +31,8 @@ class WishlistService {
     private final ProductCatalog catalog;
     private final Clock clock;
 
-    List<ProductCardResponse> products(String customerId) {
-        return catalog.cardsInOrder(productIds(customerId));
+    List<ProductCardResponse> products(String customerId, Language language) {
+        return catalog.cardsInOrder(productIds(customerId), language);
     }
 
     List<ObjectId> productIds(String customerId) {

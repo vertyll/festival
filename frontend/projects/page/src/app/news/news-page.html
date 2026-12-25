@@ -1,14 +1,13 @@
-@if (news.hasValue()) {
-  @let shown = news.value();
+@if (shown(); as shown) {
   @let date = formats.date(shown.createdAt, 'time');
   <app-detail-page
     listPath="/news"
     [listName]="'page.news.title' | translate"
-    [heading]="shown.name | localized"
+    [heading]="shown.name"
     [pictures]="shown.images"
   >
     <app-rich-text [text]="'page.newsDetails.published' | translate: { date }" />
-    <div>{{ shown.description | localized }}</div>
+    <div>{{ shown.description }}</div>
   </app-detail-page>
 } @else if (news.error(); as error) {
   <app-load-failure missingHeading="errors.news.notFound" [error]="error" (retry)="news.reload()" />

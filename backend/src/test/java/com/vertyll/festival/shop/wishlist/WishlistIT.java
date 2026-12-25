@@ -94,12 +94,13 @@ class WishlistIT {
                 post("/api/admin/products").with(admin())
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content(
-                        """
-                                {"name": {"pl": "Kubek", "en": "Mug"}, "description": null, "price": 19.99, "category": null,
-                                 "images": [], "options": [], "variants": [{"valueCodes": [], "stock": 5}]}
-                                """
-                    )
+                    .content("""
+                                          {"translations": [
+                              {"language": "pl", "name": "Kubek", "description": null},
+                              {"language": "en", "name": "Mug", "description": null}
+                            ], "price": 19.99, "category": null,
+                                           "images": [], "options": [], "variants": [{"valueCodes": [], "stock": 5}]}
+                                          """)
             );
         assertThat(result).hasStatus(HttpStatus.CREATED);
         return JsonPath.read(new String(result.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8), "$.id");

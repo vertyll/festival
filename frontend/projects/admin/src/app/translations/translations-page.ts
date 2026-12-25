@@ -46,7 +46,16 @@ import { RowsSkeleton } from '../shared/rows-skeleton';
 import { SearchField } from '../shared/search-field';
 import { EditTranslation } from './edit-translation';
 import { RejectedImport } from './rejected-import';
-import { CHANGED, matching, MISSING, OUTDATED, rejectionsOf, SHOWN, urlOfTranslation } from './translation';
+import {
+  CHANGED,
+  isCustomized,
+  matching,
+  MISSING,
+  OUTDATED,
+  rejectionsOf,
+  SHOWN,
+  urlOfTranslation,
+} from './translation';
 
 const TRANSLATIONS = `${API}/admin/translations`;
 
@@ -117,9 +126,10 @@ export class TranslationsPage {
   /** Only a changed text has a default to go back to. */
   protected readonly changed = computed(() =>
     this.rows()
-      .filter(({ customized }) => customized.length > 0)
+      .filter(isCustomized)
       .map(({ key }) => key),
   );
+  protected readonly isCustomized = isCustomized;
   protected readonly selection = rowSelection(this.changed);
 
   protected readonly exportUrl = `${TRANSLATIONS}/export`;
@@ -191,7 +201,7 @@ export class TranslationsPage {
     }
     try {
       for (const translation of chosen) {
-        for (const language of translation.customized) {
+        for (const { language } of translation.translations.filter(({ customized }) => customized)) {
           await firstValueFrom(this.http.delete(urlOfTranslation(translation, language)));
         }
       }

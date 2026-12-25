@@ -3,7 +3,6 @@ package com.vertyll.festival.i18n;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -99,15 +98,14 @@ record TranslationDocument(
         return customize(language, defaults.in(language), now);
     }
 
-    List<String> customizedLanguages() {
-        return Arrays.stream(Language.values()).filter(overriddenDefaults::containsKey).map(Language::code).toList();
+    boolean isCustomized(Language language) {
+        return overriddenDefaults.containsKey(language);
     }
 
-    /** The languages whose default has changed since they were worded, each with the default of that time. */
-    Map<String, String> outdatedLanguages() {
-        return overriddenDefaults.entrySet()
-            .stream()
-            .filter(overridden -> !overridden.getValue().equals(defaults.in(overridden.getKey())))
-            .collect(Collectors.toUnmodifiableMap(overridden -> overridden.getKey().code(), Map.Entry::getValue));
+    /** The default the text was written against, when it has changed since. */
+    @Nullable
+    String outdatedDefault(Language language) {
+        String overridden = overriddenDefaults.get(language);
+        return defaults.in(language).equals(overridden) ? null : overridden;
     }
 }

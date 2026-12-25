@@ -1,20 +1,26 @@
-import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { AdminProduct, Attribute, Category, ProductOption } from '@festival/shared/api/types';
+import {
+  Attribute,
+  Category,
+  ProductForm,
+  ProductOption,
+  ProductOptionForm,
+  ProductRequest,
+} from '@festival/shared/api/types';
 import {
   decimalOf,
   localizedGroup,
-  NO_TEXT,
   optionalLocalizedGroup,
-  orNone,
   picturesCheck,
   price,
   textControl,
 } from '@festival/shared/forms/checks';
 import { LIMITS } from '@festival/shared/forms/limits';
+import { textsOf, translationsOf } from '@festival/shared/forms/translations';
 import { Formats } from '@festival/shared/i18n/formats';
+import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { selectionOf } from '@festival/shared/shop/selection';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UiField, UiInput } from '@vertyll/ui/field';
@@ -60,20 +66,20 @@ export class ProductPage {
     price: textControl('', price),
     description: optionalLocalizedGroup(LIMITS.description),
     images: new FormControl<string[]>([], { nonNullable: true, validators: picturesCheck }),
-    options: new FormControl<ProductOption[]>([], { nonNullable: true, validators: optionsCheck }),
+    options: new FormControl<ProductOptionForm[]>([], { nonNullable: true, validators: optionsCheck }),
     variants: new FormArray<VariantGroup>(variantGroupsFor([], [])),
   });
-  protected readonly editor = new ResourceEditor<AdminProduct>({
+  protected readonly editor = new ResourceEditor<ProductForm>({
     kind: 'products',
     id: this.id,
     form: this.form,
-    nameOf: ({ name }) => this.formats.localized(name),
+    nameOf: ({ translations }) => this.formats.inLanguage(translations)?.name ?? '',
     fill: product => this.fill(product),
     request: () => this.request(),
     clear: () => this.form.setControl('variants', new FormArray(variantGroupsFor([], []))),
   });
 
-  private readonly categories = httpResource<Category[]>(() => urlOf('categories'));
+  private readonly categories = translatedResource<Category[]>(() => urlOf('categories'));
   protected readonly categoryOptions = computed(() => [
     { value: '', label: this.translate.instant('admin.products.noCategory') as string },
     ...(this.categories.hasValue() ? this.categories.value() : []).map(category => ({
@@ -82,7 +88,7 @@ export class ProductPage {
     })),
   ]);
 
-  private readonly allAttributes = httpResource<Attribute[]>(() => urlOf('attributes'));
+  private readonly allAttributes = translatedResource<Attribute[]>(() => urlOf('attributes'));
   protected readonly attributes = computed(() => (this.allAttributes.hasValue() ? this.allAttributes.value() : []));
 
   constructor() {
@@ -91,20 +97,35 @@ export class ProductPage {
 
   /** What tells a variant from the others, such as "Size: M and Color: Black". */
   protected nameOf(variant: VariantGroup): string {
-    const selection = selectionOf(this.form.controls.options.value, variant.controls.valueCodes.value);
+    const selection = selectionOf(
+      this.form.controls.options.value.map(option => this.inLanguage(option)),
+      variant.controls.valueCodes.value,
+    );
     return selection.length ? this.formats.selection(selection) : this.translate.instant('admin.products.pieces');
   }
 
-  private combine(options: readonly ProductOption[]): void {
+  /** The option as the reader reads it, in whatever language the form was loaded. */
+  private inLanguage({ code, translations, values }: ProductOptionForm): ProductOption {
+    return {
+      code,
+      name: this.formats.inLanguage(translations)?.name ?? '',
+      values: values.map(value => ({
+        code: value.code,
+        label: this.formats.inLanguage(value.translations)?.label ?? '',
+      })),
+    };
+  }
+
+  private combine(options: readonly ProductOptionForm[]): void {
     this.form.setControl('variants', new FormArray(variantGroupsFor(options, this.form.controls.variants.controls)));
   }
 
-  private fill({ name, category, price: amount, description, images, options, variants }: AdminProduct): void {
+  private fill({ translations, category, price: amount, images, options, variants }: ProductForm): void {
     this.form.patchValue({
-      name,
+      name: textsOf(translations, ({ name }) => name),
       categoryId: category?.id ?? '',
       price: amount.toFixed(2),
-      description: description ?? NO_TEXT,
+      description: textsOf(translations, ({ description }) => description),
       images,
       options,
     });
@@ -112,24 +133,23 @@ export class ProductPage {
     this.form.setControl('variants', new FormArray(groups));
   }
 
-  private request(): object {
-    const { categoryId, price: amount, description, ...rest } = this.form.getRawValue();
+  private request(): ProductRequest {
+    const { name, description, categoryId, price: amount, images, options } = this.form.getRawValue();
     return {
-      ...rest,
-      category: categoryId ? { id: categoryId } : null,
+      translations: translationsOf({ name, description }),
       price: decimalOf(amount),
-      description: orNone(description),
+      category: categoryId ? { id: categoryId } : null,
+      images,
+      options: options.map(({ code, translations, values }) => ({
+        code,
+        translations,
+        values: values.map(value => ({ code: value.code, translations: value.translations })),
+      })),
       variants: variantsOf(this.form.controls.variants.controls),
     };
   }
 
   private pathOf({ name, parent }: Category): string {
-    const own = this.formats.localized(name);
-    return parent
-      ? this.translate.instant('admin.products.categoryPath', {
-          parent: this.formats.localized(parent.name),
-          name: own,
-        })
-      : own;
+    return parent ? this.translate.instant('admin.products.categoryPath', { parent: parent.name, name }) : name;
   }
 }

@@ -1,17 +1,21 @@
 import { AbstractControl, FormArray, FormControl, FormGroup, ValidationErrors } from '@angular/forms';
-import { Language, LANGUAGES, LocalizedText, OptionValue } from '@festival/shared/api/types';
+import { Language, LANGUAGES, OptionValueRequest } from '@festival/shared/api/types';
 import { LocalizedGroup, localizedGroup } from '@festival/shared/forms/checks';
 import { LIMITS } from '@festival/shared/forms/limits';
+import { LocalizedText, textsOf, translationsOf } from '@festival/shared/forms/translations';
 
 const LONGEST_CODE = 36;
 
 /** One value in the form; its code stays empty until it is saved. */
 export type OptionValueGroup = FormGroup<{ code: FormControl<string>; label: LocalizedGroup }>;
 
-export function optionValueGroup(value?: OptionValue): OptionValueGroup {
+export function optionValueGroup(value?: OptionValueRequest): OptionValueGroup {
   return new FormGroup({
     code: new FormControl(value?.code ?? '', { nonNullable: true }),
-    label: localizedGroup(LIMITS.attributeValue, value?.label),
+    label: localizedGroup(
+      LIMITS.attributeValue,
+      textsOf(value?.translations ?? [], ({ label }) => label),
+    ),
   });
 }
 
@@ -35,13 +39,13 @@ function hasTwice(labels: readonly LocalizedText[], language: Language): boolean
   return new Set(names).size < names.length;
 }
 
-/** The values with a code for each that has none yet, made of its name; a code once given never changes. */
-export function withCodes(values: readonly OptionValue[]): OptionValue[] {
+/** The values for the back end. One without a code gets it from its name; a code once given never changes. */
+export function withCodes(values: readonly { code: string; label: LocalizedText }[]): OptionValueRequest[] {
   const taken = new Set(values.map(({ code }) => code).filter(Boolean));
   return values.map(({ code, label }) => {
     const own = code || freeCode(slug(label.en) || slug(label.pl) || 'value', taken);
     taken.add(own);
-    return { code: own, label };
+    return { code: own, translations: translationsOf({ label }) };
   });
 }
 

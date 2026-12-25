@@ -8,7 +8,6 @@ import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.LocalizedText;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.entry;
 
 class TranslationDocumentTest {
 
@@ -20,7 +19,7 @@ class TranslationDocumentTest {
         TranslationDocument refreshed = greeting.withDefaults(new LocalizedText("", "Hello {name}"));
 
         assertThat(refreshed.messages()).isEqualTo(new LocalizedText("Cześć {name}", "Hello {name}"));
-        assertThat(refreshed.customizedLanguages()).containsExactly("pl");
+        assertThat(refreshed.isCustomized(Language.PL)).isTrue();
     }
 
     @Test
@@ -38,15 +37,15 @@ class TranslationDocumentTest {
                 document("save", new LocalizedText("Zapisz", "Save")).customize(Language.PL, "Zachowaj", Instant.EPOCH)
                     .withDefaults(new LocalizedText("Zapisz zmiany", "Save changes"));
 
-        assertThat(outdated.outdatedLanguages()).containsExactly(entry("pl", "Zapisz"));
+        assertThat(outdated.outdatedDefault(Language.PL)).isEqualTo("Zapisz");
 
         TranslationDocument kept = outdated.customize(Language.PL, "Zachowaj", Instant.EPOCH);
-        assertThat(kept.outdatedLanguages()).isEmpty();
-        assertThat(kept.customizedLanguages()).containsExactly("pl");
+        assertThat(kept.outdatedDefault(Language.PL)).isNull();
+        assertThat(kept.isCustomized(Language.PL)).isTrue();
 
         TranslationDocument givenUp = outdated.reset(Language.PL, Instant.EPOCH);
         assertThat(givenUp.messages().pl()).isEqualTo("Zapisz zmiany");
-        assertThat(givenUp.customizedLanguages()).isEmpty();
+        assertThat(givenUp.isCustomized(Language.PL)).isFalse();
     }
 
     @Test
@@ -55,7 +54,7 @@ class TranslationDocumentTest {
                 document("save", new LocalizedText("Zapisz", "Save")).customize(Language.PL, "Zachowaj", Instant.EPOCH)
                     .withDefaults(new LocalizedText("Zachowaj", "Save"));
 
-        assertThat(save.customizedLanguages()).isEmpty();
+        assertThat(save.isCustomized(Language.PL)).isFalse();
     }
 
     @Test
@@ -64,10 +63,10 @@ class TranslationDocumentTest {
         TranslationDocument old = TranslationDocument
             .stored("save", new LocalizedText("Zachowaj", "Save"), defaults, null, Instant.EPOCH);
 
-        assertThat(old.customizedLanguages()).containsExactly("pl");
-        assertThat(old.outdatedLanguages()).isEmpty();
-        assertThat(old.withDefaults(new LocalizedText("Zapisz zmiany", "Save")).outdatedLanguages())
-            .containsExactly(entry("pl", "Zapisz"));
+        assertThat(old.isCustomized(Language.PL)).isTrue();
+        assertThat(old.outdatedDefault(Language.PL)).isNull();
+        assertThat(old.withDefaults(new LocalizedText("Zapisz zmiany", "Save")).outdatedDefault(Language.PL))
+            .isEqualTo("Zapisz");
     }
 
     @Test

@@ -1,10 +1,11 @@
-import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Category } from '@festival/shared/api/types';
+import { Category, CategoryForm, CategoryRequest } from '@festival/shared/api/types';
 import { localizedGroup } from '@festival/shared/forms/checks';
 import { LIMITS } from '@festival/shared/forms/limits';
+import { textsOf, translationsOf } from '@festival/shared/forms/translations';
 import { Formats } from '@festival/shared/i18n/formats';
+import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UiField } from '@vertyll/ui/field';
 import { UiFormGrid, UiFormSection } from '@vertyll/ui/form-layout';
@@ -39,25 +40,25 @@ export class CategoryPage {
     name: localizedGroup(LIMITS.name),
     parentId: new FormControl('', { nonNullable: true }),
   });
-  protected readonly editor = new ResourceEditor<Category>({
+  protected readonly editor = new ResourceEditor<CategoryForm>({
     kind: 'categories',
     id: this.id,
     form: this.form,
-    fromList: true,
-    nameOf: ({ name }) => this.formats.localized(name),
-    fill: ({ name, parent }) => this.form.setValue({ name, parentId: parent?.id ?? '' }),
-    request: () => {
+    nameOf: ({ translations }) => this.formats.inLanguage(translations)?.name ?? '',
+    fill: ({ translations, parent }) =>
+      this.form.setValue({ name: textsOf(translations, ({ name }) => name), parentId: parent?.id ?? '' }),
+    request: (): CategoryRequest => {
       const { name, parentId } = this.form.getRawValue();
-      return { name, parent: parentId ? { id: parentId } : null };
+      return { translations: translationsOf({ name }), parent: parentId ? { id: parentId } : null };
     },
   });
 
-  private readonly categories = httpResource<Category[]>(() => urlOf('categories'));
+  private readonly categories = translatedResource<Category[]>(() => urlOf('categories'));
   /** A category cannot stand in itself. */
   protected readonly parentOptions = computed(() => [
     { value: '', label: this.translate.instant('admin.categories.noParent') as string },
     ...(this.categories.hasValue() ? this.categories.value() : [])
       .filter(({ id }) => id !== this.id())
-      .map(({ id, name }) => ({ value: id, label: this.formats.localized(name) })),
+      .map(({ id, name }) => ({ value: id, label: name })),
   ]);
 }

@@ -37,7 +37,9 @@ class SecurityRulesIT {
 
     private static final String KEYCLOAK = "http://localhost:9000/realms/festival/protocol/openid-connect";
 
-    private static final String STAGE = "{\"name\":{\"pl\":\"Scena główna\",\"en\":\"Main stage\"}}";
+    private static final String STAGE = """
+            {"translations": [{"language": "pl", "name": "Scena główna"}, {"language": "en", "name": "Main stage"}]}
+            """;
 
     @Autowired
     MockMvc mvc;
@@ -275,7 +277,7 @@ class SecurityRulesIT {
             )
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isString())
-                .andExpect(jsonPath("$.name.pl").value("Scena główna"));
+                .andExpect(jsonPath("$.name").value("Scena główna"));
         }
 
         @Test
@@ -294,7 +296,8 @@ class SecurityRulesIT {
         void imagesMustComeFromFestivalStorage() throws Exception {
             mvc.perform(
                 post("/api/admin/news").with(admin()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
-                        {"name": {"pl": "News", "en": "News"}, "description": {"pl": "Treść", "en": "Text"},
+                        {"translations": [{"language": "pl", "name": "News", "description": "Treść"},
+                                          {"language": "en", "name": "News", "description": "Text"}],
                          "images": ["https://tracker.example.org/pixel.gif"]}
                         """)
             )

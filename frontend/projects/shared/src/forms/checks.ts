@@ -1,7 +1,8 @@
 import { AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn } from '@angular/forms';
-import { Language, LANGUAGES, LocalizedText } from '../api/types';
+import { Language, LANGUAGES } from '../api/types';
 import { Message } from '../errors/api-error';
 import { LIMITS } from './limits';
+import { LocalizedText } from './translations';
 
 // The rules the back end keeps too, so that a person learns at once what it would refuse. Each says what is wrong as
 // a message of the catalogue, under `message`; that of a text in both languages, under the language it is wrong in.
@@ -75,8 +76,6 @@ export function picturesCheck({ value }: AbstractControl<readonly string[]>): Va
   return value.length > max ? { message: { code: 'validation.tooManyImages', args: { max } } } : null;
 }
 
-export const NO_TEXT: LocalizedText = { pl: '', en: '' };
-
 export type LocalizedGroup = FormGroup<Record<Language, FormControl<string>>>;
 
 /** A text needed in both languages. */
@@ -89,12 +88,7 @@ export function optionalLocalizedGroup(max: number, text?: LocalizedText): Local
   return inBothLanguages(text, value => (isBlank(value) ? null : inEach(value, max)));
 }
 
-/** The text as the back end takes one there may be none of. */
-export function orNone(text: LocalizedText): LocalizedText | null {
-  return isBlank(text) ? null : text;
-}
-
-function isBlank(text: LocalizedText): boolean {
+export function isBlank(text: LocalizedText): boolean {
   return LANGUAGES.every(language => !text[language].trim());
 }
 

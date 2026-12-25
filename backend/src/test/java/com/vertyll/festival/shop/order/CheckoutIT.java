@@ -19,6 +19,7 @@ import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -27,7 +28,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import com.vertyll.festival.IntegrationTest;
 import com.vertyll.festival.catalog.product.InsufficientStockException;
-import com.vertyll.festival.common.LocalizedText;
+import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.ObjectReference;
 import com.vertyll.festival.shop.ShippingDetailsRequest;
 
@@ -39,6 +40,8 @@ import static org.springframework.data.mongodb.core.query.Criteria.where;
 import static org.springframework.data.mongodb.core.query.Query.query;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import static com.vertyll.festival.TestUsers.customer;
 
@@ -94,17 +97,13 @@ class CheckoutIT {
             List.of(variant(List.of("s"), 1), variant(List.of("m"), 2))
         );
 
-        OrderResponse order = orders.place("klient", orderOf(tShirt, Map.of("size", "m"), 2));
+        OrderResponse order = orders.place("klient", orderOf(tShirt, Map.of("size", "m"), 2), Language.EN);
 
         assertThat(stockOf(tShirt)).containsExactly(1, 0);
         OrderResponse.Line line = order.lines().getFirst();
-        assertThat(line.product().name()).isEqualTo(new LocalizedText("Koszulka", "Koszulka (en)"));
-        assertThat(line.selection()).containsExactly(
-            new OrderResponse.SelectedOption(
-                new LocalizedText("Rozmiar", "Rozmiar (en)"),
-                new LocalizedText("M", "M (en)")
-            )
-        );
+        assertThat(line.product().name()).isEqualTo("Koszulka (en)");
+        assertThat(line.selection())
+            .containsExactly(new OrderResponse.SelectedOption("Rozmiar (en)", "M (en)", Language.EN));
         assertThat(line.unitPrice()).isEqualByComparingTo("49.99");
         assertThat(line.lineTotal()).isEqualByComparingTo("99.98");
         assertThat(order.total()).isEqualByComparingTo(order.itemsTotal().add(order.shippingPrice()));
@@ -145,11 +144,12 @@ class CheckoutIT {
                   "id": "%s",
                   "status": "AWAITING_PAYMENT",
                   "lines": [{
-                    "product": {"id": "%s", "name": {"pl": "Koszulka", "en": "Koszulka (en)"}},
+                    "product": {"id": "%s", "name": "Koszulka", "language": "pl"},
                     "valueCodes": ["m"],
                     "selection": [{
-                      "option": {"pl": "Rozmiar", "en": "Rozmiar (en)"},
-                      "value": {"pl": "M", "en": "M (en)"}
+                      "option": "Rozmiar",
+                      "value": "M",
+                      "language": "pl"
                     }],
                     "unitPrice": 49.99,
                     "quantity": 2,
@@ -169,6 +169,27 @@ class CheckoutIT {
     }
 
     @Test
+    void aRefusalNamesTheProductInTheLanguageOfTheReader() throws Exception {
+        ObjectId soldOut = insertProduct("Plakat", "5.00", List.of(), List.of(variant(List.of(), 0)));
+
+        mvc.perform(
+            post("/api/orders").with(customer())
+                .with(csrf())
+                .header(HttpHeaders.ACCEPT_LANGUAGE, "en")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "shipping": {
+                            "name": "Jan", "email": "jan@example.com", "streetAddress": "Długa 1",
+                            "postalCode": "80-001", "city": "Gdańsk", "country": "Polska"
+                          },
+                          "items": [{"product": {"id": "%s"}, "selectedOptions": {}, "quantity": 1}]
+                        }
+                        """.formatted(soldOut))
+        ).andExpect(status().isConflict()).andExpect(jsonPath("$.args.product").value("Plakat (en)"));
+    }
+
+    @Test
     void failedOrderReleasesEarlierReservations() {
         ObjectId available = insertProduct("Smycz", "5.00", List.of(), List.of(variant(List.of(), 3)));
         ObjectId soldOut = insertProduct("Czapka", "5.00", List.of(), List.of(variant(List.of(), 0)));
@@ -182,7 +203,8 @@ class CheckoutIT {
             )
         );
 
-        assertThatThrownBy(() -> orders.place("klient", request)).isInstanceOf(InsufficientStockException.class);
+        assertThatThrownBy(() -> orders.place("klient", request, Language.PL))
+            .isInstanceOf(InsufficientStockException.class);
         assertThat(stockOf(available)).containsExactly(3);
         assertThat(orderRepository.count()).isEqualTo(ordersBefore);
     }
@@ -198,7 +220,8 @@ class CheckoutIT {
             )
         );
 
-        assertThatThrownBy(() -> orders.place("klient", request)).isInstanceOf(InsufficientStockException.class);
+        assertThatThrownBy(() -> orders.place("klient", request, Language.PL))
+            .isInstanceOf(InsufficientStockException.class);
         assertThat(stockOf(badge)).containsExactly(3);
     }
 
@@ -206,7 +229,7 @@ class CheckoutIT {
         return () -> {
             start.await();
             try {
-                orders.place(customerId, orderOf(productId, Map.of(), 1));
+                orders.place(customerId, orderOf(productId, Map.of(), 1), Language.PL);
                 return true;
             } catch (InsufficientStockException _) {
                 return false;

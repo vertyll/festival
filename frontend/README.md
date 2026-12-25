@@ -32,6 +32,11 @@ Texts are fetched when the application starts and when the language changes. A k
 is shown as the key, and `ReportingMissingTranslationHandler` logs it as a warning in the console, once; an
 administrator fills it in ([Translation catalog](../backend/docs/mechanisms/translation-catalog.md)).
 
+What the festival writes itself, such as the name of a product, comes from the back-end in the language of
+`Accept-Language`, which `languageInterceptor` sets; a list or a page is read with `translatedResource`, which asks
+again once the language changes, and a form gets every language and is not loaded again, so nothing typed is lost
+([Languages of the content](../backend/docs/mechanisms/languages-of-content.md)).
+
 The language is `pl` or `en`. Dates, times and numbers are written by the browser's `Intl`, which needs the country too,
 so `LanguageChoice.locale` gives it `pl-PL` or `en-US`; the names of days and months and the first day of the week come
 from there, not from the catalog.

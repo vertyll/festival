@@ -3,6 +3,8 @@ package com.vertyll.festival.common;
 import java.util.Arrays;
 import java.util.Optional;
 
+import com.fasterxml.jackson.annotation.JsonValue;
+
 public enum Language {
     PL("pl"),
     EN("en");
@@ -15,6 +17,7 @@ public enum Language {
         this.code = code;
     }
 
+    @JsonValue
     public String code() {
         return code;
     }

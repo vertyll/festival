@@ -73,13 +73,16 @@ class TranslationsIT {
 
         mvc.perform(update(REQUIRED_PATH, "en", "Required"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.customized").value(contains("en")))
-            .andExpect(jsonPath("$.defaults.en").value("This field is required."));
+            .andExpect(jsonPath("$.translations[0].customized").value(false))
+            .andExpect(jsonPath("$.translations[1].language").value("en"))
+            .andExpect(jsonPath("$.translations[1].text").value("Required"))
+            .andExpect(jsonPath("$.translations[1].customized").value(true))
+            .andExpect(jsonPath("$.translations[1].defaultText").value("This field is required."));
         mvc.perform(get("/api/translations/en")).andExpect(jsonPath("$['validation.required']").value("Required"));
 
         mvc.perform(delete(REQUIRED_PATH + "/en").with(admin()).with(csrf()))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.customized").isEmpty());
+            .andExpect(jsonPath("$.translations[1].customized").value(false));
         mvc.perform(delete(REQUIRED_PATH + "/xx").with(admin()).with(csrf()))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.code").value(MessageKeys.LANGUAGE_NOT_FOUND));
@@ -210,7 +213,9 @@ class TranslationsIT {
 
         mvc.perform(importFile(exported)).andExpect(status().isOk()).andExpect(jsonPath("$.updated").value(1));
         mvc.perform(get("/api/admin/translations").with(admin()))
-            .andExpect(jsonPath("$[?(@.key == 'validation.required')].customized[*]").isEmpty());
+            .andExpect(
+                jsonPath("$[?(@.key == 'validation.required')].translations[?(@.customized == true)]").isEmpty()
+            );
     }
 
     private static RequestBuilder importFile(byte[] content) {

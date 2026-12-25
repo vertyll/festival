@@ -5,7 +5,7 @@
   <span class="hint">{{ 'page.artistBox.see' | translate }}<ng-icon name="heroArrowRight" size="14" /></span>
 </a>
 <p>
-  @if (artist().concertDate; as date) {
+  @if (artist().concert.date; as date) {
     {{ date | dateText: 'weekday' }}
   } @else {
     {{ 'page.artistBox.dateSoon' | translate }}

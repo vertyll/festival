@@ -7,9 +7,8 @@ const KEY = 'festival-cart-v2';
 const shirt = (size: string, color = 'black'): CartEntry => ({
   productId: 'shirt',
   selectedOptions: { size, color },
-  selection: [],
 });
-const mug: CartEntry = { productId: 'mug', selectedOptions: {}, selection: [] };
+const mug: CartEntry = { productId: 'mug', selectedOptions: {} };
 
 describe('Cart', () => {
   let cart: Cart;

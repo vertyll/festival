@@ -37,9 +37,9 @@ record ArtistDocument(
             request.name(),
             request.description(),
             request.images(),
-            ObjectReference.idOf(request.stage()),
-            request.concertDate(),
-            request.concertTime(),
+            ObjectReference.idOf(request.concert().stage()),
+            request.concert().date(),
+            request.concert().time(),
             now,
             now
         );
@@ -51,9 +51,9 @@ record ArtistDocument(
             request.name(),
             request.description(),
             request.images(),
-            ObjectReference.idOf(request.stage()),
-            request.concertDate(),
-            request.concertTime(),
+            ObjectReference.idOf(request.concert().stage()),
+            request.concert().date(),
+            request.concert().time(),
             createdAt,
             now
         );

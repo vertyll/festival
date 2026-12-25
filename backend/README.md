@@ -8,22 +8,23 @@ keys ([Errors and translations](../docs/architecture.md#errors-and-translations)
 
 The code is split by feature, and each feature keeps its controllers, service, repository and documents together.
 A document and the records stored inside it never reach HTTP: the API reads its own `*Request` records, where the
-validation lives, and answers with its own `*Response` records, mapped by MapStruct; `ArchitectureTest` keeps it
-so. `LocalizedText` is the exception, a plain value with the same shape in storage and in JSON.
+validation lives, and answers with its own `*Response` records, and `*FormResponse` ones for a form, which has every
+language ([Languages of the content](docs/mechanisms/languages-of-content.md)). Each is made from the document in one
+place, its own `of` or a MapStruct mapper; `ArchitectureTest` keeps the documents in.
 
-| Package    | Holds                                                                                     |
-|------------|-------------------------------------------------------------------------------------------|
-| `catalog`  | products, categories and attributes                                                       |
-| `shop`     | orders, addresses and wishlists                                                           |
-| `lineup`   | artists and stages                                                                        |
-| `content`  | news and sponsors                                                                         |
-| `media`    | image uploads to the object storage                                                       |
-| `settings` | shop settings an admin can change: shipping price, stock visibility                       |
-| `i18n`     | the message catalog, its defaults, admin overrides and spreadsheet import                 |
-| `security` | sign-in, sessions and tokens                                                              |
-| `keycloak` | Keycloak's pages and the account there: password, second factor, language                 |
-| `common`   | errors, localized text, validation and shared types                                       |
-| `config`   | MongoDB, its collections and indexes, JSON, the clock and the settings of the mail server |
+| Package    | Holds                                                                                                            |
+|------------|------------------------------------------------------------------------------------------------------------------|
+| `catalog`  | products, categories and attributes                                                                              |
+| `shop`     | orders, addresses and wishlists                                                                                  |
+| `lineup`   | artists and stages                                                                                               |
+| `content`  | news and sponsors                                                                                                |
+| `media`    | image uploads to the object storage                                                                              |
+| `settings` | shop settings an admin can change: shipping price, stock visibility                                              |
+| `i18n`     | the message catalog, its defaults, admin overrides and spreadsheet import                                        |
+| `security` | sign-in, sessions and tokens                                                                                     |
+| `keycloak` | Keycloak's pages and the account there: password, second factor, language                                        |
+| `common`   | errors, texts in each language, validation and shared types                                                      |
+| `config`   | MongoDB, its collections and indexes, JSON, the reader's language, the clock and the settings of the mail server |
 
 ## Access
 
@@ -38,6 +39,8 @@ and email come from the token, so a change made in Keycloak is visible at once.
 
 ## Mechanisms
 
+- [Languages of the content](docs/mechanisms/languages-of-content.md) – How the texts the festival writes itself are
+  stored and sent in Polish and English.
 - [Media storage](docs/mechanisms/media-storage.md) – Where uploaded files are written, and how they reach the browser.
 - [MongoDB indexes](docs/mechanisms/mongodb-indexes.md) – How every declared index is created under its name, and an
   index an earlier release named is replaced.

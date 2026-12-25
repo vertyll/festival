@@ -7,6 +7,7 @@ import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Test;
 
 import com.vertyll.festival.common.InvalidRequestException;
+import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.Reference;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,7 +29,8 @@ class CategoryTreeTest {
 
     @Test
     void pathStartsAtRootCategory() {
-        assertThat(TREE.pathTo(T_SHIRTS)).extracting(Reference::name).containsExactly(text("Odzież"), text("Koszulki"));
+        assertThat(TREE.pathTo(T_SHIRTS, Language.EN)).extracting(Reference::name)
+            .containsExactly("Odzież (en)", "Koszulki (en)");
     }
 
     @Test
@@ -55,6 +57,6 @@ class CategoryTreeTest {
             )
         );
 
-        assertThatThrownBy(() -> cyclic.pathTo(a)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> cyclic.pathTo(a, Language.PL)).isInstanceOf(IllegalStateException.class);
     }
 }

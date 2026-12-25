@@ -7,16 +7,16 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import com.vertyll.festival.catalog.OptionValue;
 import com.vertyll.festival.catalog.OptionValueRequest;
-import com.vertyll.festival.common.LocalizedLength;
+import com.vertyll.festival.common.EveryLanguage;
 import com.vertyll.festival.common.LocalizedText;
 import com.vertyll.festival.common.MessageKeys;
+import com.vertyll.festival.common.NameTranslation;
 import com.vertyll.festival.common.ValidationLimits;
 
 record AttributeRequest(
-    @NotNull(message = MessageKeys.REQUIRED) @LocalizedLength(
-        max = ValidationLimits.NAME_MAX_LENGTH
-    ) LocalizedText name,
+    @EveryLanguage List<@Valid @NotNull(message = MessageKeys.REQUIRED) NameTranslation> translations,
     @NotEmpty(message = MessageKeys.OPTION_VALUES_REQUIRED) @Size(
         max = ValidationLimits.MAX_ATTRIBUTE_VALUES,
         message = MessageKeys.TOO_MANY_ATTRIBUTE_VALUES
@@ -24,6 +24,15 @@ record AttributeRequest(
 ) {
 
     AttributeRequest {
+        translations = List.copyOf(translations);
         values = List.copyOf(values);
+    }
+
+    LocalizedText name() {
+        return LocalizedText.of(translations, NameTranslation::name);
+    }
+
+    List<OptionValue> toValues() {
+        return values.stream().map(OptionValueRequest::toValue).toList();
     }
 }

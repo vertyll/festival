@@ -31,18 +31,18 @@ class ArtistAdminController {
     }
 
     @GetMapping("/{id}")
-    ArtistResponse get(@PathVariable ObjectId id) {
-        return service.findById(id);
+    ArtistFormResponse get(@PathVariable ObjectId id) {
+        return service.findForForm(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    ArtistResponse create(@Valid @RequestBody ArtistRequest request) {
+    ArtistFormResponse create(@Valid @RequestBody ArtistRequest request) {
         return service.create(request);
     }
 
     @PutMapping("/{id}")
-    ArtistResponse update(@PathVariable ObjectId id, @Valid @RequestBody ArtistRequest request) {
+    ArtistFormResponse update(@PathVariable ObjectId id, @Valid @RequestBody ArtistRequest request) {
         return service.update(id, request);
     }
 

@@ -1,5 +1,5 @@
-import { HttpClient, HttpErrorResponse, httpResource, HttpStatusCode } from '@angular/common/http';
-import { effect, inject, Signal, signal, untracked } from '@angular/core';
+import { HttpClient, httpResource } from '@angular/common/http';
+import { effect, inject, Signal, signal } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { FormErrors } from '@festival/shared/forms/form-errors';
 import { TranslateService } from '@ngx-translate/core';
@@ -20,8 +20,6 @@ export interface ResourceEditorOptions<T extends Resource> {
   readonly request: () => object;
   /** Empties what a reset of the form leaves, such as the rows of a list in it. */
   readonly clear?: () => void;
-  /** For a kind that the back end gives only as a list. */
-  readonly fromList?: boolean;
 }
 
 /**
@@ -37,7 +35,7 @@ export class ResourceEditor<T extends Resource> {
   readonly errors: FormErrors;
   readonly saving = signal(false);
 
-  readonly item = httpResource<T>(() => this.address(), { parse: answer => this.pick(answer) });
+  readonly item = httpResource<T>(() => this.address());
 
   constructor(readonly options: ResourceEditorOptions<T>) {
     this.errors = new FormErrors(options.form);
@@ -70,23 +68,8 @@ export class ResourceEditor<T extends Resource> {
   }
 
   private address(): string | undefined {
-    const { kind, id, fromList } = this.options;
-    if (this.isNew()) {
-      return undefined;
-    }
-    return fromList ? urlOf(kind) : urlOf(kind, id());
-  }
-
-  private pick(answer: unknown): T {
-    if (!this.options.fromList) {
-      return answer as T;
-    }
-    const item = (answer as T[]).find(({ id }) => id === untracked(this.options.id));
-    if (!item) {
-      // The same as an answer that there is no such thing.
-      throw new HttpErrorResponse({ status: HttpStatusCode.NotFound });
-    }
-    return item;
+    const { kind, id } = this.options;
+    return this.isNew() ? undefined : urlOf(kind, id());
   }
 
   /** The page stays when the address goes from one thing to another, so what the form held has to go. */

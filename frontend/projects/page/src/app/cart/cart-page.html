@@ -18,7 +18,7 @@
         <ul>
           @for (line of lines; track line.key) {
             <li>
-              @let name = line.product.name | localized;
+              @let name = line.product.name;
               @if (line.product.images.length) {
                 <button
                   class="picture"
@@ -34,8 +34,8 @@
               }
               <div class="name">
                 <a [routerLink]="['/product', line.product.id]">{{ name }}</a>
-                @if (line.item.selection.length) {
-                  <span class="chosen">{{ line.item.selection | selection }}</span>
+                @if (line.selection.length) {
+                  <span class="chosen">{{ line.selection | selection }}</span>
                 }
               </div>
               <div class="quantity">

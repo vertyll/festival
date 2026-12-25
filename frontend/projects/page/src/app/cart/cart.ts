@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { computed, inject, Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { SelectedOption, SelectedOptions } from '@festival/shared/api/types';
+import { SelectedOptions } from '@festival/shared/api/types';
 import { Message } from '@festival/shared/errors/api-error';
 import { LIMITS } from '@festival/shared/forms/limits';
 import { storedSignal } from '@vertyll/ui/utilities';
@@ -11,8 +11,6 @@ import { filter, fromEvent } from 'rxjs';
 export interface CartEntry {
   readonly productId: string;
   readonly selectedOptions: SelectedOptions;
-  /** The names of what was chosen, to show without asking the back end. */
-  readonly selection: readonly SelectedOption[];
 }
 
 export interface CartItem extends CartEntry {
@@ -111,8 +109,7 @@ function areItems(value: unknown): value is readonly CartItem[] {
       (item: Partial<CartItem> | null) =>
         typeof item?.productId === 'string' &&
         typeof item.quantity === 'number' &&
-        typeof item.selectedOptions === 'object' &&
-        Array.isArray(item.selection),
+        typeof item.selectedOptions === 'object',
     )
   );
 }

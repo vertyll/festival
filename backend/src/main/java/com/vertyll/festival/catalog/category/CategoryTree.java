@@ -13,6 +13,7 @@ import org.bson.types.ObjectId;
 import org.jspecify.annotations.Nullable;
 
 import com.vertyll.festival.common.InvalidRequestException;
+import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.Reference;
 
@@ -30,8 +31,14 @@ final class CategoryTree {
         );
     }
 
-    List<Reference> pathTo(ObjectId categoryId) {
-        Deque<Reference> path = new ArrayDeque<>();
+    List<Reference> pathTo(ObjectId categoryId, Language language) {
+        return pathTo(categoryId).stream()
+            .map(category -> Reference.of(category.id(), category.name(), language))
+            .toList();
+    }
+
+    private List<CategoryDocument> pathTo(ObjectId categoryId) {
+        Deque<CategoryDocument> path = new ArrayDeque<>();
         Set<ObjectId> visited = new HashSet<>();
         ObjectId current = categoryId;
         while (current != null) {
@@ -39,20 +46,20 @@ final class CategoryTree {
                 throw new IllegalStateException("Circular reference in a category tree: " + current);
             }
             CategoryDocument category = require(current);
-            path.addFirst(new Reference(category.id(), category.name()));
+            path.addFirst(category);
             current = category.parentId();
         }
         return List.copyOf(path);
     }
 
     @Nullable
-    Reference parentOf(CategoryDocument category) {
+    Reference parentOf(CategoryDocument category, Language language) {
         ObjectId parentId = category.parentId();
         if (parentId == null) {
             return null;
         }
         CategoryDocument parent = require(parentId);
-        return new Reference(parent.id(), parent.name());
+        return Reference.of(parent.id(), parent.name(), language);
     }
 
     void validateParent(ObjectId id, @Nullable ObjectId parentId) {

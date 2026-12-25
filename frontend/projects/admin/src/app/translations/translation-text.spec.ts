@@ -9,10 +9,22 @@ import { TranslationText } from './translation-text';
 
 const OUTDATED: Translation = {
   key: 'account.delete',
-  messages: { pl: 'Skasuj konto', en: 'Deactivate the account' },
-  defaults: { pl: 'Dezaktywuj konto', en: 'Deactivate the account' },
-  customized: ['pl'],
-  outdated: { pl: 'Usuń konto' },
+  translations: [
+    {
+      language: 'pl',
+      text: 'Skasuj konto',
+      defaultText: 'Dezaktywuj konto',
+      customized: true,
+      overriddenDefault: 'Usuń konto',
+    },
+    {
+      language: 'en',
+      text: 'Deactivate the account',
+      defaultText: 'Deactivate the account',
+      customized: false,
+      overriddenDefault: null,
+    },
+  ],
   locked: false,
   updatedAt: '2027-01-01T00:00:00Z',
 };
@@ -71,7 +83,10 @@ describe('TranslationText', () => {
     fixture.componentInstance.kept.subscribe(kept);
 
     press('admin.translations.outdated.keep');
-    const saved = { ...OUTDATED, outdated: {} };
+    const saved = {
+      ...OUTDATED,
+      translations: OUTDATED.translations.map(each => ({ ...each, overriddenDefault: null })),
+    };
     requests.expectOne(URL).flush(saved);
     await fixture.whenStable();
 

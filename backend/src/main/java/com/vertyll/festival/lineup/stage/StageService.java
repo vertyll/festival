@@ -9,6 +9,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.LocalizedText;
 import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.NotFoundException;
@@ -21,7 +22,6 @@ import lombok.RequiredArgsConstructor;
 public class StageService {
 
     private final StageRepository repository;
-    private final StageMapper mapper;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
@@ -29,23 +29,27 @@ public class StageService {
         return repository.existsById(id);
     }
 
-    public Optional<Reference> findReference(ObjectId id) {
-        return repository.findById(id).map(stage -> new Reference(stage.id(), stage.name()));
+    public Optional<Reference> findReference(ObjectId id, Language language) {
+        return repository.findById(id).map(stage -> Reference.of(stage.id(), stage.name(), language));
     }
 
-    List<StageResponse> findAll() {
-        return repository.findAll(Sort.by(LocalizedText.defaultLanguagePath("name")))
+    List<StageResponse> findAll(Language language) {
+        return repository.findAll(Sort.by(LocalizedText.fieldPath("name", language)))
             .stream()
-            .map(mapper::toResponse)
+            .map(stage -> StageResponse.of(stage, language))
             .toList();
     }
 
-    StageResponse create(StageRequest request) {
-        return mapper.toResponse(repository.insert(StageDocument.create(request, clock.instant())));
+    StageFormResponse findForForm(ObjectId id, Language language) {
+        return StageFormResponse.of(get(id), language);
     }
 
-    StageResponse update(ObjectId id, StageRequest request) {
-        return mapper.toResponse(repository.save(get(id).update(request, clock.instant())));
+    StageFormResponse create(StageRequest request, Language language) {
+        return StageFormResponse.of(repository.insert(StageDocument.create(request, clock.instant())), language);
+    }
+
+    StageFormResponse update(ObjectId id, StageRequest request, Language language) {
+        return StageFormResponse.of(repository.save(get(id).update(request, clock.instant())), language);
     }
 
     void delete(ObjectId id) {

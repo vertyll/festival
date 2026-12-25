@@ -2,6 +2,7 @@ package com.vertyll.festival.catalog.product;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
@@ -17,18 +18,18 @@ import jakarta.validation.constraints.Size;
 import org.jspecify.annotations.Nullable;
 
 import com.vertyll.festival.catalog.OptionValueRequest;
-import com.vertyll.festival.common.LocalizedLength;
+import com.vertyll.festival.common.EveryLanguage;
 import com.vertyll.festival.common.LocalizedText;
 import com.vertyll.festival.common.MessageKeys;
+import com.vertyll.festival.common.NameTranslation;
 import com.vertyll.festival.common.ObjectReference;
 import com.vertyll.festival.common.ValidationLimits;
 import com.vertyll.festival.media.MediaUrl;
 
 record ProductRequest(
-    @NotNull(message = MessageKeys.REQUIRED) @LocalizedLength(
-        max = ValidationLimits.NAME_MAX_LENGTH
-    ) LocalizedText name,
-    @Nullable @LocalizedLength(max = ValidationLimits.DESCRIPTION_MAX_LENGTH) LocalizedText description,
+    @EveryLanguage @DescribedInEveryLanguage List<@Valid @NotNull(
+        message = MessageKeys.REQUIRED
+    ) ProductTranslation> translations,
     @NotNull(
         message = MessageKeys.PRICE_INVALID
     ) @DecimalMin(value = "0.01", message = MessageKeys.PRICE_INVALID) @DecimalMax(
@@ -48,18 +49,37 @@ record ProductRequest(
 ) {
 
     ProductRequest {
+        translations = List.copyOf(translations);
         images = List.copyOf(images);
         options = List.copyOf(options);
         variants = List.copyOf(variants);
+    }
+
+    LocalizedText name() {
+        return LocalizedText.of(translations, ProductTranslation::name);
+    }
+
+    @Nullable
+    LocalizedText description() {
+        boolean described = translations.stream().allMatch(translation -> translation.description() != null);
+        return described
+                ? LocalizedText.of(translations, translation -> Objects.requireNonNull(translation.description()))
+                : null;
+    }
+
+    List<ProductOption> toOptions() {
+        return options.stream().map(Option::toOption).toList();
+    }
+
+    List<ProductVariant> toVariants() {
+        return variants.stream().map(Variant::toVariant).toList();
     }
 
     record Option(
         @NotNull(
             message = MessageKeys.REQUIRED
         ) @Pattern(regexp = ValidationLimits.CODE_PATTERN, message = MessageKeys.CODE_INVALID) String code,
-        @NotNull(message = MessageKeys.REQUIRED) @LocalizedLength(
-            max = ValidationLimits.NAME_MAX_LENGTH
-        ) LocalizedText name,
+        @EveryLanguage List<@Valid @NotNull(message = MessageKeys.REQUIRED) NameTranslation> translations,
         @NotEmpty(message = MessageKeys.OPTION_VALUES_REQUIRED) @Size(
             max = ValidationLimits.MAX_OPTION_VALUES,
             message = MessageKeys.TOO_MANY_OPTION_VALUES
@@ -67,7 +87,16 @@ record ProductRequest(
     ) {
 
         Option {
+            translations = List.copyOf(translations);
             values = List.copyOf(values);
+        }
+
+        ProductOption toOption() {
+            return new ProductOption(
+                code,
+                LocalizedText.of(translations, NameTranslation::name),
+                values.stream().map(OptionValueRequest::toValue).toList()
+            );
         }
     }
 
@@ -85,6 +114,10 @@ record ProductRequest(
 
         Variant {
             valueCodes = List.copyOf(valueCodes);
+        }
+
+        ProductVariant toVariant() {
+            return new ProductVariant(valueCodes, stock);
         }
     }
 }

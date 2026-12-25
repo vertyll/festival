@@ -1,7 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ProductCard } from '@festival/shared/api/types';
-import { LocalizedPipe } from '@festival/shared/i18n/formats';
 import { KeycloakPages } from '@festival/shared/keycloak';
 import { Session } from '@festival/shared/session/session';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -17,7 +16,7 @@ import { Wishlist } from './wishlist';
 /** A product in a list, which a signed-in person may like. */
 @Component({
   selector: 'app-product-box',
-  imports: [FirstPicturePipe, LocalizedPipe, NgIcon, Price, RouterLink, TranslatePipe, UiButton],
+  imports: [FirstPicturePipe, NgIcon, Price, RouterLink, TranslatePipe, UiButton],
   viewProviders: [provideIcons({ heroArrowRight, heroHeart, heroHeartSolid })],
   templateUrl: './product-box.html',
   styleUrls: ['../shared/picture-link.css', './product-box.css'],

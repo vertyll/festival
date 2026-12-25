@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import com.vertyll.festival.catalog.category.CategoryDeletedEvent;
 import com.vertyll.festival.catalog.category.CategoryService;
 import com.vertyll.festival.common.InvalidRequestException;
+import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.LocalizedText;
 import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.NotFoundException;
@@ -39,54 +40,46 @@ class ProductService {
     private final MongoTemplate mongo;
     private final CategoryService categories;
     private final ShopSettingsService settings;
-    private final ProductMapper mapper;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    List<ProductCardResponse> searchCards(ProductSearch search) {
-        return mongo.find(toQuery(search), ProductDocument.class).stream().map(mapper::toCard).toList();
-    }
-
-    List<ProductAdminResponse> findAllForAdmin() {
-        return mongo.find(toQuery(ProductSearch.all()), ProductDocument.class)
+    List<ProductCardResponse> searchCards(ProductSearch search, Language language) {
+        return mongo.find(toQuery(search), ProductDocument.class)
             .stream()
-            .map(mapper::toAdminResponse)
+            .map(product -> ProductCardResponse.of(product, language))
             .toList();
     }
 
-    ProductAdminResponse findForAdmin(ObjectId id) {
-        return mapper.toAdminResponse(get(id));
+    List<ProductAdminResponse> findAllForAdmin(Language language) {
+        return mongo.find(toQuery(ProductSearch.all()), ProductDocument.class)
+            .stream()
+            .map(product -> ProductAdminResponse.of(product, language))
+            .toList();
     }
 
-    ProductDetailsResponse details(ObjectId id) {
+    ProductFormResponse findForForm(ObjectId id, Language language) {
+        return ProductFormResponse.of(get(id), language);
+    }
+
+    ProductDetailsResponse details(ObjectId id, Language language) {
         ProductDocument product = get(id);
         ObjectId categoryId = product.categoryId();
-        List<Reference> categoryPath = categoryId == null ? List.of() : categories.pathTo(categoryId);
-        return ProductDetailsResponse
-            .of(product, mapper.toOptionResponses(product.options()), settings.current(), categoryPath);
+        List<Reference> categoryPath = categoryId == null ? List.of() : categories.pathTo(categoryId, language);
+        return ProductDetailsResponse.of(product, settings.current(), categoryPath, language);
     }
 
-    ProductAdminResponse create(ProductRequest request) {
+    ProductFormResponse create(ProductRequest request, Language language) {
         requireCategoryExists(ObjectReference.idOf(request.category()));
-        ProductDocument product = ProductDocument.create(
-            request,
-            mapper.toOptions(request.options()),
-            mapper.toVariants(request.variants()),
-            clock.instant()
-        );
-        return mapper.toAdminResponse(repository.insert(product));
+        ProductDocument product =
+                ProductDocument.create(request, request.toOptions(), request.toVariants(), clock.instant());
+        return ProductFormResponse.of(repository.insert(product), language);
     }
 
-    ProductAdminResponse update(ObjectId id, ProductRequest request) {
+    ProductFormResponse update(ObjectId id, ProductRequest request, Language language) {
         ProductDocument current = get(id);
         requireCategoryExists(ObjectReference.idOf(request.category()));
-        ProductDocument product = current.update(
-            request,
-            mapper.toOptions(request.options()),
-            mapper.toVariants(request.variants()),
-            clock.instant()
-        );
-        return mapper.toAdminResponse(repository.save(product));
+        ProductDocument product = current.update(request, request.toOptions(), request.toVariants(), clock.instant());
+        return ProductFormResponse.of(repository.save(product), language);
     }
 
     void delete(ObjectId id) {

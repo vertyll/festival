@@ -6,7 +6,7 @@ import java.util.List;
 
 import org.bson.types.ObjectId;
 
-import com.vertyll.festival.common.LocalizedText;
+import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.Reference;
 import com.vertyll.festival.shop.ShippingDetailsResponse;
 
@@ -32,6 +32,6 @@ record OrderResponse(
     ) {
     }
 
-    record SelectedOption(LocalizedText option, LocalizedText value) {
+    record SelectedOption(String option, String value, Language language) {
     }
 }

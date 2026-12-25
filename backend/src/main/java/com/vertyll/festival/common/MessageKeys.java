@@ -3,6 +3,7 @@ package com.vertyll.festival.common;
 public final class MessageKeys {
 
     public static final String REQUIRED = "validation.required";
+    public static final String EVERY_LANGUAGE = "validation.everyLanguage";
     public static final String TOO_LONG = "validation.tooLong";
     public static final String TOO_LARGE = "validation.tooLarge";
     public static final String INVALID_VALUE = "validation.invalidValue";

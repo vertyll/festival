@@ -1,4 +1,4 @@
-import { HttpClient, httpResource } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { API } from '@festival/shared/api/api';
@@ -6,8 +6,10 @@ import { Order, ProductCard } from '@festival/shared/api/types';
 import { ErrorMessages } from '@festival/shared/errors/error-messages';
 import { Failure } from '@festival/shared/forms/failure';
 import { FormErrors } from '@festival/shared/forms/form-errors';
+import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { KeycloakAccount, KeycloakPages } from '@festival/shared/keycloak';
 import { Session } from '@festival/shared/session/session';
+import { latest } from '@festival/shared/ui/latest';
 import { LoadFailure } from '@festival/shared/ui/load-failure';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UiAvatar } from '@vertyll/ui/avatar';
@@ -56,12 +58,14 @@ export class AccountPage {
 
   protected readonly secondFactor = toSignal(this.session.signedIn() ? this.account.secondFactor() : of(null));
 
-  protected readonly orders = httpResource<Order[]>(() => this.ofAccount('orders'));
-  protected readonly products = httpResource<ProductCard[]>(() => this.ofAccount('wishlist'));
+  protected readonly orders = translatedResource<Order[]>(() => this.ofAccount('orders'));
+  protected readonly products = translatedResource<ProductCard[]>(() => this.ofAccount('wishlist'));
+  protected readonly placed = latest(this.orders);
+  private readonly likedProducts = latest(this.products);
 
   /** Without those no longer liked, which leave the list at once. */
   protected readonly liked = computed(() =>
-    this.products.hasValue() ? this.products.value().filter(({ id }) => this.wishlist.productIds().has(id)) : undefined,
+    this.likedProducts()?.filter(({ id }) => this.wishlist.productIds().has(id)),
   );
 
   protected readonly form = shippingForm();
