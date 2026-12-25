@@ -76,5 +76,9 @@ export const routes: Routes = [
   legal('termsofuse', 'termsOfUse'),
   legal('regulations', 'regulations'),
   legal('bagpolicy', 'bagPolicy'),
-  { path: '**', loadComponent: () => import('@festival/shared/ui/not-found').then(m => m.NotFound) },
+  {
+    path: '**',
+    title: 'common.notFound.title',
+    loadComponent: () => import('@festival/shared/ui/not-found').then(m => m.NotFound),
+  },
 ];
