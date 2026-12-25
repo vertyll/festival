@@ -8,7 +8,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -69,31 +68,30 @@ class TranslationService implements SmartInitializingSingleton {
         return repository.findAll(Sort.by(KEY)).stream().map(mapper::toResponse).toList();
     }
 
-    TranslationResponse update(String key, TranslationRequest request) {
+    /** Words the text of one language; an empty one is not kept, since a text is given up by resetting it. */
+    TranslationResponse customize(String key, Language language, String message) {
         TranslationDocument current = findUnlocked(key);
-        for (Language language : Language.values()) {
-            if (!request.messages().has(language) && current.defaults().has(language)) {
-                throw new InvalidRequestException(MessageKeys.TRANSLATION_EMPTY, Map.of(LANGUAGE, language.code()));
-            }
-            requiredForms(request.messages(), language).ifPresent(forms -> {
-                throw new InvalidRequestException(
-                    MessageKeys.TRANSLATION_PLURAL_FORMS,
-                    Map.of(LANGUAGE, language.code(), "forms", forms)
-                );
-            });
-            Set<String> unknown = unknownPlaceholders(request.messages().in(language), current);
-            if (!unknown.isEmpty()) {
-                throw new InvalidRequestException(
-                    MessageKeys.TRANSLATION_UNKNOWN_PLACEHOLDERS,
-                    Map.of(LANGUAGE, language.code(), "placeholders", String.join(", ", unknown))
-                );
-            }
+        if (message.isBlank()) {
+            throw new InvalidRequestException(MessageKeys.TRANSLATION_EMPTY, Map.of(LANGUAGE, language.code()));
         }
-        return mapper.toResponse(repository.save(current.customize(request.messages(), clock.instant())));
+        IcuMessages.requiredPluralForms(language.code(), message).ifPresent(forms -> {
+            throw new InvalidRequestException(
+                MessageKeys.TRANSLATION_PLURAL_FORMS,
+                Map.of(LANGUAGE, language.code(), "forms", forms)
+            );
+        });
+        Set<String> unknown = unknownPlaceholders(message, current);
+        if (!unknown.isEmpty()) {
+            throw new InvalidRequestException(
+                MessageKeys.TRANSLATION_UNKNOWN_PLACEHOLDERS,
+                Map.of(LANGUAGE, language.code(), "placeholders", String.join(", ", unknown))
+            );
+        }
+        return mapper.toResponse(repository.save(current.customize(language, message, clock.instant())));
     }
 
-    void reset(String key) {
-        repository.save(findUnlocked(key).reset(clock.instant()));
+    TranslationResponse reset(String key, Language language) {
+        return mapper.toResponse(repository.save(findUnlocked(key).reset(language, clock.instant())));
     }
 
     byte[] exportSpreadsheet() {
@@ -115,16 +113,28 @@ class TranslationService implements SmartInitializingSingleton {
         Instant now = clock.instant();
         for (TranslationRow row : rows) {
             TranslationDocument translation = requireNonNull(current.get(row.key()));
-            if (!translation.messages().equals(row.messages())) {
-                changed.add(translation.customize(row.messages(), now));
+            TranslationDocument imported = withMessages(translation, row.messages(), now);
+            if (!imported.equals(translation)) {
+                changed.add(imported);
             }
         }
         repository.saveAll(changed);
         return new TranslationImportResponse(changed.size(), rows.size() - changed.size());
     }
 
-    private static Optional<String> requiredForms(LocalizedText messages, Language language) {
-        return IcuMessages.requiredPluralForms(language.code(), messages.in(language));
+    /** Only the texts that differ are worded anew, so an outdated one is not taken for one kept on purpose. */
+    private static TranslationDocument withMessages(
+        TranslationDocument translation,
+        LocalizedText messages,
+        Instant now
+    ) {
+        TranslationDocument imported = translation;
+        for (Language language : Language.values()) {
+            if (!messages.in(language).equals(translation.messages().in(language))) {
+                imported = imported.customize(language, messages.in(language), now);
+            }
+        }
+        return imported;
     }
 
     private static Set<String> unknownPlaceholders(String message, TranslationDocument translation) {
@@ -158,9 +168,8 @@ class TranslationService implements SmartInitializingSingleton {
         List<TranslationDocument> changed = new ArrayList<>();
         defaults.forEach((key, messages) -> {
             TranslationDocument current = existing.get(key);
-            TranslationDocument refreshed =
-                    current == null ? new TranslationDocument(key, messages, messages, false, clock.instant())
-                            : current.withDefaults(messages);
+            TranslationDocument refreshed = current == null ? new TranslationDocument(key, messages, clock.instant())
+                    : current.withDefaults(messages);
             if (!refreshed.equals(current)) {
                 changed.add(refreshed);
             }

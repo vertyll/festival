@@ -26,13 +26,6 @@ public record LocalizedText(String pl, String en) {
         return !in(language).isEmpty();
     }
 
-    public LocalizedText replacingDefaults(LocalizedText oldDefaults, LocalizedText newDefaults) {
-        return new LocalizedText(
-            pl.equals(oldDefaults.pl) ? newDefaults.pl : pl,
-            en.equals(oldDefaults.en) ? newDefaults.en : en
-        );
-    }
-
     public static List<String> fieldPaths(String field) {
         return Arrays.stream(Language.values()).map(language -> field + "." + language.code()).toList();
     }

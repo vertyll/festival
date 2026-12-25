@@ -6,7 +6,6 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -17,9 +16,12 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+
+import com.vertyll.festival.common.Language;
+import com.vertyll.festival.common.MessageKeys;
+import com.vertyll.festival.common.NotFoundException;
 
 import lombok.RequiredArgsConstructor;
 
@@ -51,14 +53,21 @@ class TranslationAdminController {
         return service.importSpreadsheet(file);
     }
 
-    @PutMapping("/{key}")
-    TranslationResponse update(@PathVariable String key, @Valid @RequestBody TranslationRequest request) {
-        return service.update(key, request);
+    @PutMapping("/{key}/{language}")
+    TranslationResponse customize(
+        @PathVariable String key,
+        @PathVariable String language,
+        @Valid @RequestBody TranslationRequest request
+    ) {
+        return service.customize(key, languageOf(language), request.text());
     }
 
-    @DeleteMapping("/{key}/customization")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void reset(@PathVariable String key) {
-        service.reset(key);
+    @DeleteMapping("/{key}/{language}")
+    TranslationResponse reset(@PathVariable String key, @PathVariable String language) {
+        return service.reset(key, languageOf(language));
+    }
+
+    private static Language languageOf(String code) {
+        return Language.fromCode(code).orElseThrow(() -> new NotFoundException(MessageKeys.LANGUAGE_NOT_FOUND));
     }
 }

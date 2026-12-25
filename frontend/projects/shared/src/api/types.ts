@@ -260,7 +260,10 @@ export interface Translation {
   key: string;
   messages: LocalizedText;
   defaults: LocalizedText;
-  customized: boolean;
+  /** The languages an administrator has worded differently from the default. */
+  customized: Language[];
+  /** Those of them whose default has changed since, each with the default it was written against. */
+  outdated: Partial<LocalizedText>;
   /** Nobody may word it differently: it changes only with the code. */
   locked: boolean;
   updatedAt: string;
@@ -277,8 +280,4 @@ export interface RejectedTranslation extends Message {
   key: string;
   /** None when it concerns the whole row. */
   language: string | null;
-}
-
-export interface TranslationRequest {
-  messages: LocalizedText;
 }

@@ -59,7 +59,7 @@ class TranslationsIT {
 
     @Test
     void aMessageWithADefaultCannotBeEmpty() throws Exception {
-        mvc.perform(update(REQUIRED_PATH, "", "Required"))
+        mvc.perform(update(REQUIRED_PATH, "pl", " "))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_EMPTY))
             .andExpect(jsonPath("$.args.language").value("pl"));
@@ -67,25 +67,29 @@ class TranslationsIT {
 
     @Test
     void administratorCustomizesAndResetsMessage() throws Exception {
-        mvc.perform(update(REQUIRED_PATH, "Pole wymagane", "{count, plural, one {x}"))
+        mvc.perform(update(REQUIRED_PATH, "en", "{count, plural, one {x}"))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.errors['messages.en'].code").value(MessageKeys.ICU_INVALID));
+            .andExpect(jsonPath("$.errors.text.code").value(MessageKeys.ICU_INVALID));
 
-        mvc.perform(update(REQUIRED_PATH, "Pole wymagane", "Required"))
+        mvc.perform(update(REQUIRED_PATH, "en", "Required"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.customized").value(true))
+            .andExpect(jsonPath("$.customized").value(contains("en")))
             .andExpect(jsonPath("$.defaults.en").value("This field is required."));
         mvc.perform(get("/api/translations/en")).andExpect(jsonPath("$['validation.required']").value("Required"));
 
-        mvc.perform(delete(REQUIRED_PATH + "/customization").with(admin()).with(csrf()))
-            .andExpect(status().isNoContent());
+        mvc.perform(delete(REQUIRED_PATH + "/en").with(admin()).with(csrf()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.customized").isEmpty());
+        mvc.perform(delete(REQUIRED_PATH + "/xx").with(admin()).with(csrf()))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.code").value(MessageKeys.LANGUAGE_NOT_FOUND));
         mvc.perform(get("/api/translations/en"))
             .andExpect(jsonPath("$['validation.required']").value("This field is required."));
     }
 
     @Test
     void placeholdersMissingFromDefaultMessageAreRejected() throws Exception {
-        mvc.perform(update(TOO_LONG_PATH, "Maksymalnie {max} znaków", "At most {max} characters, {unknown}"))
+        mvc.perform(update(TOO_LONG_PATH, "en", "At most {max} characters, {unknown}"))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_UNKNOWN_PLACEHOLDERS))
             .andExpect(jsonPath("$.args.language").value("en"))
@@ -94,7 +98,7 @@ class TranslationsIT {
 
     @Test
     void aPluralWithoutEveryFormOfItsLanguageIsRejected() throws Exception {
-        mvc.perform(update(TOO_LONG_PATH, "{max, plural, one {#} other {#}}", "At most {max}"))
+        mvc.perform(update(TOO_LONG_PATH, "pl", "{max, plural, one {#} other {#}}"))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_PLURAL_FORMS))
             .andExpect(jsonPath("$.args.forms").value("one, few, many, other"));
@@ -104,10 +108,10 @@ class TranslationsIT {
     void nobodyChangesTheTermsAndThePolicies() throws Exception {
         String termsPath = "/api/admin/translations/legal.termsOfUse.p1";
 
-        mvc.perform(update(termsPath, "Inne warunki", "Other terms"))
+        mvc.perform(update(termsPath, "pl", "Inne warunki"))
             .andExpect(status().isConflict())
             .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_LOCKED));
-        mvc.perform(delete(termsPath + "/customization").with(admin()).with(csrf())).andExpect(status().isConflict());
+        mvc.perform(delete(termsPath + "/pl").with(admin()).with(csrf())).andExpect(status().isConflict());
         mvc.perform(
             importFile(
                 TranslationSpreadsheetTest.sheet(
@@ -206,7 +210,7 @@ class TranslationsIT {
 
         mvc.perform(importFile(exported)).andExpect(status().isOk()).andExpect(jsonPath("$.updated").value(1));
         mvc.perform(get("/api/admin/translations").with(admin()))
-            .andExpect(jsonPath("$[?(@.key == 'validation.required')].customized").value(false));
+            .andExpect(jsonPath("$[?(@.key == 'validation.required')].customized[*]").isEmpty());
     }
 
     private static RequestBuilder importFile(byte[] content) {
@@ -216,10 +220,10 @@ class TranslationsIT {
             .with(csrf());
     }
 
-    private static RequestBuilder update(String path, String pl, String en) {
-        return put(path).with(admin())
+    private static RequestBuilder update(String path, String language, String text) {
+        return put(path + "/" + language).with(admin())
             .with(csrf())
             .contentType(MediaType.APPLICATION_JSON)
-            .content("{\"messages\":{\"pl\":\"" + pl + "\",\"en\":\"" + en + "\"}}");
+            .content("{\"text\":\"" + text + "\"}");
     }
 }

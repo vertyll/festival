@@ -26,8 +26,8 @@ class TranslationSpreadsheetTest {
 
     @Test
     void exportedFileIsReadBack() {
-        byte[] file = TranslationSpreadsheet
-            .write(List.of(new TranslationDocument("common.close", CLOSE, CLOSE, false, Instant.EPOCH)));
+        byte[] file =
+                TranslationSpreadsheet.write(List.of(new TranslationDocument("common.close", CLOSE, Instant.EPOCH)));
 
         assertThat(TranslationSpreadsheet.read(new ByteArrayInputStream(file)))
             .containsExactly(new TranslationRow(2, "common.close", CLOSE));

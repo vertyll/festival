@@ -19,9 +19,9 @@ class TranslationImportCheckTest {
     private static final LocalizedText TERMS_DEFAULTS = new LocalizedText("Regulamin", "Terms");
     private static final Map<String, TranslationDocument> CATALOG = Map.of(
         GREETING,
-        new TranslationDocument(GREETING, GREETING_DEFAULTS, GREETING_DEFAULTS, false, Instant.EPOCH),
+        new TranslationDocument(GREETING, GREETING_DEFAULTS, Instant.EPOCH),
         TERMS,
-        new TranslationDocument(TERMS, TERMS_DEFAULTS, TERMS_DEFAULTS, false, Instant.EPOCH)
+        new TranslationDocument(TERMS, TERMS_DEFAULTS, Instant.EPOCH)
     );
 
     @Test
@@ -91,7 +91,7 @@ class TranslationImportCheckTest {
     @Test
     void aTextWithoutADefaultMayBeFilledInOrLeftEmpty() {
         LocalizedText defaults = new LocalizedText("", "Bye {name}");
-        TranslationDocument bye = new TranslationDocument("bye", defaults, defaults, false, Instant.EPOCH);
+        TranslationDocument bye = new TranslationDocument("bye", defaults, Instant.EPOCH);
         Map<String, TranslationDocument> catalog = Map.of("bye", bye);
 
         assertThat(rejections(catalog, new LocalizedText("", "Bye {name}"))).isEmpty();

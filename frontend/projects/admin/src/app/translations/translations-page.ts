@@ -1,7 +1,7 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { API } from '@festival/shared/api/api';
-import { Translation, TranslationImportResult } from '@festival/shared/api/types';
+import { LANGUAGES, Translation, TranslationImportResult } from '@festival/shared/api/types';
 import { ErrorMessages } from '@festival/shared/errors/error-messages';
 import { DateTextPipe } from '@festival/shared/i18n/formats';
 import { LanguageChoice } from '@festival/shared/i18n/language-choice';
@@ -46,7 +46,7 @@ import { RowsSkeleton } from '../shared/rows-skeleton';
 import { SearchField } from '../shared/search-field';
 import { EditTranslation } from './edit-translation';
 import { RejectedImport } from './rejected-import';
-import { CHANGED, matching, MISSING, rejectionsOf, urlOfTranslation } from './translation';
+import { CHANGED, matching, MISSING, OUTDATED, rejectionsOf, SHOWN, urlOfTranslation } from './translation';
 
 const TRANSLATIONS = `${API}/admin/translations`;
 
@@ -95,12 +95,14 @@ export class TranslationsPage {
   private readonly language = inject(LanguageChoice);
   private readonly translate = inject(TranslateService);
 
+  protected readonly languages = LANGUAGES;
   protected readonly find = querySignal('find', { replaceUrl: true });
-  protected readonly show = queryListSignal('show', { isValid: value => value === CHANGED || value === MISSING });
+  protected readonly show = queryListSignal('show', { isValid: value => SHOWN.includes(value) });
   protected readonly paging = pageQuery();
   protected readonly showOptions = computed(() => [
     { value: CHANGED, label: this.translate.instant('admin.translations.customized') as string },
     { value: MISSING, label: this.translate.instant('admin.translations.missing') as string },
+    { value: OUTDATED, label: this.translate.instant('admin.translations.outdated.label') as string },
   ]);
 
   /** All at once: the catalogue is bounded by the code, and the page searches it in both languages as one types. */
@@ -115,7 +117,7 @@ export class TranslationsPage {
   /** Only a changed text has a default to go back to. */
   protected readonly changed = computed(() =>
     this.rows()
-      .filter(({ customized }) => customized)
+      .filter(({ customized }) => customized.length > 0)
       .map(({ key }) => key),
   );
   protected readonly selection = rowSelection(this.changed);
@@ -137,11 +139,10 @@ export class TranslationsPage {
   }
 
   protected edit(translation: Translation): void {
-    this.dialogs.open<boolean>(EditTranslation, { data: translation, width: '40rem' }).closed.subscribe(changed => {
-      if (changed) {
-        this.resource.reload();
-      }
-    });
+    // Each language is saved while the dialog is open, and it can be closed in many ways.
+    this.dialogs
+      .open(EditTranslation, { data: translation, width: '40rem' })
+      .closed.subscribe(() => this.resource.reload());
   }
 
   /** Takes the texts from a spreadsheet; the back end keeps all of it or, when anything in it is wrong, nothing. */
@@ -178,10 +179,10 @@ export class TranslationsPage {
 
   /** Asks once, then gives the chosen texts back their defaults, one after another up to the first refusal. */
   protected async restoreChosen(): Promise<void> {
-    const keys = [...this.selection.ids()];
+    const chosen = this.rows().filter(({ key }) => this.selection.ids().has(key));
     const confirmed = await this.dialogs.confirm({
       heading: this.translate.instant('admin.translations.resetChosen.title'),
-      text: this.translate.instant('admin.translations.resetChosen.confirm', { count: keys.length }),
+      text: this.translate.instant('admin.translations.resetChosen.confirm', { count: chosen.length }),
       confirmLabel: this.translate.instant('admin.translations.reset'),
       cancelLabel: this.translate.instant('admin.actions.cancel'),
     });
@@ -189,8 +190,10 @@ export class TranslationsPage {
       return;
     }
     try {
-      for (const key of keys) {
-        await firstValueFrom(this.http.delete(`${urlOfTranslation({ key })}/customization`));
+      for (const translation of chosen) {
+        for (const language of translation.customized) {
+          await firstValueFrom(this.http.delete(urlOfTranslation(translation, language)));
+        }
       }
       this.toasts.show({ text: this.translate.instant('admin.translations.resetChosen.done'), tone: 'success' });
     } catch (error) {
