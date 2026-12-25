@@ -11,18 +11,19 @@ A document and the records stored inside it never reach HTTP: the API reads its 
 validation lives, and answers with its own `*Response` records, mapped by MapStruct; `ArchitectureTest` keeps it
 so. `LocalizedText` is the exception, a plain value with the same shape in storage and in JSON.
 
-| Package    | Holds                                                                     |
-|------------|---------------------------------------------------------------------------|
-| `catalog`  | products, categories and attributes                                       |
-| `shop`     | orders, addresses and wishlists                                           |
-| `lineup`   | artists and stages                                                        |
-| `content`  | news and sponsors                                                         |
-| `media`    | image uploads to the object storage                                       |
-| `settings` | shop settings an admin can change: shipping price, stock visibility       |
-| `i18n`     | the message catalog, its defaults, admin overrides and spreadsheet import |
-| `security` | sign-in, sessions and tokens                                              |
-| `keycloak` | Keycloak's pages and the account there: password, second factor, language |
-| `common`   | errors, localized text, validation and shared types                       |
+| Package    | Holds                                                                                     |
+|------------|-------------------------------------------------------------------------------------------|
+| `catalog`  | products, categories and attributes                                                       |
+| `shop`     | orders, addresses and wishlists                                                           |
+| `lineup`   | artists and stages                                                                        |
+| `content`  | news and sponsors                                                                         |
+| `media`    | image uploads to the object storage                                                       |
+| `settings` | shop settings an admin can change: shipping price, stock visibility                       |
+| `i18n`     | the message catalog, its defaults, admin overrides and spreadsheet import                 |
+| `security` | sign-in, sessions and tokens                                                              |
+| `keycloak` | Keycloak's pages and the account there: password, second factor, language                 |
+| `common`   | errors, localized text, validation and shared types                                       |
+| `config`   | MongoDB, its collections and indexes, JSON, the clock and the settings of the mail server |
 
 ## Access
 
