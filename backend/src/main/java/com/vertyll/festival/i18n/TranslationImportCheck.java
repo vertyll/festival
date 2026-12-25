@@ -55,7 +55,9 @@ final class TranslationImportCheck {
         if (translation.isLocked()) {
             reject(row, language, MessageKeys.TRANSLATION_IMPORT_LOCKED_KEY, Map.of());
         } else if (message.isBlank()) {
-            reject(row, language, MessageKeys.TRANSLATION_IMPORT_EMPTY_MESSAGE, Map.of());
+            if (translation.defaults().has(language)) {
+                reject(row, language, MessageKeys.TRANSLATION_IMPORT_EMPTY_MESSAGE, Map.of());
+            }
         } else if (message.length() > ValidationLimits.DESCRIPTION_MAX_LENGTH) {
             reject(
                 row,
@@ -64,17 +66,17 @@ final class TranslationImportCheck {
                 Map.of("max", ValidationLimits.DESCRIPTION_MAX_LENGTH)
             );
         } else if (IcuMessages.isValid(message)) {
-            checkArguments(row, language, translation.defaults().in(language));
+            checkArguments(row, language, translation.placeholders());
         } else {
             reject(row, language, MessageKeys.TRANSLATION_IMPORT_INVALID_MESSAGE, Map.of());
         }
     }
 
-    private void checkArguments(TranslationRow row, Language language, String original) {
+    private void checkArguments(TranslationRow row, Language language, Set<String> known) {
         String message = row.messages().in(language);
         Optional<String> forms = IcuMessages.requiredPluralForms(language.code(), message);
         Set<String> unknown = new TreeSet<>(IcuMessages.placeholders(message));
-        unknown.removeAll(IcuMessages.placeholders(original));
+        unknown.removeAll(known);
         forms.ifPresent(
             required -> reject(row, language, MessageKeys.TRANSLATION_IMPORT_PLURAL_FORMS, Map.of("forms", required))
         );

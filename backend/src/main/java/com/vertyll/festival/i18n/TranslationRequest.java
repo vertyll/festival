@@ -9,7 +9,8 @@ import com.vertyll.festival.common.ValidationLimits;
 
 record TranslationRequest(
     @NotNull(message = MessageKeys.REQUIRED) @LocalizedLength(
-        max = ValidationLimits.DESCRIPTION_MAX_LENGTH
+        max = ValidationLimits.DESCRIPTION_MAX_LENGTH,
+        required = false
     ) @IcuMessage LocalizedText messages
 ) {
 }

@@ -46,6 +46,26 @@ class TranslationsIT {
     }
 
     @Test
+    void messagesAreSentAgainOnlyOnceTheyHaveChanged() throws Exception {
+        String etag = mvc.perform(get("/api/translations/en"))
+            .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-cache"))
+            .andReturn()
+            .getResponse()
+            .getHeader(HttpHeaders.ETAG);
+
+        mvc.perform(get("/api/translations/en").header(HttpHeaders.IF_NONE_MATCH, etag))
+            .andExpect(status().isNotModified());
+    }
+
+    @Test
+    void aMessageWithADefaultCannotBeEmpty() throws Exception {
+        mvc.perform(update(REQUIRED_PATH, "", "Required"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_EMPTY))
+            .andExpect(jsonPath("$.args.language").value("pl"));
+    }
+
+    @Test
     void administratorCustomizesAndResetsMessage() throws Exception {
         mvc.perform(update(REQUIRED_PATH, "Pole wymagane", "{count, plural, one {x}"))
             .andExpect(status().isBadRequest())

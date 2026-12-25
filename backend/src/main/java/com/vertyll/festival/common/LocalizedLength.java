@@ -28,6 +28,8 @@ public @interface LocalizedLength {
 
     int max();
 
+    boolean required() default true;
+
     String message() default MessageKeys.TOO_LONG;
 
     Class<?>[] groups() default {};

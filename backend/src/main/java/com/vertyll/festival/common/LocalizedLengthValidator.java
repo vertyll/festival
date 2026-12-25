@@ -8,10 +8,12 @@ import org.jspecify.annotations.Nullable;
 final class LocalizedLengthValidator implements ConstraintValidator<LocalizedLength, LocalizedText> {
 
     private int max;
+    private boolean required;
 
     @Override
     public void initialize(LocalizedLength constraint) {
         max = constraint.max();
+        required = constraint.required();
     }
 
     @Override
@@ -25,7 +27,7 @@ final class LocalizedLengthValidator implements ConstraintValidator<LocalizedLen
             String text = value.in(language);
 
             String problem;
-            if (text.isEmpty()) {
+            if (required && text.isEmpty()) {
                 problem = MessageKeys.REQUIRED;
             } else if (text.length() > max) {
                 problem = MessageKeys.TOO_LONG;

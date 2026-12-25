@@ -3,9 +3,13 @@
     <p class="key">{{ translation.key }}</p>
     @for (language of languages; track language) {
       <ui-field
-        required
+        [required]="hasDefault(language)"
         [label]="'common.language.name.' + language | translate"
-        [hint]="'admin.translations.default' | translate: { text: translation.defaults[language] }"
+        [hint]="
+          hasDefault(language)
+            ? ('admin.translations.default' | translate: { text: translation.defaults[language] })
+            : ('admin.translations.noDefault' | translate)
+        "
         [error]="errorOf(language)"
       >
         <textarea uiInput rows="3" [lang]="language" [formControlName]="language"></textarea>

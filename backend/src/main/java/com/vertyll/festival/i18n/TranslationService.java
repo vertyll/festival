@@ -17,10 +17,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.mongodb.core.BulkOperations;
 import org.springframework.data.mongodb.core.MongoTemplate;
-import org.springframework.data.mongodb.core.query.Query;
-import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -46,7 +43,6 @@ import static org.springframework.data.mongodb.core.query.Query.query;
 class TranslationService implements SmartInitializingSingleton {
 
     private static final String LANGUAGE = "language";
-    private static final String CUSTOMIZED = "customized";
     private static final String KEY = "key";
 
     private final TranslationRepository repository;
@@ -58,6 +54,7 @@ class TranslationService implements SmartInitializingSingleton {
     Map<String, String> messages(Language language) {
         return repository.findAll()
             .stream()
+            .filter(translation -> translation.messages().has(language))
             .collect(
                 Collectors.toMap(
                     TranslationDocument::key,
@@ -75,13 +72,16 @@ class TranslationService implements SmartInitializingSingleton {
     TranslationResponse update(String key, TranslationRequest request) {
         TranslationDocument current = findUnlocked(key);
         for (Language language : Language.values()) {
+            if (!request.messages().has(language) && current.defaults().has(language)) {
+                throw new InvalidRequestException(MessageKeys.TRANSLATION_EMPTY, Map.of(LANGUAGE, language.code()));
+            }
             requiredForms(request.messages(), language).ifPresent(forms -> {
                 throw new InvalidRequestException(
                     MessageKeys.TRANSLATION_PLURAL_FORMS,
                     Map.of(LANGUAGE, language.code(), "forms", forms)
                 );
             });
-            Set<String> unknown = unknownPlaceholders(request.messages(), current.defaults(), language);
+            Set<String> unknown = unknownPlaceholders(request.messages().in(language), current);
             if (!unknown.isEmpty()) {
                 throw new InvalidRequestException(
                     MessageKeys.TRANSLATION_UNKNOWN_PLACEHOLDERS,
@@ -127,9 +127,9 @@ class TranslationService implements SmartInitializingSingleton {
         return IcuMessages.requiredPluralForms(language.code(), messages.in(language));
     }
 
-    private static Set<String> unknownPlaceholders(LocalizedText messages, LocalizedText defaults, Language language) {
-        Set<String> unknown = new TreeSet<>(IcuMessages.placeholders(messages.in(language)));
-        unknown.removeAll(IcuMessages.placeholders(defaults.in(language)));
+    private static Set<String> unknownPlaceholders(String message, TranslationDocument translation) {
+        Set<String> unknown = new TreeSet<>(IcuMessages.placeholders(message));
+        unknown.removeAll(translation.placeholders());
         return unknown;
     }
 
@@ -153,21 +153,19 @@ class TranslationService implements SmartInitializingSingleton {
     @Override
     public void afterSingletonsInstantiated() {
         Map<String, LocalizedText> defaults = DefaultTranslations.load(objectMapper);
-        BulkOperations bulk = mongo.bulkOps(BulkOperations.BulkMode.UNORDERED, TranslationDocument.class);
+        Map<String, TranslationDocument> existing =
+                repository.findAll().stream().collect(Collectors.toMap(TranslationDocument::key, Function.identity()));
+        List<TranslationDocument> changed = new ArrayList<>();
         defaults.forEach((key, messages) -> {
-            bulk.upsert(
-                query(where(KEY).is(key)),
-                new Update().setOnInsert("messages", messages)
-                    .setOnInsert(CUSTOMIZED, false)
-                    .setOnInsert("updatedAt", clock.instant())
-                    .set("defaults", messages)
-            );
-            // A text locked since it was changed goes back to its default.
-            Query followsTheDefault = DefaultTranslations.isLocked(key) ? query(where(KEY).is(key))
-                    : query(where(KEY).is(key).and(CUSTOMIZED).is(false));
-            bulk.updateOne(followsTheDefault, new Update().set("messages", messages).set(CUSTOMIZED, false));
+            TranslationDocument current = existing.get(key);
+            TranslationDocument refreshed =
+                    current == null ? new TranslationDocument(key, messages, messages, false, clock.instant())
+                            : current.withDefaults(messages);
+            if (!refreshed.equals(current)) {
+                changed.add(refreshed);
+            }
         });
-        bulk.execute();
+        repository.saveAll(changed);
         Set<String> keys = defaults.keySet();
         long removed = mongo.remove(query(where(KEY).nin(keys)), TranslationDocument.class).getDeletedCount();
         log.info("Translations synchronized: {} keys, {} stale removed", keys.size(), removed);

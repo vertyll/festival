@@ -19,5 +19,5 @@ The front-end renders it. Both applications load the catalog for the reader's la
 ngx-translate. The shared code reads the problem out of a failed call: its `{ code, args }`, which
 `ErrorMessages.show` tells the reader, and the per-field messages a form shows next to its inputs; a response without a
 problem document becomes `errors.status.{status}`. The same catalog holds every label of both applications, so a new
-error or a new label is a new key in both files, never a sentence in the code; the back-end's tests fail when a
-key is missing in one language.
+error or a new label is a new key, never a sentence in the code: [Translation
+catalog](../../backend/docs/mechanisms/translation-catalog.md).

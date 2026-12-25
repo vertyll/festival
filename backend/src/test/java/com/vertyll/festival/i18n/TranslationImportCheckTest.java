@@ -88,6 +88,23 @@ class TranslationImportCheckTest {
             );
     }
 
+    @Test
+    void aTextWithoutADefaultMayBeFilledInOrLeftEmpty() {
+        LocalizedText defaults = new LocalizedText("", "Bye {name}");
+        TranslationDocument bye = new TranslationDocument("bye", defaults, defaults, false, Instant.EPOCH);
+        Map<String, TranslationDocument> catalog = Map.of("bye", bye);
+
+        assertThat(rejections(catalog, new LocalizedText("", "Bye {name}"))).isEmpty();
+        assertThat(rejections(catalog, new LocalizedText("Pa {name}", "Bye {name}"))).isEmpty();
+        assertThat(rejections(catalog, new LocalizedText("Pa {imie}", "Bye {name}")))
+            .extracting(RejectedTranslation::code)
+            .containsExactly(MessageKeys.TRANSLATION_IMPORT_UNKNOWN_PLACEHOLDERS);
+    }
+
+    private static List<RejectedTranslation> rejections(Map<String, TranslationDocument> catalog, LocalizedText text) {
+        return TranslationImportCheck.rejections(List.of(new TranslationRow(2, "bye", text)), catalog);
+    }
+
     private static List<RejectedTranslation> rejections(TranslationRow... rows) {
         return TranslationImportCheck.rejections(List.of(rows), CATALOG);
     }

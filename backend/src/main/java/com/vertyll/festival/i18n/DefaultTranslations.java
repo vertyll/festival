@@ -20,6 +20,8 @@ import com.vertyll.festival.common.LocalizedText;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
+import static java.util.Objects.requireNonNull;
+
 final class DefaultTranslations {
 
     private static final Pattern KEY_SEGMENT = Pattern.compile("\\w+");
@@ -39,15 +41,12 @@ final class DefaultTranslations {
 
     static Map<String, LocalizedText> load(ObjectMapper mapper) {
         Map<Language, Map<String, String>> byLanguage = new EnumMap<>(Language.class);
+        Set<String> keys = new TreeSet<>();
         for (Language language : Language.values()) {
-            byLanguage.put(language, read(mapper, language));
+            Map<String, String> messages = read(mapper, language);
+            byLanguage.put(language, messages);
+            keys.addAll(messages.keySet());
         }
-        Map<String, String> defaults = byLanguage.get(Language.DEFAULT);
-        if (defaults == null) {
-            throw new IllegalStateException("Missing translations for the default language");
-        }
-        Set<String> keys = new TreeSet<>(defaults.keySet());
-        requireSameKeys(keys, byLanguage);
         requireValidKeys(keys);
         Map<String, LocalizedText> translations = new TreeMap<>();
         for (String key : keys) {
@@ -63,26 +62,6 @@ final class DefaultTranslations {
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to load " + resource.getPath(), e);
         }
-    }
-
-    private static void requireSameKeys(Set<String> keys, Map<Language, Map<String, String>> byLanguage) {
-        byLanguage.forEach((language, messages) -> {
-            if (!messages.keySet().equals(keys)) {
-                throw new IllegalStateException(
-                    "Translations " + language.code() + " have different keys than the default language: "
-                            + symmetricDifference(keys, messages.keySet())
-                );
-            }
-        });
-    }
-
-    private static Set<String> symmetricDifference(Set<String> first, Set<String> second) {
-        Set<String> onlyFirst = new TreeSet<>(first);
-        onlyFirst.removeAll(second);
-        Set<String> onlySecond = new TreeSet<>(second);
-        onlySecond.removeAll(first);
-        onlyFirst.addAll(onlySecond);
-        return onlyFirst;
     }
 
     private static boolean isValidKey(String key) {
@@ -102,7 +81,11 @@ final class DefaultTranslations {
     }
 
     private static LocalizedText localized(String key, Map<Language, Map<String, String>> byLanguage) {
-        LocalizedText text = LocalizedText.from(language -> message(key, byLanguage, language));
+        LocalizedText text =
+                LocalizedText.from(language -> requireNonNull(byLanguage.get(language)).getOrDefault(key, ""));
+        if (Arrays.stream(Language.values()).noneMatch(text::has)) {
+            throw new IllegalStateException("No text for " + key);
+        }
         for (Language language : Language.values()) {
             if (!IcuMessages.isValid(text.in(language))
                     || IcuMessages.requiredPluralForms(language.code(), text.in(language)).isPresent()) {
@@ -112,14 +95,5 @@ final class DefaultTranslations {
             }
         }
         return text;
-    }
-
-    private static String message(String key, Map<Language, Map<String, String>> byLanguage, Language language) {
-        Map<String, String> messages = byLanguage.get(language);
-        String message = messages == null ? null : messages.get(key);
-        if (message == null || message.isBlank()) {
-            throw new IllegalStateException("Missing translation " + key + " (" + language.code() + ")");
-        }
-        return message;
     }
 }
