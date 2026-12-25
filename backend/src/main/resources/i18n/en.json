@@ -149,7 +149,7 @@
   "admin.translations.edit": "Edit the translation",
   "admin.translations.editNamed": "Edit translation: {key}",
   "admin.translations.empty": "No matching translations",
-  "admin.translations.filter": "Search keys or text",
+  "admin.translations.filter": "Key or text",
   "admin.translations.filters.any": "All",
   "admin.translations.hint": "Texts are ICU messages: parameters stand in curly braces, e.g. {example}",
   "admin.translations.key": "Key",

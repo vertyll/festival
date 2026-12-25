@@ -149,7 +149,7 @@
   "admin.translations.edit": "Edytuj tłumaczenie",
   "admin.translations.editNamed": "Edytuj tłumaczenie: {key}",
   "admin.translations.empty": "Brak pasujących tłumaczeń",
-  "admin.translations.filter": "Szukaj klucza lub tekstu",
+  "admin.translations.filter": "Klucz lub treść",
   "admin.translations.filters.any": "Wszystkie",
   "admin.translations.hint": "Teksty to komunikaty ICU: parametry stoją w nawiasach klamrowych, np. {example}",
   "admin.translations.key": "Klucz",
