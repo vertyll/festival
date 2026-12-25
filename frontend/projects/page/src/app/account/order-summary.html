@@ -11,14 +11,14 @@
   </p>
 </div>
 <div class="lines">
-  @for (line of order().lines; track line.productId + line.valueCodes) {
+  @for (line of order().lines; track line.product.id + line.valueCodes) {
     <div>
       {{
         'common.orderLine'
           | translate
             : {
                 quantity: line.quantity,
-                product: line.productName | localized,
+                product: line.product.name | localized,
                 total: line.lineTotal | price: currency,
               }
       }}

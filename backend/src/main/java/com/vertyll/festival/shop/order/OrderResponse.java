@@ -7,6 +7,7 @@ import java.util.List;
 import org.bson.types.ObjectId;
 
 import com.vertyll.festival.common.LocalizedText;
+import com.vertyll.festival.common.Reference;
 import com.vertyll.festival.shop.ShippingDetailsResponse;
 
 record OrderResponse(
@@ -22,8 +23,7 @@ record OrderResponse(
 ) {
 
     record Line(
-        ObjectId productId,
-        LocalizedText productName,
+        Reference product,
         List<String> valueCodes,
         List<SelectedOption> selection,
         BigDecimal unitPrice,

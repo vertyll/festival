@@ -97,7 +97,7 @@ class CheckoutIT {
 
         assertThat(stockOf(tShirt)).containsExactly(1, 0);
         OrderResponse.Line line = order.lines().getFirst();
-        assertThat(line.productName()).isEqualTo(new LocalizedText("Koszulka", "Koszulka (en)"));
+        assertThat(line.product().name()).isEqualTo(new LocalizedText("Koszulka", "Koszulka (en)"));
         assertThat(line.selection()).containsExactly(
             new OrderResponse.SelectedOption(
                 new LocalizedText("Rozmiar", "Rozmiar (en)"),
@@ -144,8 +144,7 @@ class CheckoutIT {
                   "id": "%s",
                   "status": "AWAITING_PAYMENT",
                   "lines": [{
-                    "productId": "%s",
-                    "productName": {"pl": "Koszulka", "en": "Koszulka (en)"},
+                    "product": {"id": "%s", "name": {"pl": "Koszulka", "en": "Koszulka (en)"}},
                     "valueCodes": ["m"],
                     "selection": [{
                       "option": {"pl": "Rozmiar", "en": "Rozmiar (en)"},

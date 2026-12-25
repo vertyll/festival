@@ -218,8 +218,8 @@ export interface SelectedOption {
 }
 
 export interface OrderLine {
-  productId: string;
-  productName: LocalizedText;
+  /** The product as it was named when it was ordered. */
+  product: Reference;
   valueCodes: string[];
   selection: SelectedOption[];
   unitPrice: number;

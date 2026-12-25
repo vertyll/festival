@@ -72,7 +72,7 @@
                             | translate
                               : {
                                   quantity: line.quantity,
-                                  product: line.productName | localized,
+                                  product: line.product.name | localized,
                                   total: line.lineTotal | price: order.currency,
                                 }
                         }}
