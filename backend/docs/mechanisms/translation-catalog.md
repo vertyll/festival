@@ -17,6 +17,7 @@ not start.
 The contract between the code and an administrator:
 
 - the code owns the keys, and ships each with a text in at least one of the supported languages;
+- a locked text must be there in every supported language, as nobody could fill in a missing one;
 - an administrator gives the texts of the other supported languages, and may reword any that is not locked;
 - a key or a language is added only in the code, never through the panel or an import.
 
