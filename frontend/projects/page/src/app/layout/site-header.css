@@ -44,7 +44,7 @@ header {
   --ui-button-background-hover: var(--festival-smoke);
 
   display: none;
-  margin-inline-end: 4px;
+  margin-inline-end: 2px;
 }
 
 @media (width < 1200px) {

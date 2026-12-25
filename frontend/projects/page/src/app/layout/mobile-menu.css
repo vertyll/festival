@@ -1,6 +1,6 @@
-/* As high as the header of the site, so that the menu closes where it was opened. */
+/* As high as the header of the site with its line, so that the menu closes where it was opened. */
 ui-dialog {
-  --ui-dialog-bar-height: 104px;
+  --ui-drawer-bar-height: 105px;
 }
 
 /* The words of the links stand in line with the heading. */
