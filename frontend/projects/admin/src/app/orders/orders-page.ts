@@ -1,11 +1,12 @@
 import { Component, computed, inject } from '@angular/core';
 import { API } from '@festival/shared/api/api';
-import { entriesOf } from '@festival/shared/api/entries-of';
+import { PageOf } from '@festival/shared/api/page-of';
 import { Order, ORDER_STATUSES, OrderStatus } from '@festival/shared/api/types';
 import { DateTextPipe, PricePipe, SelectionPipe } from '@festival/shared/i18n/formats';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
 import { LoadFailure } from '@festival/shared/ui/load-failure';
+import { stayWithinPages } from '@festival/shared/ui/page-number';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroArrowPath } from '@ng-icons/heroicons/outline';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -21,7 +22,6 @@ import { UiTable, UiTableBar, UiTableCell } from '@vertyll/ui/table';
 import { UiTooltip } from '@vertyll/ui/tooltip';
 import { UiLink } from '@vertyll/ui/typography';
 import { pageQuery } from '../shared/page-query';
-import { contains, pageOf } from '../shared/paged';
 import { Paginator } from '../shared/paginator';
 import { RowsSkeleton } from '../shared/rows-skeleton';
 import { SearchField } from '../shared/search-field';
@@ -78,16 +78,21 @@ export class OrdersPage {
     })),
   );
 
-  protected readonly orders = translatedResource<Order[]>(() => `${API}/admin/orders`, { parse: entriesOf });
-  private readonly all = latest(this.orders);
-  protected readonly found = computed(() =>
-    this.all()?.filter(
-      ({ status, shipping: { name, email } }) =>
-        (!this.status().length || this.status().includes(status)) && contains(`${name} ${email}`, this.find()),
-    ),
-  );
-  protected readonly rows = pageOf(this.found, this.paging);
+  protected readonly orders = translatedResource<PageOf<Order>>(() => ({
+    url: `${API}/admin/orders`,
+    params: {
+      page: this.paging.page() - 1,
+      size: this.paging.size(),
+      ...(this.find().trim() && { term: this.find().trim() }),
+      ...(this.status().length && { status: this.status().join(',') }),
+    },
+  }));
+  protected readonly page = latest(this.orders);
   protected readonly narrowed = computed(() => !!this.find() || !!this.status().length);
+
+  constructor() {
+    stayWithinPages(this.paging, () => this.page()?.pagination.totalPages);
+  }
 
   protected search(text: string): void {
     if (text !== this.find()) {

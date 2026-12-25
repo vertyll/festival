@@ -1,11 +1,20 @@
 package com.vertyll.festival.shop.order;
 
+import java.util.List;
+
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
+
+import org.jspecify.annotations.Nullable;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.ListResponse;
+import com.vertyll.festival.common.PageResponse;
 
 import lombok.RequiredArgsConstructor;
 
@@ -17,7 +26,21 @@ class OrderAdminController {
     private final OrderService service;
 
     @GetMapping
-    ListResponse<OrderResponse> list(Language language) {
-        return new ListResponse<>(service.findAll(language));
+    PageResponse<OrderResponse> search(
+        @RequestParam(required = false) @Nullable @Size(max = 100) String term,
+        @RequestParam(required = false) @Nullable List<OrderStatus> status,
+        @RequestParam(defaultValue = PageResponse.FIRST_PAGE) @Min(0) int page,
+        @RequestParam(defaultValue = PageResponse.DEFAULT_SIZE) @Min(1) @Max(PageResponse.MAX_SIZE) int size,
+        Language language
+    ) {
+        OrderSearch search = new OrderSearch(term, status == null ? List.of() : status);
+        return PageResponse.of(service.search(search, page, size, language));
+    }
+
+    @GetMapping("/statistics")
+    ListResponse<OrderStatisticsResponse> statistics(
+        @RequestParam @Size(min = 1, max = 10) List<@Min(1) @Max(366) Integer> days
+    ) {
+        return new ListResponse<>(service.statistics(days));
     }
 }

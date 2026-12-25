@@ -16,8 +16,8 @@ export class ArtistsPage {
   protected readonly columns: readonly ResourceColumn<Artist>[] = [
     {
       header: 'admin.artists.concertDate',
-      text: ({ concert: { date } }) => (date ? this.formats.date(date, 'long') : ''),
+      text: ({ concert: { date } }) => date && this.formats.date(date, 'long'),
     },
-    { header: 'admin.artists.concertTime', text: ({ concert: { time } }) => time ?? '' },
+    { header: 'admin.artists.concertTime', text: ({ concert: { time } }) => time },
   ];
 }

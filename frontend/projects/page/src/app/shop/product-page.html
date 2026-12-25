@@ -4,9 +4,7 @@
     <app-gallery [pictures]="product.images" [name]="name()" />
     <div class="choice">
       <h1>{{ name() }}</h1>
-      <app-rich-text
-        [text]="'page.product.category' | translate: { path: category() ?? ('page.product.noCategory' | translate) }"
-      />
+      <app-rich-text [text]="'page.product.category' | translate: { path: category() ?? '-' }" />
       @for (option of product.options; track option.code) {
         <div class="option" role="group" [attr.aria-label]="option.name">
           <span>{{ 'page.product.option' | translate: { option: option.name } }}</span>

@@ -13,7 +13,7 @@ export class CategoriesPage {
   protected readonly columns: readonly ResourceColumn<Category>[] = [
     {
       header: 'admin.categories.parent',
-      text: ({ parent }) => parent?.name ?? '',
+      text: ({ parent }) => parent?.name,
     },
   ];
 }

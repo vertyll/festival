@@ -1,15 +1,25 @@
 package com.vertyll.festival.shop.order;
 
+import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.bson.types.ObjectId;
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.aggregation.Aggregation;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 
 import com.vertyll.festival.catalog.product.OrderableProduct;
@@ -18,20 +28,29 @@ import com.vertyll.festival.common.FeatureUnavailableException;
 import com.vertyll.festival.common.InvalidRequestException;
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.MessageKeys;
+import com.vertyll.festival.common.MongoQueries;
+import com.vertyll.festival.common.SearchPatterns;
 import com.vertyll.festival.settings.ShopProperties;
 import com.vertyll.festival.settings.ShopSettingsService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import static org.springframework.data.mongodb.core.query.Criteria.where;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
 class OrderService {
 
-    private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "createdAt");
+    private static final String CREATED_AT = "createdAt";
+    private static final String STATUS = "status";
+
+    /** The identifier settles orders of one moment, so that none is on two pages. */
+    private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, CREATED_AT, "id");
 
     private final OrderRepository repository;
+    private final MongoTemplate mongo;
     private final ProductCatalog catalog;
     private final ShopSettingsService settings;
     private final ShopProperties properties;
@@ -68,15 +87,45 @@ class OrderService {
         }
     }
 
-    List<OrderResponse> findByCustomer(String customerId, Language language) {
-        return repository.findByCustomerId(customerId, NEWEST_FIRST)
-            .stream()
-            .map(order -> mapper.toResponse(order, language))
-            .toList();
+    Page<OrderResponse> findByCustomer(String customerId, int page, int size, Language language) {
+        return repository.findByCustomerId(customerId, PageRequest.of(page, size, NEWEST_FIRST))
+            .map(order -> mapper.toResponse(order, language));
     }
 
-    List<OrderResponse> findAll(Language language) {
-        return repository.findAll(NEWEST_FIRST).stream().map(order -> mapper.toResponse(order, language)).toList();
+    Page<OrderResponse> search(OrderSearch search, int page, int size, Language language) {
+        return MongoQueries.page(mongo, toQuery(search), PageRequest.of(page, size, NEWEST_FIRST), OrderDocument.class)
+            .map(order -> mapper.toResponse(order, language));
+    }
+
+    List<OrderStatisticsResponse> statistics(List<Integer> days) {
+        Instant now = clock.instant();
+        return days.stream().map(period -> statisticsOf(period, now)).toList();
+    }
+
+    private OrderStatisticsResponse statisticsOf(int days, Instant now) {
+        Aggregation aggregation = Aggregation.newAggregation(
+            Aggregation
+                .match(where(CREATED_AT).gt(now.minus(days, ChronoUnit.DAYS)).and(STATUS).ne(OrderStatus.CANCELLED)),
+            Aggregation.group().count().as("count").sum("total").as("revenue")
+        );
+        Totals totals = mongo.aggregate(aggregation, OrderDocument.class, Totals.class).getUniqueMappedResult();
+        return totals == null ? new OrderStatisticsResponse(days, 0, BigDecimal.ZERO)
+                : new OrderStatisticsResponse(days, totals.count(), totals.revenue());
+    }
+
+    private static Query toQuery(OrderSearch search) {
+        Query query = new Query();
+        String term = search.term();
+        if (term != null) {
+            Pattern pattern = SearchPatterns.containsIgnoreCase(term);
+            query.addCriteria(
+                new Criteria().orOperator(where("shipping.name").regex(pattern), where("shipping.email").regex(pattern))
+            );
+        }
+        if (!search.statuses().isEmpty()) {
+            query.addCriteria(where(STATUS).in(search.statuses()));
+        }
+        return query;
     }
 
     private static Map<CartKey, Integer> mergeItems(List<PlaceOrderRequest.Item> items) {
@@ -124,6 +173,9 @@ class OrderService {
                 );
             }
         }
+    }
+
+    private record Totals(long count, BigDecimal revenue) {
     }
 
     private record CartKey(ObjectId productId, Map<String, String> selectedOptions) {

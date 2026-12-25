@@ -1,6 +1,7 @@
 package com.vertyll.festival.catalog.product;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,7 @@ import com.vertyll.festival.common.MessageKeys;
 import com.jayway.jsonpath.JsonPath;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -340,6 +342,36 @@ class CatalogIT {
     @Test
     void searchTreatsRegexMetacharactersLiterally() throws Exception {
         mvc.perform(get("/api/products").param("term", "(a+)+$[")).andExpect(status().isOk());
+    }
+
+    @Test
+    void productsComeByPagesWithNoneTwice() throws Exception {
+        for (String name : List.of("Strona A", "Strona B", "Strona C")) {
+            createdId(post("/api/admin/products"), """
+                    {
+                      "translations": [
+                        {"language": "pl", "name": "%s", "description": "Opis"},
+                        {"language": "en", "name": "%s", "description": "Description"}
+                      ],
+                      "price": 5.00, "category": null, "images": [], "options": [],
+                      "variants": [{"valueCodes": [], "stock": 1}]
+                    }
+                    """.formatted(name, name));
+        }
+
+        mvc.perform(get("/api/products").param("term", "strona").param("size", "2"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.items[*].name").value(contains("Strona C", "Strona B")))
+            .andExpect(jsonPath("$.pagination.total").value(3))
+            .andExpect(jsonPath("$.pagination.page").value(0))
+            .andExpect(jsonPath("$.pagination.pageSize").value(2))
+            .andExpect(jsonPath("$.pagination.totalPages").value(2))
+            .andExpect(jsonPath("$.pagination.hasMore").value(true));
+        mvc.perform(asAdmin(get("/api/admin/products")).param("term", "strona").param("size", "2").param("page", "1"))
+            .andExpect(jsonPath("$.items[*].name").value(contains("Strona A")))
+            .andExpect(jsonPath("$.pagination.hasMore").value(false));
+        mvc.perform(get("/api/products").param("size", "101")).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/products").param("page", "-1")).andExpect(status().isBadRequest());
     }
 
     @Test

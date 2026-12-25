@@ -5,16 +5,10 @@
   @if (previousDefault(); as previous) {
     <ui-alert tone="warning" [heading]="'admin.translations.outdated.heading' | translate">
       <p>
-        {{
-          'admin.translations.outdated.was'
-            | translate: { text: previous.text || ('admin.translations.noText' | translate) }
-        }}
+        {{ 'admin.translations.outdated.was' | translate: { text: previous.text || '-' } }}
       </p>
       <p>
-        {{
-          'admin.translations.outdated.now'
-            | translate: { text: default() || ('admin.translations.noText' | translate) }
-        }}
+        {{ 'admin.translations.outdated.now' | translate: { text: default() || '-' } }}
       </p>
       <div class="actions">
         <button uiButton type="button" size="small" appearance="outlined" [loading]="confirming()" (click)="confirm()">

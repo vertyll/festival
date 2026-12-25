@@ -6,7 +6,13 @@ import { ResourceColumn, ResourceList } from '../resources/resource-list';
 @Component({
   selector: 'app-products-page',
   imports: [ResourceList],
-  template: `<app-resource-list kind="products" [nameOf]="nameOf" [columns]="columns" [pictureOf]="pictureOf" />`,
+  template: `<app-resource-list
+    kind="products"
+    [paged]="true"
+    [nameOf]="nameOf"
+    [columns]="columns"
+    [pictureOf]="pictureOf"
+  />`,
 })
 export class ProductsPage {
   private readonly formats = inject(Formats);

@@ -97,9 +97,14 @@ The answer to an import that was taken counts the keys, `updated` and `unchanged
 
 ## Who reads it
 
-Clients load one language from `GET /api/translations/{language}` and render every `code` of a problem document with
+Clients load one language from `GET /api/translations/{language}`, which answers
+`{ "language": "pl", "entries": { "common.save": "Zapisz" } }`, and render every `code` of a problem document with
 it, and every label of the interface. The answer carries an `ETag` and `Cache-Control: no-cache`, so a browser asks
 each time whether the texts have changed, and gets an empty `304` when they have not.
+
+Each front-end asks for its own part, `?part=page` or `?part=admin`: the texts whose keys start with that name, and
+those both share, such as `common` and `errors`. So a visitor does not download the administration panel's texts.
+Without `part` the whole catalog comes, and a part that does not exist is refused with `400`.
 
 The texts come from the back-end, not from files of the front-end, so an administrator corrects one without a release.
 The price is that nothing is shown while the back-end cannot be reached, and that a new label needs the back-end that

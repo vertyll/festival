@@ -84,7 +84,7 @@ export class ArtistPage {
 
   private readonly stages = translatedResource<Stage[]>(() => urlOf('stages'), { parse: entriesOf });
   protected readonly stageOptions = computed(() => [
-    { value: '', label: this.translate.instant('admin.artists.noStage') as string },
+    { value: '', label: '-' },
     ...(this.stages.hasValue() ? this.stages.value() : []).map(({ id, name }) => ({
       value: id,
       label: name,

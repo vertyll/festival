@@ -1,7 +1,6 @@
 @if (shown(); as shown) {
-  @let noData = 'page.artist.noData' | translate;
-  @let stage = shown.concert.stage?.name ?? noData;
-  @let date = shown.concert.date ? formats.date(shown.concert.date, 'long') : noData;
+  @let stage = shown.concert.stage?.name ?? '-';
+  @let date = shown.concert.date ? formats.date(shown.concert.date, 'long') : '-';
   <app-detail-page
     listPath="/lineup"
     [listName]="'page.lineup.title' | translate"
@@ -10,7 +9,7 @@
   >
     <app-rich-text [text]="'page.artist.stage' | translate: { stage }" />
     <app-rich-text [text]="'page.artist.concertDate' | translate: { date }" />
-    <app-rich-text [text]="'page.artist.concertTime' | translate: { time: shown.concert.time ?? noData }" />
+    <app-rich-text [text]="'page.artist.concertTime' | translate: { time: shown.concert.time ?? '-' }" />
     @if (shown.description; as description) {
       <div>{{ description }}</div>
     }

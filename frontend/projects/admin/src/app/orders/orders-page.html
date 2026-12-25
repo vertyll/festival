@@ -30,9 +30,9 @@
 </ui-filter-bar>
 @if (orders.error(); as error) {
   <app-load-failure [error]="error" (retry)="orders.reload()" />
-} @else if (found(); as found) {
-  <ui-table-bar [countText]="'admin.orders.count' | translate: { count: found.length }" />
-  @if (found.length) {
+} @else if (page(); as page) {
+  <ui-table-bar [countText]="'admin.orders.count' | translate: { count: page.pagination.total }" />
+  @if (page.pagination.total) {
     <ui-loading [active]="orders.isLoading()">
       <ui-scroll-area framed [label]="'admin.orders.title' | translate">
         <table uiTable striped>
@@ -46,7 +46,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (order of rows(); track order.id) {
+            @for (order of page.items; track order.id) {
               <tr>
                 <th scope="row">{{ order.createdAt | dateText: 'time' }}</th>
                 <td>
@@ -90,7 +90,7 @@
         </table>
       </ui-scroll-area>
     </ui-loading>
-    <app-paginator [total]="found.length" [paging]="paging" />
+    <app-paginator [total]="page.pagination.total" [paging]="paging" />
   } @else {
     <ui-empty-state [heading]="(narrowed() ? 'admin.search.none' : 'admin.orders.empty') | translate">
       <p>{{ (narrowed() ? 'admin.search.noneHint' : 'admin.orders.emptyHint') | translate }}</p>

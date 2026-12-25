@@ -52,7 +52,7 @@ class MongoIndexesIT {
             .singleElement()
             .satisfies(index -> assertThat(index.getBoolean("unique")).isTrue());
         assertThat(indexes(ORDERS)).extracting(index -> index.getString("name"))
-            .containsExactlyInAnyOrder("_id_", "idx_order_customer_id_created_at");
+            .containsExactlyInAnyOrder("_id_", "idx_order_customer_id_created_at", "idx_order_created_at_id");
     }
 
     @Test

@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { API } from '@festival/shared/api/api';
-import { entriesOf } from '@festival/shared/api/entries-of';
+import { PageOf } from '@festival/shared/api/page-of';
 import { Order, PlaceOrderRequest, ProductCard, SelectedOption } from '@festival/shared/api/types';
 import { fieldMessagesOf, Message } from '@festival/shared/errors/api-error';
 import { Failure } from '@festival/shared/forms/failure';
@@ -30,6 +30,9 @@ import { Price } from '../shop/price';
 import { ShopSettings } from '../shop/shop-settings';
 import { canIncrease, Cart, CartItem, keyOf } from './cart';
 import { shippingForm, ShippingForm } from './shipping-form';
+
+/** As many different products as an order can have. */
+const MAX_PRODUCTS = 50;
 
 /** What is in the cart, and beside it where it is to be sent. */
 @Component({
@@ -67,16 +70,15 @@ export class CartPage {
   private readonly ids = computed(() =>
     [...new Set(this.cart.items().map(item => item.productId))].sort((a, b) => a.localeCompare(b)).join(','),
   );
-  protected readonly source = translatedResource<ProductCard[]>(
-    () => (this.ids() ? { url: `${API}/products`, params: { ids: this.ids() } } : undefined),
-    { parse: entriesOf },
+  protected readonly source = translatedResource<PageOf<ProductCard>>(() =>
+    this.ids() ? { url: `${API}/products`, params: { ids: this.ids(), size: MAX_PRODUCTS } } : undefined,
   );
-  private readonly products = latest(this.source);
+  private readonly page = latest(this.source);
 
   /** The cart with its products; nothing until they are loaded. */
   protected readonly lines = computed(() => {
     const items = this.cart.items();
-    const products = this.products();
+    const products = this.page()?.items;
     if (items.length && !products) {
       return undefined;
     }
@@ -142,7 +144,7 @@ export class CartPage {
 
   private dropMissing(): void {
     if (this.source.hasValue()) {
-      this.cart.retain(new Set(this.source.value().map(({ id }) => id)));
+      this.cart.retain(new Set(this.source.value().items.map(({ id }) => id)));
     }
   }
 }

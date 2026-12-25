@@ -9,6 +9,8 @@ import org.bson.types.ObjectId;
 import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -21,6 +23,7 @@ import com.vertyll.festival.common.InvalidRequestException;
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.LocalizedText;
 import com.vertyll.festival.common.MessageKeys;
+import com.vertyll.festival.common.MongoQueries;
 import com.vertyll.festival.common.NotFoundException;
 import com.vertyll.festival.common.ObjectReference;
 import com.vertyll.festival.common.Reference;
@@ -43,18 +46,16 @@ class ProductService {
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    List<ProductCardResponse> searchCards(ProductSearch search, Language language) {
-        return mongo.find(toQuery(search), ProductDocument.class)
-            .stream()
-            .map(product -> ProductCardResponse.of(product, language))
-            .toList();
+    Page<ProductCardResponse> searchCards(ProductSearch search, Pageable pageable, Language language) {
+        return MongoQueries.page(mongo, toQuery(search), pageable, ProductDocument.class)
+            .map(product -> ProductCardResponse.of(product, language));
     }
 
-    List<ProductAdminResponse> findAllForAdmin(Language language) {
-        return mongo.find(toQuery(ProductSearch.all()), ProductDocument.class)
-            .stream()
-            .map(product -> ProductAdminResponse.of(product, language))
-            .toList();
+    /** The panel shows no description, so a product is found by its name alone. */
+    Page<ProductAdminResponse> searchForAdmin(@Nullable String term, Pageable pageable, Language language) {
+        Query query = term == null ? new Query() : query(anyContains(term, LocalizedText.fieldPaths("name").stream()));
+        return MongoQueries.page(mongo, query, pageable, ProductDocument.class)
+            .map(product -> ProductAdminResponse.of(product, language));
     }
 
     ProductFormResponse findForForm(ObjectId id, Language language) {
@@ -97,27 +98,28 @@ class ProductService {
     }
 
     private static Query toQuery(ProductSearch search) {
-        Query query = new Query().with(search.sort().toSort());
+        Query query = new Query();
         String term = search.term();
         if (term != null) {
-            Pattern pattern = SearchPatterns.containsIgnoreCase(term);
             query.addCriteria(
-                new Criteria().orOperator(
-                    Stream
-                        .concat(
-                            LocalizedText.fieldPaths("name").stream(),
-                            LocalizedText.fieldPaths("description").stream()
-                        )
-                        .map(field -> where(field).regex(pattern))
-                        .toList()
+                anyContains(
+                    term,
+                    Stream.concat(
+                        LocalizedText.fieldPaths("name").stream(),
+                        LocalizedText.fieldPaths("description").stream()
+                    )
                 )
             );
         }
         if (!search.ids().isEmpty()) {
             query.addCriteria(where("id").in(search.ids()));
         }
-        Integer limit = search.limit();
-        return limit == null ? query : query.limit(limit);
+        return query;
+    }
+
+    private static Criteria anyContains(String term, Stream<String> fields) {
+        Pattern pattern = SearchPatterns.containsIgnoreCase(term);
+        return new Criteria().orOperator(fields.map(field -> where(field).regex(pattern)).toList());
     }
 
     private void requireCategoryExists(@Nullable ObjectId categoryId) {

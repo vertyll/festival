@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Size;
 
 import org.bson.types.ObjectId;
 import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.vertyll.festival.common.Language;
-import com.vertyll.festival.common.ListResponse;
+import com.vertyll.festival.common.PageResponse;
 
 import lombok.RequiredArgsConstructor;
 
@@ -27,16 +28,16 @@ class ProductPublicController {
     private final ProductService service;
 
     @GetMapping
-    ListResponse<ProductCardResponse> search(
+    PageResponse<ProductCardResponse> search(
         @RequestParam(required = false) @Nullable @Size(max = 100) String term,
         @RequestParam(required = false) @Nullable @Size(max = 50) List<ObjectId> ids,
         @RequestParam(defaultValue = "NEWEST") ProductSort sort,
-        @RequestParam(required = false) @Nullable @Min(1) @Max(100) Integer limit,
+        @RequestParam(defaultValue = PageResponse.FIRST_PAGE) @Min(0) int page,
+        @RequestParam(defaultValue = PageResponse.DEFAULT_SIZE) @Min(1) @Max(PageResponse.MAX_SIZE) int size,
         Language language
     ) {
-        return new ListResponse<>(
-            service.searchCards(new ProductSearch(term, ids == null ? List.of() : ids, sort, limit), language)
-        );
+        ProductSearch search = new ProductSearch(term, ids == null ? List.of() : ids);
+        return PageResponse.of(service.searchCards(search, PageRequest.of(page, size, sort.toSort()), language));
     }
 
     @GetMapping("/{id}")

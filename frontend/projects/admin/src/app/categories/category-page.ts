@@ -57,7 +57,7 @@ export class CategoryPage {
   private readonly categories = translatedResource<Category[]>(() => urlOf('categories'), { parse: entriesOf });
   /** A category cannot stand in itself. */
   protected readonly parentOptions = computed(() => [
-    { value: '', label: this.translate.instant('admin.categories.noParent') as string },
+    { value: '', label: '-' },
     ...(this.categories.hasValue() ? this.categories.value() : [])
       .filter(({ id }) => id !== this.id())
       .map(({ id, name }) => ({ value: id, label: name })),

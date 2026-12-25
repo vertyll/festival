@@ -4,6 +4,7 @@ import {
   provideUiDialogTexts,
   provideUiFilterBarTexts,
   provideUiLoadingTexts,
+  provideUiPaginationTexts,
   provideUiPaginatorTexts,
   provideUiPreviewTexts,
 } from '@vertyll/ui/texts';
@@ -30,6 +31,12 @@ export const uiTexts: Provider[] = [
     })),
   ),
   provideUiLoadingTexts(translated(translate => ({ label: translate('common.loading') }))),
+  provideUiPaginationTexts(
+    translated(translate => ({
+      previousLabel: translate('common.pagination.previous'),
+      nextLabel: translate('common.pagination.next'),
+    })),
+  ),
   provideUiPaginatorTexts(
     translated(translate => ({
       firstLabel: translate('common.pagination.first'),

@@ -1,11 +1,15 @@
 import { Component, computed, input, linkedSignal, Resource } from '@angular/core';
+import { PageOf } from '@festival/shared/api/page-of';
 import { LoadFailure } from '@festival/shared/ui/load-failure';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Busy } from './busy';
 import { TitleBanner } from './title-banner';
 
+/** A list that comes whole, or a page of one. */
+type List = readonly unknown[] | PageOf<unknown>;
+
 /** What a list is loaded from, and loaded again. */
-type ListSource = Resource<readonly unknown[] | undefined> & { reload(): boolean };
+type ListSource = Resource<List | undefined> & { reload(): boolean };
 
 /** A page with a list of the festival: its heading, and the boxes once they are loaded. */
 @Component({
@@ -30,7 +34,7 @@ export class ListingPage {
     computation: (loaded, previous) => loaded || !!previous?.value,
   });
   protected readonly empty = computed(() => {
-    const source = this.source();
-    return source.hasValue() && source.value()?.length === 0;
+    const list = this.source().hasValue() ? this.source().value() : undefined;
+    return !!list && ('items' in list ? list.items : list).length === 0;
   });
 }

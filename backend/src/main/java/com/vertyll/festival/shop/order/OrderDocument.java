@@ -13,6 +13,7 @@ import com.vertyll.festival.shop.ShippingDetails;
 
 @Document("order")
 @CompoundIndex(name = "idx_order_customer_id_created_at", def = "{'customerId': 1, 'createdAt': -1}")
+@CompoundIndex(name = "idx_order_created_at_id", def = "{'createdAt': -1, '_id': -1}")
 record OrderDocument(
     @Id ObjectId id,
     String customerId,

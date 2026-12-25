@@ -82,7 +82,7 @@ export class ProductPage {
 
   private readonly categories = translatedResource<Category[]>(() => urlOf('categories'), { parse: entriesOf });
   protected readonly categoryOptions = computed(() => [
-    { value: '', label: this.translate.instant('admin.products.noCategory') as string },
+    { value: '', label: '-' },
     ...(this.categories.hasValue() ? this.categories.value() : []).map(category => ({
       value: category.id,
       label: this.pathOf(category),

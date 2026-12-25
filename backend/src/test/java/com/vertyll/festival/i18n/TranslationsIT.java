@@ -41,8 +41,26 @@ class TranslationsIT {
     void messagesAreServedPerLanguage() throws Exception {
         mvc.perform(get("/api/translations/en"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$['validation.required']").isString());
+            .andExpect(jsonPath("$.entries['validation.required']").isString());
         mvc.perform(get("/api/translations/xx")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void anApplicationGetsItsOwnTextsAndTheSharedOnes() throws Exception {
+        mvc.perform(get("/api/translations/en").param("part", "page"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.language").value("en"))
+            .andExpect(jsonPath("$.entries['page.search.title']").isString())
+            .andExpect(jsonPath("$.entries['validation.required']").isString())
+            .andExpect(jsonPath("$.entries['admin.orders.title']").doesNotExist());
+        mvc.perform(get("/api/translations/en").param("part", "admin"))
+            .andExpect(jsonPath("$.entries['admin.orders.title']").isString())
+            .andExpect(jsonPath("$.entries['common.loading']").isString())
+            .andExpect(jsonPath("$.entries['page.search.title']").doesNotExist());
+        mvc.perform(get("/api/translations/en"))
+            .andExpect(jsonPath("$.entries['admin.orders.title']").isString())
+            .andExpect(jsonPath("$.entries['page.search.title']").isString());
+        mvc.perform(get("/api/translations/en").param("part", "other")).andExpect(status().isBadRequest());
     }
 
     @Test
@@ -78,7 +96,8 @@ class TranslationsIT {
             .andExpect(jsonPath("$.translations[1].text").value("Required"))
             .andExpect(jsonPath("$.translations[1].customized").value(true))
             .andExpect(jsonPath("$.translations[1].defaultText").value("This field is required."));
-        mvc.perform(get("/api/translations/en")).andExpect(jsonPath("$['validation.required']").value("Required"));
+        mvc.perform(get("/api/translations/en"))
+            .andExpect(jsonPath("$.entries['validation.required']").value("Required"));
 
         mvc.perform(delete(REQUIRED_PATH + "/en").with(admin()).with(csrf()))
             .andExpect(status().isOk())
@@ -87,7 +106,7 @@ class TranslationsIT {
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.code").value(MessageKeys.LANGUAGE_NOT_FOUND));
         mvc.perform(get("/api/translations/en"))
-            .andExpect(jsonPath("$['validation.required']").value("This field is required."));
+            .andExpect(jsonPath("$.entries['validation.required']").value("This field is required."));
     }
 
     @Test
@@ -182,8 +201,8 @@ class TranslationsIT {
             .andExpect(jsonPath("$.args.rejections[0].row").value(3))
             .andExpect(jsonPath("$.args.rejections[0].key").value("new.key"));
         mvc.perform(get("/api/translations/en"))
-            .andExpect(jsonPath("$['validation.required']").value("This field is required."))
-            .andExpect(jsonPath("$['new.key']").doesNotExist());
+            .andExpect(jsonPath("$.entries['validation.required']").value("This field is required."))
+            .andExpect(jsonPath("$.entries['new.key']").doesNotExist());
 
         mvc.perform(
             importFile(
@@ -209,7 +228,8 @@ class TranslationsIT {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.updated").value(1))
             .andExpect(jsonPath("$.unchanged").value(1));
-        mvc.perform(get("/api/translations/pl")).andExpect(jsonPath("$['validation.required']").value("Wymagane"));
+        mvc.perform(get("/api/translations/pl"))
+            .andExpect(jsonPath("$.entries['validation.required']").value("Wymagane"));
 
         mvc.perform(importFile(exported)).andExpect(status().isOk()).andExpect(jsonPath("$.updated").value(1));
         mvc.perform(get("/api/admin/translations").with(admin()))

@@ -22,11 +22,12 @@
       <ui-tab value="orders" [label]="'page.account.tabs.orders' | translate">
         <div class="content">
           @if (placed(); as placed) {
-            @for (order of placed; track order.id) {
+            @for (order of placed.items; track order.id) {
               <app-order-summary [order]="order" />
             } @empty {
               <p class="empty">{{ 'page.account.noOrders' | translate }}</p>
             }
+            <app-pages [paging]="paging" [count]="placed.pagination.totalPages" />
           } @else if (orders.error(); as error) {
             <app-load-failure [error]="error" (retry)="orders.reload()" />
           } @else {

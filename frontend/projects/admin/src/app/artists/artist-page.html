@@ -20,14 +20,10 @@
           <ui-select formControlName="stage" [options]="stageOptions()" />
         </ui-field>
         <ui-field [label]="'admin.artists.concertDate' | translate" [error]="editor.errors.of('concert.date')">
-          <ui-date-picker
-            formControlName="date"
-            [placeholder]="'admin.artists.noDate' | translate"
-            [clearLabel]="'admin.artists.noDate' | translate"
-          />
+          <ui-date-picker formControlName="date" placeholder="-" [clearLabel]="'admin.artists.noDate' | translate" />
         </ui-field>
         <ui-field [label]="'admin.artists.concertTime' | translate" [error]="editor.errors.of('concert.time')">
-          <ui-time-picker formControlName="time" [placeholder]="'admin.artists.noTime' | translate" />
+          <ui-time-picker formControlName="time" placeholder="-" />
         </ui-field>
       </ui-form-grid>
     </ui-form-section>

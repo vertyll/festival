@@ -27,9 +27,10 @@
 </ui-filter-bar>
 @if (items.error(); as error) {
   <app-load-failure [error]="error" (retry)="items.reload()" />
-} @else if (found(); as found) {
-  <ui-table-bar [countText]="'admin.search.count' | translate: { count: found.length }" />
-  @if (found.length) {
+} @else if (total() !== undefined) {
+  @let count = total() ?? 0;
+  <ui-table-bar [countText]="'admin.search.count' | translate: { count }" />
+  @if (count) {
     <ui-loading [active]="items.isLoading()">
       <ui-scroll-area framed [label]="texts + '.title' | translate">
         <table uiTable striped>
@@ -59,7 +60,7 @@
                   </a>
                 </th>
                 @for (column of columns(); track column.header) {
-                  <td [uiTableCell]="column.number ? 'number' : 'text'">{{ column.text(item) }}</td>
+                  <td [uiTableCell]="column.number ? 'number' : 'text'">{{ column.text(item) || '-' }}</td>
                 }
                 <td uiTableCell="actions" uiTableSticky="end">
                   <ui-table-actions>
@@ -93,7 +94,7 @@
         </table>
       </ui-scroll-area>
     </ui-loading>
-    <app-paginator [total]="found.length" [paging]="paging" />
+    <app-paginator [total]="count" [paging]="paging" />
   } @else {
     <ui-empty-state [heading]="(find() ? 'admin.search.none' : 'admin.search.empty') | translate">
       <p>{{ (find() ? 'admin.search.noneHint' : 'admin.search.emptyHint') | translate }}</p>

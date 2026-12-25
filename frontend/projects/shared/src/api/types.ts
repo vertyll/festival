@@ -269,16 +269,6 @@ export interface ProductRequest {
   variants: ProductVariant[];
 }
 
-export const PRODUCT_SORTS = ['NEWEST', 'PRICE_ASC', 'PRICE_DESC'] as const;
-export type ProductSort = (typeof PRODUCT_SORTS)[number];
-
-export interface ProductSearch {
-  term?: string;
-  ids?: string[];
-  sort?: ProductSort;
-  limit?: number;
-}
-
 export interface ShopSettings {
   shippingPrice: number;
   stockVisible: boolean;
@@ -308,6 +298,13 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export interface SelectedOption {
   option: string;
   value: string;
+}
+
+/** The orders of the last days and what they brought, without the cancelled ones. */
+export interface OrderStatistics {
+  days: number;
+  count: number;
+  revenue: number;
 }
 
 export interface OrderLine {

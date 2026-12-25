@@ -1,11 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { entriesOf } from '@festival/shared/api/entries-of';
+import { Pagination } from '@festival/shared/api/page-of';
 import { ErrorMessages } from '@festival/shared/errors/error-messages';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
 import { LoadFailure } from '@festival/shared/ui/load-failure';
+import { stayWithinPages } from '@festival/shared/ui/page-number';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroArrowPath, heroPencilSquare, heroPlus, heroTrash } from '@ng-icons/heroicons/outline';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -33,8 +34,14 @@ import { Resource, ResourceKind, urlOf } from './resource';
 export interface ResourceColumn<T> {
   /** A key of the catalogue. */
   readonly header: string;
-  readonly text: (item: T) => string;
+  readonly text: (item: T) => string | null | undefined;
   readonly number?: boolean;
+}
+
+/** A list the back end sends whole, or a page of it. */
+interface ListOf<T> {
+  readonly items: readonly T[];
+  readonly pagination?: Pagination;
 }
 
 /** All the things of one kind, found by name, with the way to change, add and delete them. */
@@ -80,13 +87,34 @@ export class ResourceList<T extends Resource> {
   /** The picture beside the name, for a kind that has them. */
   readonly pictureOf = input<(item: T) => string | undefined>();
 
+  /** Whether the back end finds and pages the things, as there can be many of the kind. */
+  readonly paged = input(false);
+
   protected readonly find = querySignal('find', { replaceUrl: true });
   protected readonly paging = pageQuery();
 
-  protected readonly items = translatedResource<T[]>(() => urlOf(this.kind()), { parse: entriesOf });
-  private readonly all = latest(this.items);
-  protected readonly found = computed(() => this.all()?.filter(item => contains(this.nameOf()(item), this.find())));
-  protected readonly rows = pageOf(this.found, this.paging);
+  protected readonly items = translatedResource<ListOf<T>>(() => {
+    const url = urlOf(this.kind());
+    if (!this.paged()) {
+      return url;
+    }
+    const term = this.find().trim();
+    return { url, params: { page: this.paging.page() - 1, size: this.paging.size(), ...(term && { term }) } };
+  });
+  private readonly list = latest(this.items);
+  private readonly found = computed(() => {
+    const list = this.list();
+    return list?.pagination ? list.items : list?.items.filter(item => contains(this.nameOf()(item), this.find()));
+  });
+  private readonly foundPage = pageOf(this.found, this.paging);
+  protected readonly rows = computed(() => (this.list()?.pagination ? this.list()?.items : this.foundPage()));
+
+  /** How many there are in all; nothing until they are loaded. */
+  protected readonly total = computed(() => this.list()?.pagination?.total ?? this.found()?.length);
+
+  constructor() {
+    stayWithinPages(this.paging, () => this.list()?.pagination?.totalPages);
+  }
 
   protected search(text: string): void {
     if (text !== this.find()) {

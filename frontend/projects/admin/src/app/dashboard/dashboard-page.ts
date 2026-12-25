@@ -2,7 +2,7 @@ import { httpResource } from '@angular/common/http';
 import { Component, computed, inject } from '@angular/core';
 import { API } from '@festival/shared/api/api';
 import { entriesOf } from '@festival/shared/api/entries-of';
-import { Order, ShopSettings } from '@festival/shared/api/types';
+import { OrderStatistics, ShopSettings } from '@festival/shared/api/types';
 import { Formats } from '@festival/shared/i18n/formats';
 import { LoadFailure } from '@festival/shared/ui/load-failure';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -10,7 +10,6 @@ import { UiPageHeader } from '@vertyll/ui/layout';
 import { UiSkeleton } from '@vertyll/ui/skeleton';
 import { UiStat } from '@vertyll/ui/stat';
 import { UiHeading } from '@vertyll/ui/typography';
-import { recentOrders, revenueOf } from './statistics';
 
 const PERIODS = [
   { key: 'today', days: 1 },
@@ -28,29 +27,32 @@ const PERIODS = [
 export class DashboardPage {
   private readonly formats = inject(Formats);
 
-  protected readonly orders = httpResource<Order[]>(() => `${API}/admin/orders`, { parse: entriesOf });
+  private readonly statistics = httpResource<OrderStatistics[]>(
+    () => ({ url: `${API}/admin/orders/statistics`, params: { days: PERIODS.map(({ days }) => days).join(',') } }),
+    { parse: entriesOf },
+  );
   private readonly settings = httpResource<ShopSettings>(() => `${API}/admin/settings`);
 
   protected readonly periods = computed(() => {
-    if (!this.orders.hasValue() || !this.settings.hasValue()) {
+    if (!this.statistics.hasValue() || !this.settings.hasValue()) {
       return undefined;
     }
-    const [all, { currency }, now] = [this.orders.value(), this.settings.value(), Date.now()];
+    const [statistics, { currency }] = [this.statistics.value(), this.settings.value()];
     return PERIODS.map(({ key, days }) => {
-      const orders = recentOrders(all, days, now);
+      const { count, revenue } = statistics.find(period => period.days === days) ?? { count: 0, revenue: 0 };
       return {
         key,
         days,
-        count: orders.length,
-        orders: this.formats.number(orders.length),
-        revenue: this.formats.price(revenueOf(orders), currency),
+        count,
+        orders: this.formats.number(count),
+        revenue: this.formats.price(revenue, currency),
       };
     });
   });
-  protected readonly error = computed(() => this.orders.error() ?? this.settings.error());
+  protected readonly error = computed(() => this.statistics.error() ?? this.settings.error());
 
   protected reload(): void {
-    this.orders.reload();
+    this.statistics.reload();
     this.settings.reload();
   }
 }

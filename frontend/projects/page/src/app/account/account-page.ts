@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { API } from '@festival/shared/api/api';
 import { entriesOf } from '@festival/shared/api/entries-of';
+import { PageOf } from '@festival/shared/api/page-of';
 import { Order, ProductCard } from '@festival/shared/api/types';
 import { ErrorMessages } from '@festival/shared/errors/error-messages';
 import { Failure } from '@festival/shared/forms/failure';
@@ -12,6 +13,7 @@ import { KeycloakAccount, KeycloakPages } from '@festival/shared/keycloak';
 import { Session } from '@festival/shared/session/session';
 import { latest } from '@festival/shared/ui/latest';
 import { LoadFailure } from '@festival/shared/ui/load-failure';
+import { pageNumber, stayWithinPages } from '@festival/shared/ui/page-number';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UiAvatar } from '@vertyll/ui/avatar';
 import { UiButton } from '@vertyll/ui/button';
@@ -22,9 +24,12 @@ import { finalize, of } from 'rxjs';
 import { shippingForm, ShippingForm } from '../cart/shipping-form';
 import { Busy } from '../shared/busy';
 import { Grid } from '../shared/grid';
+import { Pages } from '../shared/pages';
 import { ProductBox } from '../shop/product-box';
 import { Wishlist } from '../shop/wishlist';
 import { OrderSummary } from './order-summary';
+
+const ORDERS_ON_PAGE = 10;
 
 /** A person's orders, liked products and address. Whoever is not signed in is taken to the sign-in, and back here. */
 @Component({
@@ -35,6 +40,7 @@ import { OrderSummary } from './order-summary';
     Grid,
     LoadFailure,
     OrderSummary,
+    Pages,
     ProductBox,
     ShippingForm,
     TranslatePipe,
@@ -59,7 +65,11 @@ export class AccountPage {
 
   protected readonly secondFactor = toSignal(this.session.signedIn() ? this.account.secondFactor() : of(null));
 
-  protected readonly orders = translatedResource<Order[]>(() => this.ofAccount('orders'), { parse: entriesOf });
+  protected readonly paging = pageNumber();
+  protected readonly orders = translatedResource<PageOf<Order>>(() => {
+    const url = this.ofAccount('orders');
+    return url === undefined ? undefined : { url, params: { page: this.paging.page() - 1, size: ORDERS_ON_PAGE } };
+  });
   protected readonly products = translatedResource<ProductCard[]>(() => this.ofAccount('wishlist'), {
     parse: entriesOf,
   });
@@ -76,6 +86,7 @@ export class AccountPage {
   protected readonly saving = signal(false);
 
   constructor() {
+    stayWithinPages(this.paging, () => this.placed()?.pagination.totalPages);
     if (!this.session.signedIn()) {
       inject(KeycloakPages).signIn('/account');
     }

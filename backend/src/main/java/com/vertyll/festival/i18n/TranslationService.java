@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.SmartInitializingSingleton;
@@ -50,9 +51,17 @@ class TranslationService implements SmartInitializingSingleton {
     private final Clock clock;
 
     Map<String, String> messages(Language language) {
+        return messages(language, _ -> true);
+    }
+
+    Map<String, String> messages(Language language, CatalogPart part) {
+        return messages(language, part::shows);
+    }
+
+    private Map<String, String> messages(Language language, Predicate<String> chosen) {
         return repository.findAll()
             .stream()
-            .filter(translation -> translation.messages().has(language))
+            .filter(translation -> chosen.test(translation.key()) && translation.messages().has(language))
             .collect(
                 Collectors.toMap(
                     TranslationDocument::key,

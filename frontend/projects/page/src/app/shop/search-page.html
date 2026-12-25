@@ -13,16 +13,17 @@
   />
 </ui-input-group>
 @if (wanted()) {
-  @if (searching() && !products()) {
+  @if (searching() && !page()) {
     <app-busy />
   } @else if (source.error(); as error) {
     <app-load-failure [error]="error" (retry)="source.reload()" />
-  } @else if (products()?.length) {
+  } @else if (page()?.items?.length) {
     <ul appGrid [attr.aria-busy]="searching()">
-      @for (product of products(); track product.id) {
+      @for (product of page()?.items; track product.id) {
         <li [appReveal]="$index"><app-product-box [product]="product" /></li>
       }
     </ul>
+    <app-pages [paging]="paging" [count]="page()?.pagination?.totalPages ?? 0" />
   } @else if (!searching()) {
     <p role="status">{{ 'page.search.noResults' | translate: { term: wanted() } }}</p>
   }

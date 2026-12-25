@@ -1,16 +1,19 @@
 package com.vertyll.festival.shop.order;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.vertyll.festival.common.Language;
-import com.vertyll.festival.common.ListResponse;
+import com.vertyll.festival.common.PageResponse;
 import com.vertyll.festival.security.UserIdentity;
 
 import lombok.RequiredArgsConstructor;
@@ -28,7 +31,12 @@ class CustomerOrderController {
     }
 
     @GetMapping("/api/account/orders")
-    ListResponse<OrderResponse> myOrders(UserIdentity user, Language language) {
-        return new ListResponse<>(service.findByCustomer(user.id(), language));
+    PageResponse<OrderResponse> myOrders(
+        @RequestParam(defaultValue = PageResponse.FIRST_PAGE) @Min(0) int page,
+        @RequestParam(defaultValue = PageResponse.DEFAULT_SIZE) @Min(1) @Max(PageResponse.MAX_SIZE) int size,
+        UserIdentity user,
+        Language language
+    ) {
+        return PageResponse.of(service.findByCustomer(user.id(), page, size, language));
     }
 }
