@@ -1,0 +1,20 @@
+@let link = ['/product', product().id];
+<div class="frame">
+  <a class="picture" tabindex="-1" aria-hidden="true" [routerLink]="link">
+    <img alt="" loading="lazy" [src]="product().images | firstPicture" />
+    <span class="hint">{{ 'page.productBox.see' | translate }}<ng-icon name="heroArrowRight" size="14" /></span>
+  </a>
+  <button
+    uiButton
+    iconOnly
+    size="small"
+    type="button"
+    [class.liked]="liked()"
+    [attr.aria-label]="(liked() ? 'page.productBox.removeFromWishlist' : 'page.productBox.addToWishlist') | translate"
+    (click)="toggleLiked()"
+  >
+    <ng-icon size="18" [name]="liked() ? 'heroHeartSolid' : 'heroHeart'" />
+  </button>
+</div>
+<a class="name" [routerLink]="link">{{ product().name | localized }}</a>
+<span>{{ 'page.productBox.price' | translate }} <app-price class="price" [amount]="product().price" /></span>

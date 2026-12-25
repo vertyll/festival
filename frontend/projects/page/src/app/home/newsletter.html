@@ -1,0 +1,15 @@
+<h2 class="festival-title">{{ 'page.newsletter.title' | translate }}</h2>
+<p>{{ 'page.newsletter.subtitle' | translate }}</p>
+<a uiLink routerLink="/privacypolicy">{{ 'page.newsletter.privacyPolicy' | translate }}</a>
+<form novalidate [formGroup]="form" (ngSubmit)="subscribe()">
+  <ui-field [label]="'page.newsletter.emailLabel' | translate" [error]="errors.of('email')">
+    <input
+      uiInput
+      type="email"
+      autocomplete="email"
+      formControlName="email"
+      [placeholder]="'page.newsletter.placeholder' | translate"
+    />
+  </ui-field>
+  <button uiButton type="submit">{{ 'page.newsletter.subscribe' | translate }}</button>
+</form>

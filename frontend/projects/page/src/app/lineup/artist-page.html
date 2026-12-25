@@ -1,0 +1,23 @@
+@if (artist.hasValue()) {
+  @let shown = artist.value();
+  @let noData = 'page.artist.noData' | translate;
+  @let stage = shown.stage ? formats.localized(shown.stage.name) : noData;
+  @let date = shown.concertDate ? formats.date(shown.concertDate, 'long') : noData;
+  <app-detail-page
+    listPath="/lineup"
+    [listName]="'page.lineup.title' | translate"
+    [heading]="shown.name"
+    [pictures]="shown.images"
+  >
+    <app-rich-text [text]="'page.artist.stage' | translate: { stage }" />
+    <app-rich-text [text]="'page.artist.concertDate' | translate: { date }" />
+    <app-rich-text [text]="'page.artist.concertTime' | translate: { time: shown.concertTime ?? noData }" />
+    @if (shown.description; as description) {
+      <div>{{ description | localized }}</div>
+    }
+  </app-detail-page>
+} @else if (artist.error(); as error) {
+  <app-load-failure missingHeading="errors.artist.notFound" [error]="error" (retry)="artist.reload()" />
+} @else {
+  <app-busy />
+}

@@ -89,7 +89,7 @@ class SecurityConfig {
         "/api/news",
         "/api/news/*",
         "/api/sponsors",
-        "/api/i18n/*"
+        "/api/translations/*"
     };
 
     // The one place that assembles the filter chain takes every collaborator a filter in it needs.

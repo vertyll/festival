@@ -1,0 +1,40 @@
+<ui-page-header [heading]="'admin.settings.title' | translate" />
+@if (settings.error(); as error) {
+  <app-load-failure [error]="error" (retry)="settings.reload()" />
+} @else if (settings.hasValue()) {
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <ui-form-section [heading]="'admin.settings.shipping' | translate">
+      <ui-form-grid>
+        <ui-field required [label]="'admin.settings.shippingPrice' | translate" [error]="errors.of('shippingPrice')">
+          <ui-input-group>
+            <input uiInput type="text" inputmode="decimal" autocomplete="off" formControlName="shippingPrice" />
+            <span>{{ settings.value().currency }}</span>
+          </ui-input-group>
+        </ui-field>
+      </ui-form-grid>
+    </ui-form-section>
+    <ui-form-section [heading]="'admin.settings.stock' | translate">
+      <label uiChoice>
+        <input type="checkbox" uiCheckbox formControlName="stockVisible" />
+        {{ 'admin.settings.stockVisible' | translate }}
+      </label>
+      <label uiChoice>
+        <input type="checkbox" uiCheckbox formControlName="variantStockVisible" />
+        {{ 'admin.settings.variantStockVisible' | translate }}
+      </label>
+    </ui-form-section>
+    <ui-form-section [heading]="'admin.settings.ordering' | translate">
+      <p uiText tone="muted">
+        <app-rich-text
+          [text]="'admin.settings.checkout' | translate: { enabled: '' + settings.value().checkoutEnabled }"
+        />
+      </p>
+    </ui-form-section>
+    <app-failure [failure]="errors.failure()" />
+    <ui-form-actions>
+      <button uiButton type="submit" [loading]="saving()">{{ 'admin.actions.save' | translate }}</button>
+    </ui-form-actions>
+  </form>
+} @else {
+  <ui-skeleton role="status" [attr.aria-label]="'common.loading' | translate" />
+}

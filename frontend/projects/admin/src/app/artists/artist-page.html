@@ -1,0 +1,38 @@
+<form [formGroup]="form" (ngSubmit)="editor.save()">
+  <app-resource-form [editor]="editor">
+    <ui-form-section [heading]="'admin.section.basics' | translate">
+      <ui-form-grid>
+        <ui-field required [label]="'admin.artists.name' | translate" [error]="editor.errors.of('name')">
+          <input uiInput type="text" autocomplete="off" formControlName="name" />
+        </ui-field>
+      </ui-form-grid>
+      <app-localized-field
+        [rows]="8"
+        path="description"
+        [group]="form.controls.description"
+        [errors]="editor.errors"
+        [label]="'admin.artists.description' | translate"
+      />
+    </ui-form-section>
+    <ui-form-section [heading]="'admin.section.concert' | translate">
+      <ui-form-grid>
+        <ui-field [label]="'admin.artists.stage' | translate" [error]="editor.errors.of('stageId')">
+          <ui-select formControlName="stageId" [options]="stageOptions()" />
+        </ui-field>
+        <ui-field [label]="'admin.artists.concertDate' | translate" [error]="editor.errors.of('concertDate')">
+          <ui-date-picker
+            formControlName="concertDate"
+            [placeholder]="'admin.artists.noDate' | translate"
+            [clearLabel]="'admin.artists.noDate' | translate"
+          />
+        </ui-field>
+        <ui-field [label]="'admin.artists.concertTime' | translate" [error]="editor.errors.of('concertTime')">
+          <ui-time-picker formControlName="concertTime" [placeholder]="'admin.artists.noTime' | translate" />
+        </ui-field>
+      </ui-form-grid>
+    </ui-form-section>
+    <ui-form-section [heading]="'admin.section.pictures' | translate">
+      <app-pictures-field formControlName="images" [error]="editor.errors.of('images')" />
+    </ui-form-section>
+  </app-resource-form>
+</form>

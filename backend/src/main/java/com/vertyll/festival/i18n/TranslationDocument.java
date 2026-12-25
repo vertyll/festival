@@ -16,6 +16,10 @@ record TranslationDocument(
     Instant updatedAt
 ) {
 
+    boolean isLocked() {
+        return DefaultTranslations.isLocked(key);
+    }
+
     TranslationDocument customize(LocalizedText newMessages, Instant now) {
         return new TranslationDocument(key, newMessages, defaults, !newMessages.equals(defaults), now);
     }

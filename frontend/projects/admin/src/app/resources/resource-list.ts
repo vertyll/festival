@@ -1,0 +1,116 @@
+import { HttpClient, httpResource } from '@angular/common/http';
+import { Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { ErrorMessages } from '@festival/shared/errors/error-messages';
+import { latest } from '@festival/shared/ui/latest';
+import { LoadFailure } from '@festival/shared/ui/load-failure';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { heroArrowPath, heroPencilSquare, heroPlus, heroTrash } from '@ng-icons/heroicons/outline';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { UiButton } from '@vertyll/ui/button';
+import { UiDialogs } from '@vertyll/ui/dialog';
+import { UiEmptyState } from '@vertyll/ui/empty-state';
+import { UiFilterBar } from '@vertyll/ui/filter';
+import { UiPageHeader } from '@vertyll/ui/layout';
+import { UiLoading } from '@vertyll/ui/loading';
+import { querySignal } from '@vertyll/ui/router';
+import { UiScrollArea } from '@vertyll/ui/scroll-area';
+import { UiTable, UiTableActions, UiTableBar, UiTableCell, UiTableSticky } from '@vertyll/ui/table';
+import { UiToasts } from '@vertyll/ui/toast';
+import { UiTooltip } from '@vertyll/ui/tooltip';
+import { UiLink } from '@vertyll/ui/typography';
+import { firstValueFrom } from 'rxjs';
+import { pageQuery } from '../shared/page-query';
+import { contains, pageOf } from '../shared/paged';
+import { Paginator } from '../shared/paginator';
+import { RowsSkeleton } from '../shared/rows-skeleton';
+import { SearchField } from '../shared/search-field';
+import { Resource, ResourceKind, urlOf } from './resource';
+
+/** What a list shows of each thing beside its name. */
+export interface ResourceColumn<T> {
+  /** A key of the catalogue. */
+  readonly header: string;
+  readonly text: (item: T) => string;
+  readonly number?: boolean;
+}
+
+/** All the things of one kind, found by name, with the way to change, add and delete them. */
+@Component({
+  selector: 'app-resource-list',
+  imports: [
+    LoadFailure,
+    NgIcon,
+    Paginator,
+    RouterLink,
+    RowsSkeleton,
+    SearchField,
+    TranslatePipe,
+    UiButton,
+    UiEmptyState,
+    UiFilterBar,
+    UiLink,
+    UiLoading,
+    UiPageHeader,
+    UiScrollArea,
+    UiTable,
+    UiTableActions,
+    UiTableBar,
+    UiTableCell,
+    UiTableSticky,
+    UiTooltip,
+  ],
+  viewProviders: [provideIcons({ heroArrowPath, heroPencilSquare, heroPlus, heroTrash })],
+  templateUrl: './resource-list.html',
+  styleUrl: './resource-list.css',
+})
+export class ResourceList<T extends Resource> {
+  private readonly http = inject(HttpClient);
+  private readonly dialogs = inject(UiDialogs);
+  private readonly toasts = inject(UiToasts);
+  private readonly errors = inject(ErrorMessages);
+  private readonly translate = inject(TranslateService);
+
+  readonly kind = input.required<ResourceKind>();
+  readonly nameOf = input.required<(item: T) => string>();
+  readonly columns = input<readonly ResourceColumn<T>[]>([]);
+
+  /** The picture beside the name, for a kind that has them. */
+  readonly pictureOf = input<(item: T) => string | undefined>();
+
+  protected readonly find = querySignal('find', { replaceUrl: true });
+  protected readonly paging = pageQuery();
+
+  protected readonly items = httpResource<T[]>(() => urlOf(this.kind()));
+  private readonly all = latest(this.items);
+  protected readonly found = computed(() => this.all()?.filter(item => contains(this.nameOf()(item), this.find())));
+  protected readonly rows = pageOf(this.found, this.paging);
+
+  protected search(text: string): void {
+    if (text !== this.find()) {
+      this.find.set(text);
+      this.paging.set(1);
+    }
+  }
+
+  protected async delete(item: T): Promise<void> {
+    const name = this.nameOf()(item);
+    const confirmed = await this.dialogs.confirm({
+      heading: this.translate.instant('admin.deletion.title'),
+      text: this.translate.instant('admin.deletion.question', { name }),
+      confirmLabel: this.translate.instant('admin.actions.delete'),
+      cancelLabel: this.translate.instant('admin.actions.cancel'),
+      tone: 'danger',
+    });
+    if (!confirmed) {
+      return;
+    }
+    try {
+      await firstValueFrom(this.http.delete(urlOf(this.kind(), item.id)));
+      this.toasts.show({ text: this.translate.instant('admin.deletion.done', { name }), tone: 'success' });
+      this.items.reload();
+    } catch (error) {
+      this.errors.show(error);
+    }
+  }
+}

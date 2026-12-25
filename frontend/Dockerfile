@@ -1,42 +1,25 @@
 ARG NODE_IMAGE=node:26-alpine
+ARG NGINX_IMAGE=nginx:mainline-alpine
 
-FROM ${NODE_IMAGE} AS base
-RUN npm install --global corepack@0.36.0 && corepack enable
-WORKDIR /workspace
-
-FROM base AS prune
+FROM ${NODE_IMAGE} AS build
 ARG APP
 RUN test -n "$APP" || (echo "Pass --build-arg APP=page or APP=admin" >&2 && exit 1)
-COPY . .
-RUN pnpm dlx turbo@2.11.13 prune @festival/${APP} --docker
-
-FROM base AS build
-ARG APP
-ARG BACKEND_INTERNAL_URL
-ENV NEXT_TELEMETRY_DISABLED=1 \
-    BACKEND_INTERNAL_URL=${BACKEND_INTERNAL_URL}
-COPY --from=prune /workspace/out/json/ ./
+WORKDIR /workspace
+RUN npm install --global corepack@0.36.0 && corepack enable
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
+    --mount=type=secret,id=npmrc,target=/root/.npmrc,required=true \
     pnpm install --frozen-lockfile
-COPY --from=prune /workspace/out/full/ ./
-COPY tsconfig.base.json next.config.base.mjs ./
-RUN pnpm turbo build --filter=@festival/${APP}
+COPY . .
+RUN pnpm exec ng build ${APP}
 
-FROM ${NODE_IMAGE} AS runtime
+FROM ${NGINX_IMAGE} AS runtime
 ARG APP
-ARG BACKEND_INTERNAL_URL
-ENV NODE_ENV=production \
-    BACKEND_INTERNAL_URL=${BACKEND_INTERNAL_URL} \
-    NEXT_TELEMETRY_DISABLED=1 \
-    HOSTNAME=0.0.0.0 \
-    PORT=3000
-WORKDIR /app
-COPY --from=build --chown=node:node /workspace/apps/${APP}/.next/standalone/ ./
-COPY --from=build --chown=node:node /workspace/apps/${APP}/.next/static/ apps/${APP}/.next/static/
-COPY --from=build --chown=node:node /workspace/apps/${APP}/public/ apps/${APP}/public/
-WORKDIR /app/apps/${APP}
-USER node
-EXPOSE 3000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD wget -q -O /dev/null "http://127.0.0.1:${PORT}/api/health" || exit 1
-CMD ["node", "server.js"]
+COPY nginx/ /etc/nginx/
+COPY --from=build /workspace/dist/${APP}/browser /usr/share/nginx/html
+RUN mkdir -p /var/cache/nginx /var/run/nginx \
+    && chown -R nginx:nginx /var/cache/nginx /var/run/nginx /etc/nginx/conf.d
+USER nginx
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+    CMD wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1

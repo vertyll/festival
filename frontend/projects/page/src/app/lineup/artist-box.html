@@ -1,0 +1,13 @@
+@let link = ['/artist', artist().id];
+<a class="name" [routerLink]="link">{{ artist().name }}</a>
+<a class="picture" tabindex="-1" aria-hidden="true" [routerLink]="link">
+  <img alt="" loading="lazy" [src]="artist().images | firstPicture" />
+  <span class="hint">{{ 'page.artistBox.see' | translate }}<ng-icon name="heroArrowRight" size="14" /></span>
+</a>
+<p>
+  @if (artist().concertDate; as date) {
+    {{ date | dateText: 'weekday' }}
+  } @else {
+    {{ 'page.artistBox.dateSoon' | translate }}
+  }
+</p>

@@ -1,4 +1,0 @@
-{
-  "extends": "../../tsconfig.base.json",
-  "include": ["globals.d.ts", "src/**/*.ts", "src/**/*.tsx"]
-}

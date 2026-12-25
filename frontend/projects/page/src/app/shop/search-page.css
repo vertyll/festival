@@ -1,0 +1,28 @@
+:host {
+  display: block;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 50px 1.5rem 0;
+}
+
+ui-input-group {
+  --ui-input-background: var(--festival-smoke);
+
+  max-width: 980px;
+  margin: 1.5rem auto 0;
+}
+
+ul {
+  transition: opacity 0.2s;
+}
+
+ul[aria-busy='true'] {
+  opacity: 0.5;
+}
+
+p {
+  margin: 2.5rem 0 0;
+  font-size: 1.25rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

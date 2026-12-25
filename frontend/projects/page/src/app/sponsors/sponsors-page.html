@@ -1,0 +1,13 @@
+<app-listing-page heading="page.sponsors.heading" emptyText="page.sponsors.empty" [source]="source">
+  <h2 class="festival-title">{{ 'page.sponsors.thanks' | translate }}</h2>
+  <ul appGrid>
+    @for (sponsor of sponsors(); track sponsor.id) {
+      <li [appReveal]="$index">
+        <a class="picture" target="_blank" rel="noopener noreferrer" [href]="sponsor.link">
+          <img loading="lazy" [src]="sponsor.images | firstPicture" [alt]="sponsor.name" />
+          <span class="hint">{{ 'page.sponsorBox.visit' | translate }}<ng-icon name="heroArrowRight" size="14" /></span>
+        </a>
+      </li>
+    }
+  </ul>
+</app-listing-page>

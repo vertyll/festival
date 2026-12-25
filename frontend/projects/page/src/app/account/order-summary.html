@@ -1,0 +1,31 @@
+@let currency = order().currency;
+@let shipping = order().shipping;
+<div>
+  <span>{{ order().createdAt | dateText: 'time' }}</span>
+  <p class="muted">{{ 'common.orderStatus.' + order().status | translate }}</p>
+  <p class="muted">
+    {{ shipping.name }}<br />
+    {{ shipping.email }}<br />
+    {{ shipping.streetAddress }}<br />
+    {{ shipping.postalCode }} {{ shipping.city }}, {{ shipping.country }}
+  </p>
+</div>
+<div class="lines">
+  @for (line of order().lines; track line.productId + line.valueCodes) {
+    <div>
+      {{
+        'common.orderLine'
+          | translate
+            : {
+                quantity: line.quantity,
+                product: line.productName | localized,
+                total: line.lineTotal | price: currency,
+              }
+      }}
+      @if (line.selection.length) {
+        <p class="muted">{{ line.selection | selection }}</p>
+      }
+    </div>
+  }
+  <strong>{{ 'common.orderTotal' | translate: { total: order().total | price: currency } }}</strong>
+</div>

@@ -1,0 +1,46 @@
+@for (item of shown(); track item.option.code) {
+  <div class="option" role="group" [attr.aria-label]="item.name">
+    <strong>{{ item.name }}</strong>
+    <button
+      uiButton
+      iconOnly
+      type="button"
+      size="small"
+      appearance="text"
+      tone="danger"
+      [attr.aria-label]="'admin.products.options.remove' | translate: { name: item.name }"
+      [uiTooltip]="'admin.actions.delete' | translate"
+      (click)="remove(item.option)"
+    >
+      <ng-icon name="heroTrash" size="18" />
+    </button>
+    <div class="values">
+      @for (choice of item.choices; track choice.code) {
+        <button
+          uiToggle
+          type="button"
+          [value]="choice.code"
+          [pressed]="item.chosen.has(choice.code)"
+          (pressedChange)="toggle(item.option, choice.code)"
+        >
+          {{ choice.label | localized }}
+        </button>
+      }
+    </div>
+  </div>
+} @empty {
+  <p uiText tone="muted">{{ 'admin.products.options.none' | translate }}</p>
+}
+@if (error(); as error) {
+  <p uiText tone="danger" role="alert">{{ error }}</p>
+}
+<button uiButton type="button" appearance="outlined" [disabled]="!unused().length" [uiMenuTrigger]="attributesMenu">
+  <ng-icon name="heroPlus" size="18" />{{ 'admin.products.options.add' | translate }}
+</button>
+<ng-template #attributesMenu>
+  <ui-menu>
+    @for (attribute of unused(); track attribute.id) {
+      <button uiMenuItem type="button" (activated)="add(attribute)">{{ attribute.name | localized }}</button>
+    }
+  </ui-menu>
+</ng-template>

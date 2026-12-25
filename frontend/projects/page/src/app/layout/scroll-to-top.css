@@ -1,0 +1,11 @@
+button {
+  --ui-button-background: var(--festival-violet);
+  --ui-button-background-hover: color-mix(in srgb, var(--festival-violet), black 15%);
+  --ui-button-color: var(--festival-maize);
+  --ui-button-radius: 5px;
+
+  position: fixed;
+  z-index: 1;
+  inset-block-end: 20px;
+  inset-inline-end: 20px;
+}

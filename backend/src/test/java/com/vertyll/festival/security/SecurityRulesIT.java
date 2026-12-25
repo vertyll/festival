@@ -108,7 +108,7 @@ class SecurityRulesIT {
 
         @Test
         void pageSignsInThroughKeycloakWithPkceInTheChosenLanguage() throws Exception {
-            mvc.perform(get("/oauth2/authorization/page").cookie(new Cookie("NEXT_LOCALE", "en")))
+            mvc.perform(get("/oauth2/authorization/page").cookie(new Cookie("lang", "en")))
                 .andExpect(status().isFound())
                 .andExpect(
                     header().string(

@@ -1,0 +1,18 @@
+:host {
+  display: grid;
+  gap: 1.5rem;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 1rem;
+}
+
+ui-skeleton {
+  --ui-skeleton-height: 7rem;
+}

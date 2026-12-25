@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       app:
-        description: Workspace application name (page or admin)
+        description: Application to build (page or admin)
         required: true
         type: string
       image-name:
@@ -25,6 +25,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   lint:
@@ -50,24 +51,22 @@ jobs:
           node-version: 26
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
+          registry-url: https://npm.pkg.github.com
+          scope: "@vertyll"
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile --filter "@festival/${{ inputs.app }}..." --filter festival-frontend
+        run: pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Check formatting
-        run: pnpm exec prettier --check apps/${{ inputs.app }} packages
+        run: pnpm run format:check
 
       - name: Lint
-        run: pnpm exec eslint --max-warnings 0 apps/${{ inputs.app }} packages
-
-      - name: Type check
-        run: pnpm turbo typecheck --filter="@festival/${{ inputs.app }}..."
+        run: pnpm run lint
 
       - name: Test
-        run: pnpm turbo test --filter="@festival/${{ inputs.app }}..."
-
-      - name: Check translations
-        run: pnpm run check:translations
+        run: pnpm exec ng test ${{ inputs.app }}
 
       - name: Analyze
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -99,15 +98,16 @@ jobs:
           node-version: 26
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
+          registry-url: https://npm.pkg.github.com
+          scope: "@vertyll"
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile --filter "@festival/${{ inputs.app }}..." --filter festival-frontend
+        run: pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build
-        run: pnpm turbo build --filter="@festival/${{ inputs.app }}"
-        env:
-          NEXT_TELEMETRY_DISABLED: 1
-          BACKEND_INTERNAL_URL: http://backend:8080
+        run: pnpm exec ng build ${{ inputs.app }}
 
   image:
     name: Image
@@ -118,7 +118,6 @@ jobs:
       context: frontend
       image-name: ${{ inputs.image-name }}
       tag-prefix: ${{ inputs.tag-prefix }}
-      build-args: |
-        APP=${{ inputs.app }}
-        BACKEND_INTERNAL_URL=${{ vars.BACKEND_INTERNAL_URL || 'http://festival-backend:8080' }}
+      build-args: APP=${{ inputs.app }}
+      npm-packages: true
     secrets: inherit

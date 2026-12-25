@@ -1,0 +1,30 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 1.5rem;
+}
+
+.festival-title {
+  margin: 50px 0 1.5rem;
+}
+
+.text {
+  max-width: 48rem;
+  font-weight: 700;
+}
+
+.text p {
+  margin: 0 0 1rem;
+}
+
+.map {
+  text-align: center;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}

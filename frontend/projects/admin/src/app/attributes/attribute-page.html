@@ -1,0 +1,44 @@
+<form [formGroup]="form" (ngSubmit)="editor.save()">
+  <app-resource-form [editor]="editor">
+    <ui-form-section [heading]="'admin.section.basics' | translate">
+      <app-localized-field
+        required
+        path="name"
+        [group]="form.controls.name"
+        [errors]="editor.errors"
+        [label]="'admin.attributes.name' | translate"
+      />
+    </ui-form-section>
+    <ui-form-section [heading]="'admin.attributes.values' | translate">
+      @for (value of form.controls.values.controls; track value; let index = $index) {
+        <div class="value">
+          <app-localized-field
+            required
+            [path]="'values.' + index + '.label'"
+            [group]="value.controls.label"
+            [errors]="editor.errors"
+            [label]="'admin.attributes.value' | translate: { number: index + 1 }"
+          />
+          <button
+            uiButton
+            iconOnly
+            type="button"
+            appearance="text"
+            tone="danger"
+            [attr.aria-label]="'admin.attributes.removeValue' | translate: { number: index + 1 }"
+            [uiTooltip]="'admin.actions.delete' | translate"
+            (click)="removeValue(index)"
+          >
+            <ng-icon name="heroTrash" size="18" />
+          </button>
+        </div>
+      }
+      @if (editor.errors.of('values'); as error) {
+        <p uiText tone="danger" role="alert">{{ error }}</p>
+      }
+      <button uiButton type="button" appearance="outlined" (click)="addValue()">
+        <ng-icon name="heroPlus" size="18" />{{ 'admin.attributes.addValue' | translate }}
+      </button>
+    </ui-form-section>
+  </app-resource-form>
+</form>

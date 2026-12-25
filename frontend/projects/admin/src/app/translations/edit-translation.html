@@ -1,0 +1,28 @@
+<ui-dialog [heading]="'admin.translations.edit' | translate">
+  <form id="translation" [formGroup]="form" (ngSubmit)="save()">
+    <p class="key">{{ translation.key }}</p>
+    @for (language of languages; track language) {
+      <ui-field
+        required
+        [label]="'common.language.name.' + language | translate"
+        [hint]="'admin.translations.default' | translate: { text: translation.defaults[language] }"
+        [error]="errorOf(language)"
+      >
+        <textarea uiInput rows="3" [lang]="language" [formControlName]="language"></textarea>
+      </ui-field>
+    }
+    <p>{{ 'admin.translations.hint' | translate: { example } }}</p>
+    <app-failure [failure]="refusal.failure()" />
+  </form>
+  @if (translation.customized) {
+    <button uiButton uiDialogActions type="button" appearance="text" [loading]="resetting()" (click)="reset()">
+      {{ 'admin.translations.reset' | translate }}
+    </button>
+  }
+  <button uiButton uiDialogActions type="button" appearance="text" (click)="dialog.close()">
+    {{ 'admin.actions.cancel' | translate }}
+  </button>
+  <button uiButton uiDialogActions type="submit" form="translation" [loading]="saving()">
+    {{ 'admin.actions.save' | translate }}
+  </button>
+</ui-dialog>

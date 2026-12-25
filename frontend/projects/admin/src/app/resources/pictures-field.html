@@ -1,0 +1,40 @@
+@if (pictures().length) {
+  <ol uiSortable orientation="mixed" [positionText]="positionText" (moved)="move($event)">
+    @for (picture of pictures(); track picture; let index = $index) {
+      <li uiSortableItem>
+        <img alt="" [src]="picture" />
+        <button
+          uiSortableHandle
+          [attr.aria-label]="'admin.pictures.move' | translate: { number: index + 1 }"
+          type="button"
+        ></button>
+        <button
+          uiButton
+          iconOnly
+          size="small"
+          type="button"
+          appearance="text"
+          [attr.aria-label]="'admin.pictures.remove' | translate: { number: index + 1 }"
+          (click)="remove(picture)"
+        >
+          <ng-icon name="heroXMark" size="18" />
+        </button>
+      </li>
+    }
+  </ol>
+}
+<ui-file-drop
+  multiple
+  accept="image/jpeg,image/png,image/webp,image/gif"
+  [label]="'admin.pictures.upload' | translate"
+  (filesSelected)="upload($event)"
+>
+  @if (uploading()) {
+    <ui-spinner size="small" [label]="'admin.pictures.uploading' | translate" />
+  } @else {
+    {{ 'admin.pictures.hint' | translate }}
+  }
+</ui-file-drop>
+@if (error(); as error) {
+  <p uiText size="caption" tone="danger" role="alert">{{ error }}</p>
+}

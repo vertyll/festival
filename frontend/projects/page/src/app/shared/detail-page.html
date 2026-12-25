@@ -1,0 +1,6 @@
+<app-gallery filled [pictures]="pictures()" [name]="heading()" />
+<div class="text">
+  <app-breadcrumb [above]="[{ path: listPath(), name: listName() }]" [page]="heading()" />
+  <h1>{{ heading() }}</h1>
+  <ng-content />
+</div>

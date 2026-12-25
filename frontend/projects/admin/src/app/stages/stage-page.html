@@ -1,0 +1,13 @@
+<form [formGroup]="form" (ngSubmit)="editor.save()">
+  <app-resource-form [editor]="editor">
+    <ui-form-section [heading]="'admin.section.basics' | translate">
+      <app-localized-field
+        required
+        path="name"
+        [group]="form.controls.name"
+        [errors]="editor.errors"
+        [label]="'admin.stages.name' | translate"
+      />
+    </ui-form-section>
+  </app-resource-form>
+</form>

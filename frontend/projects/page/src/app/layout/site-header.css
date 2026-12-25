@@ -1,0 +1,58 @@
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 10px;
+  padding: 20px 0;
+  border-bottom: 1px solid rgb(203 203 203 / 0.8);
+}
+
+.festival {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.logo {
+  padding: 0 20px;
+  color: inherit;
+  font-family: var(--festival-title-font);
+  font-size: 1.44em;
+  text-decoration: none;
+}
+
+.venue {
+  font-size: 0.9em;
+}
+
+.places {
+  --ui-color-text-muted: var(--festival-ink);
+
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  margin-inline: auto;
+}
+
+/* In one line with the button that closes the menu, so that one press opens it and another closes it. */
+.menu {
+  --ui-button-background: transparent;
+  --ui-button-background-hover: var(--festival-smoke);
+
+  display: none;
+  margin-inline-end: 4px;
+}
+
+@media (width < 1200px) {
+  .places {
+    display: none;
+  }
+
+  .menu {
+    display: inline-flex;
+  }
+}

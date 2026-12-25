@@ -1,0 +1,18 @@
+<form [formGroup]="form" (ngSubmit)="editor.save()">
+  <app-resource-form [editor]="editor">
+    <ui-form-section [heading]="'admin.section.basics' | translate">
+      <app-localized-field
+        required
+        path="name"
+        [group]="form.controls.name"
+        [errors]="editor.errors"
+        [label]="'admin.categories.name' | translate"
+      />
+      <ui-form-grid>
+        <ui-field [label]="'admin.categories.parent' | translate" [error]="editor.errors.of('parentId')">
+          <ui-select formControlName="parentId" [options]="parentOptions()" />
+        </ui-field>
+      </ui-form-grid>
+    </ui-form-section>
+  </app-resource-form>
+</form>

@@ -1,0 +1,52 @@
+<form [formGroup]="form" (ngSubmit)="editor.save()">
+  <app-resource-form [editor]="editor">
+    <ui-form-section [heading]="'admin.section.basics' | translate">
+      <app-localized-field
+        required
+        path="name"
+        [group]="form.controls.name"
+        [errors]="editor.errors"
+        [label]="'admin.products.name' | translate"
+      />
+      <ui-form-grid>
+        <ui-field [label]="'admin.products.category' | translate" [error]="editor.errors.of('categoryId')">
+          <ui-select formControlName="categoryId" [options]="categoryOptions()" />
+        </ui-field>
+        <ui-field required [label]="'admin.products.price' | translate" [error]="editor.errors.of('price')">
+          <input uiInput type="text" inputmode="decimal" autocomplete="off" formControlName="price" />
+        </ui-field>
+      </ui-form-grid>
+      <app-localized-field
+        path="description"
+        [rows]="6"
+        [group]="form.controls.description"
+        [errors]="editor.errors"
+        [label]="'admin.products.description' | translate"
+      />
+    </ui-form-section>
+    <ui-form-section [heading]="'admin.section.pictures' | translate">
+      <app-pictures-field formControlName="images" [error]="editor.errors.of('images')" />
+    </ui-form-section>
+    <ui-form-section
+      [heading]="'admin.products.options.label' | translate"
+      [hint]="'admin.products.options.hint' | translate"
+    >
+      <app-product-options
+        formControlName="options"
+        [attributes]="attributes()"
+        [error]="editor.errors.of('options')"
+      />
+    </ui-form-section>
+    <ui-form-section [heading]="'admin.products.stock' | translate">
+      <ui-form-grid>
+        @for (variant of form.controls.variants.controls; track variant; let index = $index) {
+          <ui-field required [label]="nameOf(variant)" [error]="editor.errors.of('variants.' + index + '.stock')">
+            <input uiInput type="number" min="0" step="1" inputmode="numeric" [formControl]="variant.controls.stock" />
+          </ui-field>
+        } @empty {
+          <p uiText tone="muted">{{ 'admin.products.selectOptionValues' | translate }}</p>
+        }
+      </ui-form-grid>
+    </ui-form-section>
+  </app-resource-form>
+</form>

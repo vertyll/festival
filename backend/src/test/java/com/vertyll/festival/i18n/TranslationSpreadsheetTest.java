@@ -22,15 +22,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class TranslationSpreadsheetTest {
 
-    private static final LocalizedText BACK = new LocalizedText("Wróć", "Back");
+    private static final LocalizedText CLOSE = new LocalizedText("Zamknij", "Close");
 
     @Test
     void exportedFileIsReadBack() {
         byte[] file = TranslationSpreadsheet
-            .write(List.of(new TranslationDocument("common.back", BACK, BACK, false, Instant.EPOCH)));
+            .write(List.of(new TranslationDocument("common.close", CLOSE, CLOSE, false, Instant.EPOCH)));
 
         assertThat(TranslationSpreadsheet.read(new ByteArrayInputStream(file)))
-            .containsExactly(new TranslationRow(2, "common.back", BACK));
+            .containsExactly(new TranslationRow(2, "common.close", CLOSE));
     }
 
     @Test
@@ -78,7 +78,7 @@ class TranslationSpreadsheetTest {
     }
 
     @Test
-    void everyLanguageNeedsMessage() throws IOException {
+    void aMissingTextIsReadAsEmpty() throws IOException {
         byte[] file = sheet(
             new String[] {
                 "key",
@@ -87,16 +87,12 @@ class TranslationSpreadsheetTest {
             },
             new String[] {
                 "a.b",
-                "x",
-                " "
+                "x"
             }
         );
 
-        assertThatThrownBy(() -> TranslationSpreadsheet.read(new ByteArrayInputStream(file)))
-            .isInstanceOfSatisfying(InvalidRequestException.class, error -> {
-                assertThat(error.messageKey()).isEqualTo(MessageKeys.TRANSLATION_IMPORT_EMPTY_MESSAGE);
-                assertThat(error.messageArgs()).containsEntry("row", 2).containsEntry("language", "en");
-            });
+        assertThat(TranslationSpreadsheet.read(new ByteArrayInputStream(file)))
+            .containsExactly(new TranslationRow(2, "a.b", new LocalizedText("x", "")));
     }
 
     @Test

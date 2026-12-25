@@ -1,0 +1,31 @@
+<ui-page-header [heading]="'admin.dashboard.title' | translate" />
+@if (error(); as error) {
+  <app-load-failure [error]="error" (retry)="reload()" />
+} @else if (periods(); as periods) {
+  <section>
+    <h2 uiHeading size="small">{{ 'admin.dashboard.orders' | translate }}</h2>
+    <div class="stats">
+      @for (period of periods; track period.key) {
+        <ui-stat [label]="'admin.dashboard.periods.' + period.key | translate" [value]="period.orders">
+          {{ 'admin.dashboard.lastDays' | translate: { days: period.days } }}
+        </ui-stat>
+      }
+    </div>
+  </section>
+  <section>
+    <h2 uiHeading size="small">{{ 'admin.dashboard.revenue' | translate }}</h2>
+    <div class="stats">
+      @for (period of periods; track period.key) {
+        <ui-stat [label]="'admin.dashboard.periods.' + period.key | translate" [value]="period.revenue">
+          {{ 'admin.dashboard.orderCount' | translate: { count: period.count } }}
+        </ui-stat>
+      }
+    </div>
+  </section>
+} @else {
+  <div class="stats" role="status" [attr.aria-label]="'common.loading' | translate">
+    @for (place of [1, 2, 3]; track place) {
+      <ui-skeleton />
+    }
+  </div>
+}

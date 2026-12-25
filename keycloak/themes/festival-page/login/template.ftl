@@ -23,13 +23,11 @@
   </@field.group>
 </#macro>
 
-<#-- Changed from keycloak.v2: the app's name, or its logo when `brandLogo` names one. -->
+<#-- Changed from keycloak.v2: the festival's name, time and place, as in the header of its site. -->
 <#macro brand name>
-  <#if properties.brandLogo?has_content>
-    <img class="kc-app-bar__logo" src="${url.resourcesPath}/${properties.brandLogo}" alt="${name}">
-  <#else>
-    ${name}
-  </#if>
+  <span class="kc-app-bar__name">${name}</span>
+  <span>${msg("headerDates")} <strong>${msg("headerCity")}</strong></span>
+  <span class="kc-app-bar__venue">${msg("headerVenue")}</span>
 </#macro>
 
 <#-- Changed from keycloak.v2: the icons of the menus, Heroicons 2.2.0, 24 px outline. -->
@@ -39,6 +37,7 @@
       <#case "system"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0V12a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 12V5.25"/><#break>
       <#case "light"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"/><#break>
       <#case "dark"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/><#break>
+      <#case "arrow"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25"/><#break>
       <#default><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
     </#switch>
   </svg>
@@ -187,19 +186,12 @@
         </details>
       </#if>
       <#if realm.internationalizationEnabled && locale.supported?size gt 1>
-        <details class="kc-app-menu" data-app-menu>
-          <summary class="kc-app-menu__trigger" aria-label="${msg("languages")}">
-            <span class="kc-app-menu__code">${locale.currentLanguageTag}</span>
-            <@icon name="chevron" class="kc-app-icon"/>
-          </summary>
-          <div class="kc-app-menu__panel">
-            <#list locale.supported?sort_by("label") as l>
-              <a href="${l.url}" lang="${l.languageTag}"
-                 class="kc-app-menu__item<#if l.languageTag == locale.currentLanguageTag> kc-app-menu__item--active</#if>"
-                 <#if l.languageTag == locale.currentLanguageTag>aria-current="true"</#if>>${l.label}</a>
-            </#list>
-          </div>
-        </details>
+        <div class="kc-app-languages" role="group" aria-label="${msg("languages")}">
+          <#list locale.supported?sort_by("languageTag")?reverse as l>
+            <a href="${l.url}" lang="${l.languageTag}" aria-label="${l.label}"
+               <#if l.languageTag == locale.currentLanguageTag>aria-current="true"</#if>>${l.languageTag?upper_case}</a>
+          </#list>
+        </div>
       </#if>
     </div>
   </div>
@@ -297,16 +289,15 @@
     </main>
   </div>
 </div>
-<#-- Changed from keycloak.v2: the app's footer, with its terms of use and privacy policy, at `legalTerms` and
-     `legalPrivacy` under the client's base URL, at the reader's language when `legalByLanguage` says the pages
-     hold each language in a section of its own. -->
-<#if client?? && client.baseUrl?has_content && properties.legalTerms?has_content>
+<#-- Changed from keycloak.v2: the footer of the festival's site, whose pages are under the client's base URL. -->
+<#if client?? && client.baseUrl?has_content>
   <#assign appUrl = client.baseUrl?remove_ending("/")>
-  <#assign section = ((properties.legalByLanguage!"false") == "true")?then("#" + locale.currentLanguageTag, "")>
   <footer class="kc-app-footer">
     <nav class="kc-app-footer__links" aria-label="${msg("footerLabel")}">
-      <a href="${appUrl}/${properties.legalTerms}${section}">${msg("footerTerms")}</a>
-      <a href="${appUrl}/${properties.legalPrivacy}${section}">${msg("footerPrivacy")}</a>
+      <p>${msg("footerLabel")}</p>
+      <#list ["privacypolicy", "termsofuse", "regulations", "bagpolicy"] as path>
+        <a href="${appUrl}/${path}">${msg("footer_" + path)}<@icon name="arrow" class="kc-app-footer__icon"/></a>
+      </#list>
     </nav>
   </footer>
 </#if>

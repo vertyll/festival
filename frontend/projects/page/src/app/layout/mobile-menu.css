@@ -1,0 +1,17 @@
+/* As high as the header of the site, so that the menu closes where it was opened. */
+ui-dialog {
+  --ui-dialog-bar-height: 104px;
+}
+
+/* The words of the links stand in line with the heading. */
+nav {
+  --ui-nav-item-indent: 0.75rem;
+
+  margin: 0 -0.75rem 1rem;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

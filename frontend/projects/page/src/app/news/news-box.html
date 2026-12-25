@@ -1,0 +1,10 @@
+<a class="box" [routerLink]="['/news', news().id]">
+  <span class="picture">
+    <img alt="" loading="lazy" [src]="news().images | firstPicture" />
+    <span class="hint">{{ 'page.newsBox.read' | translate }}<ng-icon name="heroArrowRight" size="14" /></span>
+  </span>
+  <span class="words">
+    <span class="date">{{ news().createdAt | dateText: 'weekday' }}</span>
+    <strong>{{ news().name | localized }}</strong>
+  </span>
+</a>

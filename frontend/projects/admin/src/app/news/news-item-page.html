@@ -1,0 +1,24 @@
+<form [formGroup]="form" (ngSubmit)="editor.save()">
+  <app-resource-form [editor]="editor">
+    <ui-form-section [heading]="'admin.section.basics' | translate">
+      <app-localized-field
+        required
+        path="name"
+        [group]="form.controls.name"
+        [errors]="editor.errors"
+        [label]="'admin.news.name' | translate"
+      />
+      <app-localized-field
+        required
+        [rows]="10"
+        path="description"
+        [group]="form.controls.description"
+        [errors]="editor.errors"
+        [label]="'admin.news.description' | translate"
+      />
+    </ui-form-section>
+    <ui-form-section [heading]="'admin.section.pictures' | translate">
+      <app-pictures-field formControlName="images" [error]="editor.errors.of('images')" />
+    </ui-form-section>
+  </app-resource-form>
+</form>

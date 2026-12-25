@@ -5,24 +5,20 @@ on:
     branches: [main]
     tags: ["admin-v*"]
     paths:
-      - "frontend/apps/admin/**"
-      - "frontend/packages/**"
+      - "frontend/projects/admin/**"
+      - "frontend/projects/shared/**"
       - "frontend/*"
-      - "frontend/scripts/**"
-      - "backend/src/main/resources/i18n/**"
-      - "backend/src/main/java/com/vertyll/festival/common/MessageKeys.java"
+      - "frontend/nginx/**"
       - ".github/workflows/frontend-admin.yml"
       - ".github/workflows/_frontend.yml"
       - ".github/workflows/_image.yml"
   pull_request:
     branches: [main]
     paths:
-      - "frontend/apps/admin/**"
-      - "frontend/packages/**"
+      - "frontend/projects/admin/**"
+      - "frontend/projects/shared/**"
       - "frontend/*"
-      - "frontend/scripts/**"
-      - "backend/src/main/resources/i18n/**"
-      - "backend/src/main/java/com/vertyll/festival/common/MessageKeys.java"
+      - "frontend/nginx/**"
       - ".github/workflows/frontend-admin.yml"
       - ".github/workflows/_frontend.yml"
       - ".github/workflows/_image.yml"
@@ -30,6 +26,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 concurrency:
   group: frontend-admin-${{ github.ref }}

@@ -1,0 +1,101 @@
+<ui-page-header [heading]="'admin.orders.title' | translate">
+  <button
+    uiButton
+    uiPageActions
+    iconOnly
+    type="button"
+    appearance="text"
+    [attr.aria-label]="'admin.actions.refresh' | translate"
+    [uiTooltip]="'admin.actions.refresh' | translate"
+    (click)="orders.reload()"
+  >
+    <ng-icon name="heroArrowPath" size="20" />
+  </button>
+</ui-page-header>
+<ui-filter-bar>
+  <app-search-field
+    uiFilterSearch
+    [label]="'admin.orders.search' | translate"
+    [clearLabel]="'admin.search.clear' | translate"
+    [query]="find()"
+    (queryChange)="search($event)"
+  />
+  <ui-filter
+    [label]="'admin.orders.status' | translate"
+    [clearLabel]="'admin.orders.anyStatus' | translate"
+    [options]="statusOptions()"
+    [value]="status()"
+    (valueChange)="choose($event)"
+  />
+</ui-filter-bar>
+@if (orders.error(); as error) {
+  <app-load-failure [error]="error" (retry)="orders.reload()" />
+} @else if (found(); as found) {
+  <ui-table-bar [countText]="'admin.orders.count' | translate: { count: found.length }" />
+  @if (found.length) {
+    <ui-loading [active]="orders.isLoading()">
+      <ui-scroll-area framed [label]="'admin.orders.title' | translate">
+        <table uiTable striped>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'admin.orders.date' | translate }}</th>
+              <th scope="col">{{ 'admin.orders.status' | translate }}</th>
+              <th scope="col">{{ 'admin.orders.recipient' | translate }}</th>
+              <th scope="col">{{ 'admin.orders.products' | translate }}</th>
+              <th scope="col" uiTableCell="number">{{ 'admin.orders.total' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of rows(); track order.id) {
+              <tr>
+                <th scope="row">{{ order.createdAt | dateText: 'time' }}</th>
+                <td>
+                  <ui-badge [tone]="tones[order.status]">{{
+                    'common.orderStatus.' + order.status | translate
+                  }}</ui-badge>
+                </td>
+                <td>
+                  @let to = order.shipping;
+                  <address>
+                    <strong>{{ to.name }}</strong>
+                    <a uiLink underline="hover" [href]="'mailto:' + to.email">{{ to.email }}</a>
+                    <span>{{ to.streetAddress }}</span>
+                    <span>{{ to.postalCode }} {{ to.city }}, {{ to.country }}</span>
+                  </address>
+                </td>
+                <td>
+                  <ul>
+                    @for (line of order.lines; track $index) {
+                      <li>
+                        {{
+                          'common.orderLine'
+                            | translate
+                              : {
+                                  quantity: line.quantity,
+                                  product: line.productName | localized,
+                                  total: line.lineTotal | price: order.currency,
+                                }
+                        }}
+                        @if (line.selection.length) {
+                          <small>{{ line.selection | selection }}</small>
+                        }
+                      </li>
+                    }
+                  </ul>
+                </td>
+                <td uiTableCell="number">{{ order.total | price: order.currency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </ui-scroll-area>
+    </ui-loading>
+    <app-paginator [total]="found.length" [paging]="paging" />
+  } @else {
+    <ui-empty-state [heading]="(narrowed() ? 'admin.search.none' : 'admin.orders.empty') | translate">
+      <p>{{ (narrowed() ? 'admin.search.noneHint' : 'admin.orders.emptyHint') | translate }}</p>
+    </ui-empty-state>
+  }
+} @else {
+  <app-rows-skeleton />
+}

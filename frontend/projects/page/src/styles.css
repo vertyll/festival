@@ -1,0 +1,90 @@
+/*
+ * The look of the festival, over the theme of the library: maize buttons, ink for what is chosen or focused, as maize
+ * would not be seen on white, and round corners.
+ */
+:root {
+  --festival-ink: #0d0d0d;
+  --festival-maize: #ffef5c;
+  --festival-violet: #886bf2;
+  --festival-smoke: #f2f2f2;
+  --festival-pink: #fda8eb6c;
+  --festival-night: #222222;
+  --festival-shadow: 0 3px 16px rgb(18 18 18 / 0.4);
+  --festival-title-font: 'Almendra', serif;
+
+  --ui-color-surface: #ffffff;
+  --ui-color-surface-muted: var(--festival-smoke);
+  --ui-color-text: var(--festival-ink);
+  --ui-color-text-muted: #666666;
+  --ui-color-primary: var(--festival-ink);
+  --ui-color-on-primary: #ffffff;
+  --ui-color-border: #cfcfcf;
+  --ui-color-control-border: var(--festival-ink);
+  --ui-button-background: var(--festival-maize);
+  --ui-button-background-hover: color-mix(in srgb, var(--festival-maize), black 15%);
+  --ui-button-color: var(--festival-ink);
+  --ui-radius-surface: 20px;
+  --ui-radius-input: 20px;
+  --ui-radius-button: 30px;
+  --ui-spinner-color: #ffffff;
+  --ui-spinner-track: var(--festival-violet);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--ui-color-surface);
+  color: var(--ui-color-text);
+  font-family: 'Roboto', sans-serif;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ui-color-primary);
+  outline-offset: 2px;
+}
+
+/* The heading of a page or of a part of it. */
+.festival-title {
+  margin: 0;
+  font-family: var(--festival-title-font);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* A card of the library as a gray panel that stands over the page, with white fields. */
+.festival-panel {
+  --ui-color-surface: var(--festival-smoke);
+  --ui-color-border: transparent;
+  --ui-input-background: #ffffff;
+
+  box-shadow: var(--festival-shadow);
+}
+
+/* The picture of a page of one thing reaches down to the footer, so nothing is left free under it. */
+#content:has(app-detail-page) {
+  display: grid;
+  margin-bottom: 0;
+}
+
+#content:has(app-detail-page) > :not(router-outlet) {
+  display: grid;
+}
+
+#unavailable {
+  margin: 0;
+  padding: 4rem 1.5rem;
+  text-align: center;
+}
+
+#unavailable[hidden] {
+  display: none;
+}

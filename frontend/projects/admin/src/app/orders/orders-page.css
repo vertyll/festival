@@ -1,0 +1,24 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+address {
+  display: grid;
+  justify-items: start;
+  font-style: normal;
+}
+
+ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+small {
+  display: block;
+  color: var(--ui-color-text-muted);
+}

@@ -1,0 +1,10 @@
+<a class="skip" href="#content" (click)="$event.preventDefault(); content.focus()">
+  {{ 'common.skipToContent' | translate }}
+</a>
+<app-site-header />
+<main #content id="content" tabindex="-1">
+  <router-outlet />
+</main>
+<app-site-footer />
+<app-scroll-to-top />
+<app-cookie-banner privacyPath="/privacypolicy" termsPath="/termsofuse" />

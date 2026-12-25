@@ -1,0 +1,82 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 50px 1rem 0;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.17em;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 10px;
+  border-radius: 20px;
+  background-color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.person span {
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.content {
+  padding: 1rem;
+  border-radius: 20px;
+  background-color: #ffffff;
+}
+
+.empty {
+  margin: 1.5rem 0;
+  text-align: center;
+}
+
+/* As many beside each other as the panel has room for, not the screen. */
+.liked {
+  --grid-gap: 20px;
+
+  grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+  max-width: none;
+  padding-top: 0.5rem;
+}
+
+.liked li {
+  width: 100%;
+  max-width: 220px;
+}
+
+.address {
+  --ui-input-background: var(--festival-smoke);
+
+  display: block;
+  max-width: 450px;
+  margin: 0 auto;
+}
+
+.save {
+  align-self: flex-start;
+}
+
+@media (width >= 768px) {
+  :host {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 6fr);
+    gap: clamp(1.5rem, 4vw, 50px);
+  }
+
+  .content {
+    padding: 1.25rem;
+  }
+}

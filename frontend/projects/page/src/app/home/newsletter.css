@@ -1,0 +1,35 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 50px;
+  padding: 2rem 1.5rem 1.5rem;
+  background-color: var(--festival-pink);
+  text-align: center;
+}
+
+p {
+  margin: 0;
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 10px;
+  width: 100%;
+  max-width: 26rem;
+  margin-top: 1.5rem;
+  text-align: start;
+}
+
+ui-field {
+  flex: 1 1 14rem;
+}
+
+/* In line with the field, under the height of its label. */
+button {
+  align-self: flex-start;
+  margin-top: 1.625rem;
+}

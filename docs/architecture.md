@@ -5,8 +5,8 @@
 ```mermaid
 flowchart LR
     browser([Browser])
-    page["apps/page<br/>Next.js"]
-    admin["apps/admin<br/>Next.js"]
+    page["projects/page<br/>Angular, nginx"]
+    admin["projects/admin<br/>Angular, nginx"]
     back["backend<br/>Spring Boot"]
     kc[Keycloak]
     redis[("Redis<br/>sessions")]
@@ -24,14 +24,14 @@ flowchart LR
     browser -- "images, directly" --> s3
 ```
 
-| Application                                                | What it is                                                      |
-|------------------------------------------------------------|-----------------------------------------------------------------|
-| `frontend/apps/page` ([front-end](../frontend/README.md))  | the festival page and shop (Next.js)                            |
-| `frontend/apps/admin` ([front-end](../frontend/README.md)) | the admin panel (Next.js)                                       |
-| `backend` ([back-end](../backend/README.md))               | a Spring Boot API over MongoDB, Redis and S3-compatible storage |
+| Application                                                    | What it is                                                      |
+|----------------------------------------------------------------|-----------------------------------------------------------------|
+| `frontend/projects/page` ([front-end](../frontend/README.md))  | the festival page and shop (Angular)                            |
+| `frontend/projects/admin` ([front-end](../frontend/README.md)) | the admin panel (Angular)                                       |
+| `backend` ([back-end](../backend/README.md))                   | a Spring Boot API over MongoDB, Redis and S3-compatible storage |
 
-The browser talks only to its Next.js application. Each application forwards `/api/*`, `/oauth2/*`,
-`/login/oauth2/*` and `/logout` to the back-end (`frontend/next.config.base.mjs`), so the back-end's cookies are set on
+The browser talks only to the nginx that serves its application. Each forwards `/api/*`, `/oauth2/*`,
+`/login/oauth2/*` and `/logout` to the back-end (`frontend/nginx`), so the back-end's cookies are set on
 the application's own address and every API call is same-origin.
 
 ## Errors and translations

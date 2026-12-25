@@ -14,7 +14,7 @@ import com.vertyll.festival.common.NotFoundException;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/i18n")
+@RequestMapping("/api/translations")
 @RequiredArgsConstructor
 class TranslationPublicController {
 

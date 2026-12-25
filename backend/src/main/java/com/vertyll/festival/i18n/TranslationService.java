@@ -6,10 +6,9 @@ import java.io.UncheckedIOException;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -20,20 +19,23 @@ import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.BulkOperations;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.vertyll.festival.common.ConflictException;
 import com.vertyll.festival.common.InvalidRequestException;
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.LocalizedText;
 import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.NotFoundException;
-import com.vertyll.festival.common.ValidationLimits;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import tools.jackson.databind.ObjectMapper;
+
+import static java.util.Objects.requireNonNull;
 
 import static org.springframework.data.mongodb.core.query.Criteria.where;
 import static org.springframework.data.mongodb.core.query.Query.query;
@@ -43,6 +45,8 @@ import static org.springframework.data.mongodb.core.query.Query.query;
 @RequiredArgsConstructor
 class TranslationService implements SmartInitializingSingleton {
 
+    private static final String LANGUAGE = "language";
+    private static final String CUSTOMIZED = "customized";
     private static final String KEY = "key";
 
     private final TranslationRepository repository;
@@ -69,13 +73,19 @@ class TranslationService implements SmartInitializingSingleton {
     }
 
     TranslationResponse update(String key, TranslationRequest request) {
-        TranslationDocument current = find(key);
+        TranslationDocument current = findUnlocked(key);
         for (Language language : Language.values()) {
+            requiredForms(request.messages(), language).ifPresent(forms -> {
+                throw new InvalidRequestException(
+                    MessageKeys.TRANSLATION_PLURAL_FORMS,
+                    Map.of(LANGUAGE, language.code(), "forms", forms)
+                );
+            });
             Set<String> unknown = unknownPlaceholders(request.messages(), current.defaults(), language);
             if (!unknown.isEmpty()) {
                 throw new InvalidRequestException(
                     MessageKeys.TRANSLATION_UNKNOWN_PLACEHOLDERS,
-                    Map.of("language", language.code(), "placeholders", String.join(", ", unknown))
+                    Map.of(LANGUAGE, language.code(), "placeholders", String.join(", ", unknown))
                 );
             }
         }
@@ -83,7 +93,7 @@ class TranslationService implements SmartInitializingSingleton {
     }
 
     void reset(String key) {
-        repository.save(find(key).reset(clock.instant()));
+        repository.save(findUnlocked(key).reset(clock.instant()));
     }
 
     byte[] exportSpreadsheet() {
@@ -94,19 +104,17 @@ class TranslationService implements SmartInitializingSingleton {
         List<TranslationRow> rows = TranslationSpreadsheet.read(inputStream(file));
         Map<String, TranslationDocument> current =
                 repository.findAll().stream().collect(Collectors.toMap(TranslationDocument::key, Function.identity()));
-        Set<String> seen = new HashSet<>();
+        List<RejectedTranslation> rejections = TranslationImportCheck.rejections(rows, current);
+        if (!rejections.isEmpty()) {
+            throw new InvalidRequestException(
+                MessageKeys.TRANSLATION_IMPORT_REJECTED,
+                Map.of("count", rejections.size(), "rejections", rejections)
+            );
+        }
         List<TranslationDocument> changed = new ArrayList<>();
         Instant now = clock.instant();
         for (TranslationRow row : rows) {
-            Map<String, Object> location = Map.of("row", row.number(), "key", row.key());
-            if (!seen.add(row.key())) {
-                throw new InvalidRequestException(MessageKeys.TRANSLATION_IMPORT_DUPLICATE_KEY, location);
-            }
-            TranslationDocument translation = current.get(row.key());
-            if (translation == null) {
-                throw new InvalidRequestException(MessageKeys.TRANSLATION_IMPORT_UNKNOWN_KEY, location);
-            }
-            requireImportable(row, translation.defaults());
+            TranslationDocument translation = requireNonNull(current.get(row.key()));
             if (!translation.messages().equals(row.messages())) {
                 changed.add(translation.customize(row.messages(), now));
             }
@@ -115,24 +123,8 @@ class TranslationService implements SmartInitializingSingleton {
         return new TranslationImportResponse(changed.size(), rows.size() - changed.size());
     }
 
-    private static void requireImportable(TranslationRow row, LocalizedText defaults) {
-        for (Language language : Language.values()) {
-            Map<String, Object> location = Map.of("row", row.number(), "key", row.key(), "language", language.code());
-            if (row.messages().in(language).length() > ValidationLimits.DESCRIPTION_MAX_LENGTH) {
-                Map<String, Object> args = new HashMap<>(location);
-                args.put("max", ValidationLimits.DESCRIPTION_MAX_LENGTH);
-                throw new InvalidRequestException(MessageKeys.TRANSLATION_IMPORT_TOO_LONG, args);
-            }
-            if (!IcuMessages.isValid(row.messages().in(language))) {
-                throw new InvalidRequestException(MessageKeys.TRANSLATION_IMPORT_INVALID_MESSAGE, location);
-            }
-            Set<String> unknown = unknownPlaceholders(row.messages(), defaults, language);
-            if (!unknown.isEmpty()) {
-                Map<String, Object> args = new HashMap<>(location);
-                args.put("placeholders", String.join(", ", unknown));
-                throw new InvalidRequestException(MessageKeys.TRANSLATION_IMPORT_UNKNOWN_PLACEHOLDERS, args);
-            }
-        }
+    private static Optional<String> requiredForms(LocalizedText messages, Language language) {
+        return IcuMessages.requiredPluralForms(language.code(), messages.in(language));
     }
 
     private static Set<String> unknownPlaceholders(LocalizedText messages, LocalizedText defaults, Language language) {
@@ -149,8 +141,13 @@ class TranslationService implements SmartInitializingSingleton {
         }
     }
 
-    private TranslationDocument find(String key) {
-        return repository.findById(key).orElseThrow(() -> new NotFoundException(MessageKeys.TRANSLATION_NOT_FOUND));
+    private TranslationDocument findUnlocked(String key) {
+        TranslationDocument translation =
+                repository.findById(key).orElseThrow(() -> new NotFoundException(MessageKeys.TRANSLATION_NOT_FOUND));
+        if (translation.isLocked()) {
+            throw new ConflictException(MessageKeys.TRANSLATION_LOCKED);
+        }
+        return translation;
     }
 
     @Override
@@ -161,14 +158,14 @@ class TranslationService implements SmartInitializingSingleton {
             bulk.upsert(
                 query(where(KEY).is(key)),
                 new Update().setOnInsert("messages", messages)
-                    .setOnInsert("customized", false)
+                    .setOnInsert(CUSTOMIZED, false)
                     .setOnInsert("updatedAt", clock.instant())
                     .set("defaults", messages)
             );
-            bulk.updateOne(
-                query(where(KEY).is(key).and("customized").is(false)),
-                new Update().set("messages", messages)
-            );
+            // A text locked since it was changed goes back to its default.
+            Query followsTheDefault = DefaultTranslations.isLocked(key) ? query(where(KEY).is(key))
+                    : query(where(KEY).is(key).and(CUSTOMIZED).is(false));
+            bulk.updateOne(followsTheDefault, new Update().set("messages", messages).set(CUSTOMIZED, false));
         });
         bulk.execute();
         Set<String> keys = defaults.keySet();

@@ -57,14 +57,19 @@ public final class MessageKeys {
     public static final String MEDIA_UNSUPPORTED_TYPE = "errors.media.unsupportedType";
     public static final String LANGUAGE_NOT_FOUND = "errors.language.notFound";
     public static final String TRANSLATION_NOT_FOUND = "errors.translation.notFound";
+    public static final String TRANSLATION_LOCKED = "errors.translation.locked";
+    public static final String TRANSLATION_PLURAL_FORMS = "errors.translation.pluralForms";
     public static final String TRANSLATION_UNKNOWN_PLACEHOLDERS = "errors.translation.unknownPlaceholders";
+    public static final String TRANSLATION_IMPORT_REJECTED = "errors.translation.import.rejected";
     public static final String TRANSLATION_IMPORT_INVALID_FILE = "errors.translation.import.invalidFile";
     public static final String TRANSLATION_IMPORT_INVALID_HEADER = "errors.translation.import.invalidHeader";
-    public static final String TRANSLATION_IMPORT_EMPTY_MESSAGE = "errors.translation.import.emptyMessage";
     public static final String TRANSLATION_IMPORT_UNKNOWN_KEY = "errors.translation.import.unknownKey";
     public static final String TRANSLATION_IMPORT_DUPLICATE_KEY = "errors.translation.import.duplicateKey";
-    public static final String TRANSLATION_IMPORT_INVALID_MESSAGE = "errors.translation.import.invalidMessage";
+    public static final String TRANSLATION_IMPORT_LOCKED_KEY = "errors.translation.import.lockedKey";
+    public static final String TRANSLATION_IMPORT_EMPTY_MESSAGE = "errors.translation.import.emptyMessage";
     public static final String TRANSLATION_IMPORT_TOO_LONG = "errors.translation.import.tooLong";
+    public static final String TRANSLATION_IMPORT_INVALID_MESSAGE = "errors.translation.import.invalidMessage";
+    public static final String TRANSLATION_IMPORT_PLURAL_FORMS = "errors.translation.import.pluralForms";
     public static final String TRANSLATION_IMPORT_UNKNOWN_PLACEHOLDERS =
             "errors.translation.import.unknownPlaceholders";
 

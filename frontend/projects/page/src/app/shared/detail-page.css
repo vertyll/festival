@@ -1,0 +1,40 @@
+/* The picture fills its half of the page, from the edge and from the header down to the footer. */
+:host {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+app-gallery {
+  --gallery-height: min(100vw, 70svh);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 45rem;
+  padding: 1.5rem 1.5rem 50px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2em;
+  line-height: 1.2;
+}
+
+@media (width >= 768px) {
+  :host {
+    grid-template-rows: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Beside a long text it stays at most as high as the window. */
+  app-gallery {
+    --gallery-height: 400px;
+
+    max-height: max(100svh, 500px);
+  }
+}

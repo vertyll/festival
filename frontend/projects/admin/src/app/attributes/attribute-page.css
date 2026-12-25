@@ -1,0 +1,18 @@
+.value {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+
+/* In line with the fields, under the line of their labels. */
+.value > button {
+  margin-block-start: 1.75rem;
+}
+
+p {
+  margin: 0;
+}
+
+[uiButton][appearance='outlined'] {
+  justify-self: start;
+}

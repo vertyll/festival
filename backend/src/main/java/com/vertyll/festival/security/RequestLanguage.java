@@ -9,12 +9,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import com.vertyll.festival.common.Language;
 
 /**
- * The language the reader uses here, which the front-end keeps in the {@code NEXT_LOCALE} cookie in step with the one
+ * The language the reader uses here, which the front-end keeps in the {@code lang} cookie in step with the one
  * chosen on Keycloak's pages, and which Keycloak's pages are opened in.
  */
 final class RequestLanguage {
 
-    static final String COOKIE = "NEXT_LOCALE";
+    static final String COOKIE = "lang";
 
     private RequestLanguage() {
     }

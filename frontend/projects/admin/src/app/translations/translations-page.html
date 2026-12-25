@@ -1,0 +1,144 @@
+<ui-page-header [heading]="'admin.translations.title' | translate">
+  {{ 'admin.translations.spreadsheet.hint' | translate }}
+  <a uiButton uiPageActions appearance="outlined" download [href]="exportUrl">
+    <ng-icon name="heroArrowDownTray" size="18" />{{ 'admin.translations.spreadsheet.export' | translate }}
+  </a>
+  <button uiButton uiPageActions type="button" appearance="outlined" [loading]="importing()" (click)="file.click()">
+    <ng-icon name="heroArrowUpTray" size="18" />{{ 'admin.translations.spreadsheet.import' | translate }}
+  </button>
+</ui-page-header>
+<input #file hidden type="file" [accept]="spreadsheets" (change)="import(file)" />
+<ui-filter-bar>
+  <app-search-field
+    uiFilterSearch
+    [label]="'admin.translations.filter' | translate"
+    [clearLabel]="'admin.search.clear' | translate"
+    [query]="find()"
+    (queryChange)="search($event)"
+  />
+  <ui-filter
+    single
+    [label]="'admin.translations.status' | translate"
+    [clearLabel]="'admin.translations.filters.any' | translate"
+    [options]="showOptions()"
+    [value]="show()"
+    (valueChange)="choose($event)"
+  />
+</ui-filter-bar>
+@if (resource.error(); as error) {
+  <app-load-failure [error]="error" (retry)="resource.reload()" />
+} @else if (found(); as found) {
+  <ui-table-bar [countText]="'admin.translations.count' | translate: { count: found.length }">
+    <button
+      uiButton
+      iconOnly
+      type="button"
+      size="small"
+      appearance="text"
+      [disabled]="!selection.ids().size"
+      [attr.aria-label]="'admin.actions.forChosen' | translate: { count: selection.ids().size }"
+      [uiTooltip]="'admin.actions.forChosen' | translate: { count: selection.ids().size }"
+      [uiMenuTrigger]="forChosen"
+    >
+      <ng-icon name="heroEllipsisVertical" size="18" />
+    </button>
+    <ng-template #forChosen>
+      <ui-menu>
+        <button uiMenuItem type="button" (activated)="restoreChosen()">
+          {{ 'admin.translations.resetChosen.action' | translate: { count: selection.ids().size } }}
+        </button>
+      </ui-menu>
+    </ng-template>
+  </ui-table-bar>
+  @if (found.length) {
+    <ui-loading [active]="resource.isLoading()">
+      <ui-scroll-area framed [label]="'admin.translations.title' | translate">
+        <table uiTable striped>
+          <thead>
+            <tr>
+              <th scope="col" class="choose">
+                <input
+                  type="checkbox"
+                  uiCheckbox
+                  [checked]="selection.all()"
+                  [indeterminate]="selection.some()"
+                  [disabled]="!changed().length"
+                  [attr.aria-label]="'admin.actions.chooseAll' | translate"
+                  (change)="selection.toggleAll()"
+                />
+              </th>
+              <th scope="col">{{ 'admin.translations.key' | translate }}</th>
+              <th scope="col">{{ 'common.language.name.pl' | translate }}</th>
+              <th scope="col">{{ 'common.language.name.en' | translate }}</th>
+              <th scope="col" uiTableCell="actions" uiTableSticky="end">{{ 'admin.actions.header' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (translation of rows(); track translation.key) {
+              <tr uiTableRow [selected]="selection.ids().has(translation.key)">
+                <td class="choose">
+                  <input
+                    type="checkbox"
+                    uiCheckbox
+                    [checked]="selection.ids().has(translation.key)"
+                    [disabled]="!translation.customized"
+                    [attr.aria-label]="'admin.actions.choose' | translate: { name: translation.key }"
+                    (change)="selection.toggle(translation.key)"
+                  />
+                </td>
+                <th scope="row">
+                  {{ translation.key }}
+                  @if (translation.customized) {
+                    <ui-badge tone="primary" [uiTooltip]="translation.updatedAt | dateText: 'time'">{{
+                      'admin.translations.customized' | translate
+                    }}</ui-badge>
+                  }
+                </th>
+                <td lang="pl">
+                  <span class="text">{{ translation.messages.pl }}</span>
+                </td>
+                <td lang="en">
+                  <span class="text">{{ translation.messages.en }}</span>
+                </td>
+                <td uiTableCell="actions" uiTableSticky="end">
+                  <ui-table-actions>
+                    @if (translation.locked) {
+                      <span
+                        class="locked"
+                        role="img"
+                        tabindex="0"
+                        [attr.aria-label]="'admin.translations.locked' | translate"
+                        [uiTooltip]="'admin.translations.locked' | translate"
+                      >
+                        <ng-icon name="heroLockClosed" size="18" />
+                      </span>
+                    } @else {
+                      <button
+                        uiButton
+                        iconOnly
+                        type="button"
+                        appearance="text"
+                        [attr.aria-label]="'admin.translations.editNamed' | translate: { key: translation.key }"
+                        [uiTooltip]="'admin.actions.edit' | translate"
+                        (click)="edit(translation)"
+                      >
+                        <ng-icon name="heroPencilSquare" size="18" />
+                      </button>
+                    }
+                  </ui-table-actions>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </ui-scroll-area>
+    </ui-loading>
+    <app-paginator [total]="found.length" [paging]="paging" />
+  } @else {
+    <ui-empty-state [heading]="'admin.translations.empty' | translate">
+      <p>{{ 'admin.search.noneHint' | translate }}</p>
+    </ui-empty-state>
+  }
+} @else {
+  <app-rows-skeleton />
+}

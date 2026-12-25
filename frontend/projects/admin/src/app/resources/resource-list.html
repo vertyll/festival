@@ -1,0 +1,104 @@
+@let texts = 'admin.' + kind();
+<ui-page-header [heading]="texts + '.title' | translate">
+  <a uiButton uiPageActions [routerLink]="['/', kind(), 'new']">
+    <ng-icon name="heroPlus" size="18" />{{ texts + '.add' | translate }}
+  </a>
+  <button
+    uiButton
+    uiPageActions
+    iconOnly
+    type="button"
+    appearance="text"
+    [attr.aria-label]="'admin.actions.refresh' | translate"
+    [uiTooltip]="'admin.actions.refresh' | translate"
+    (click)="items.reload()"
+  >
+    <ng-icon name="heroArrowPath" size="20" />
+  </button>
+</ui-page-header>
+<ui-filter-bar>
+  <app-search-field
+    uiFilterSearch
+    [label]="'admin.search.label' | translate"
+    [clearLabel]="'admin.search.clear' | translate"
+    [query]="find()"
+    (queryChange)="search($event)"
+  />
+</ui-filter-bar>
+@if (items.error(); as error) {
+  <app-load-failure [error]="error" (retry)="items.reload()" />
+} @else if (found(); as found) {
+  <ui-table-bar [countText]="'admin.search.count' | translate: { count: found.length }" />
+  @if (found.length) {
+    <ui-loading [active]="items.isLoading()">
+      <ui-scroll-area framed [label]="texts + '.title' | translate">
+        <table uiTable striped>
+          <thead>
+            <tr>
+              <th scope="col">{{ texts + '.name' | translate }}</th>
+              @for (column of columns(); track column.header) {
+                <th scope="col" [uiTableCell]="column.number ? 'number' : 'text'">{{ column.header | translate }}</th>
+              }
+              <th scope="col" uiTableCell="actions" uiTableSticky="end">{{ 'admin.actions.header' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of rows(); track item.id) {
+              @let name = nameOf()(item);
+              <tr>
+                <th scope="row">
+                  <a uiLink underline="hover" class="name" [routerLink]="['/', kind(), item.id]">
+                    @if (pictureOf(); as pictureOf) {
+                      <span class="picture">
+                        @if (pictureOf(item); as picture) {
+                          <img alt="" loading="lazy" [src]="picture" />
+                        }
+                      </span>
+                    }
+                    {{ name }}
+                  </a>
+                </th>
+                @for (column of columns(); track column.header) {
+                  <td [uiTableCell]="column.number ? 'number' : 'text'">{{ column.text(item) }}</td>
+                }
+                <td uiTableCell="actions" uiTableSticky="end">
+                  <ui-table-actions>
+                    <a
+                      uiButton
+                      iconOnly
+                      appearance="text"
+                      [routerLink]="['/', kind(), item.id]"
+                      [attr.aria-label]="('admin.actions.edit' | translate) + ': ' + name"
+                      [uiTooltip]="'admin.actions.edit' | translate"
+                    >
+                      <ng-icon name="heroPencilSquare" size="18" />
+                    </a>
+                    <button
+                      uiButton
+                      iconOnly
+                      type="button"
+                      appearance="text"
+                      tone="danger"
+                      [attr.aria-label]="('admin.actions.delete' | translate) + ': ' + name"
+                      [uiTooltip]="'admin.actions.delete' | translate"
+                      (click)="delete(item)"
+                    >
+                      <ng-icon name="heroTrash" size="18" />
+                    </button>
+                  </ui-table-actions>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </ui-scroll-area>
+    </ui-loading>
+    <app-paginator [total]="found.length" [paging]="paging" />
+  } @else {
+    <ui-empty-state [heading]="(find() ? 'admin.search.none' : 'admin.search.empty') | translate">
+      <p>{{ (find() ? 'admin.search.noneHint' : 'admin.search.emptyHint') | translate }}</p>
+    </ui-empty-state>
+  }
+} @else {
+  <app-rows-skeleton />
+}

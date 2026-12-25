@@ -1,0 +1,14 @@
+<app-title-banner picture="/images/banerinfo.webp" />
+<div class="content">
+  <h1 class="festival-title">{{ 'page.info.practicalHeading' | translate }}</h1>
+  <div class="text">
+    @for (paragraph of paragraphs; track paragraph) {
+      <p>{{ paragraph | translate }}</p>
+    }
+  </div>
+  <h2 class="festival-title">{{ 'page.info.mapHeading' | translate }}</h2>
+  <div class="text map">
+    <p>{{ 'page.info.mapDescription' | translate }}</p>
+    <img src="/images/mapka.webp" [alt]="'page.info.mapAlt' | translate" />
+  </div>
+</div>

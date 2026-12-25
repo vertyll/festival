@@ -1,0 +1,70 @@
+@if (session.me(); as me) {
+  <ui-card class="festival-panel profile">
+    <h1>{{ 'page.account.profile' | translate }}</h1>
+    <div class="person">
+      <ui-avatar [name]="me.name" [src]="me.picture ?? undefined" />
+      <span>{{ me.name }}</span>
+    </div>
+    <div class="actions">
+      <button uiButton type="button" (click)="account.changePassword()">
+        {{ 'page.account.password' | translate }}
+      </button>
+      @if (secondFactor(); as factor) {
+        <button uiButton type="button" (click)="account.toggleSecondFactor(factor)">
+          {{ (factor.credentialId ? 'page.account.twoFactorOff' : 'page.account.twoFactorOn') | translate }}
+        </button>
+      }
+      <button uiButton type="button" (click)="signOut()">{{ 'page.account.logout' | translate }}</button>
+    </div>
+  </ui-card>
+  <ui-card class="festival-panel">
+    <ui-tabs [label]="'page.account.title' | translate">
+      <ui-tab value="orders" [label]="'page.account.tabs.orders' | translate">
+        <div class="content">
+          @if (orders.hasValue()) {
+            @for (order of orders.value(); track order.id) {
+              <app-order-summary [order]="order" />
+            } @empty {
+              <p class="empty">{{ 'page.account.noOrders' | translate }}</p>
+            }
+          } @else if (orders.error(); as error) {
+            <app-load-failure [error]="error" (retry)="orders.reload()" />
+          } @else {
+            <app-busy />
+          }
+        </div>
+      </ui-tab>
+      <ui-tab value="wishlist" [label]="'page.account.tabs.wishlist' | translate">
+        <div class="content">
+          @if (liked(); as liked) {
+            @if (liked.length) {
+              <ul appGrid columns="one" class="liked">
+                @for (product of liked; track product.id) {
+                  <li><app-product-box [product]="product" /></li>
+                }
+              </ul>
+            } @else {
+              <p class="empty">{{ 'page.account.noWishlist' | translate }}</p>
+            }
+          } @else if (products.error(); as error) {
+            <app-load-failure [error]="error" (retry)="products.reload()" />
+          } @else {
+            <app-busy />
+          }
+        </div>
+      </ui-tab>
+      <ui-tab value="address" [label]="'page.account.tabs.address' | translate">
+        <div class="content">
+          <app-shipping-form class="address" [form]="form" [errors]="errors" (send)="saveAddress()">
+            <app-failure [failure]="errors.failure()" />
+            <button uiButton type="submit" class="save" [loading]="saving()">
+              {{ 'page.account.save' | translate }}
+            </button>
+          </app-shipping-form>
+        </div>
+      </ui-tab>
+    </ui-tabs>
+  </ui-card>
+} @else {
+  <app-busy />
+}

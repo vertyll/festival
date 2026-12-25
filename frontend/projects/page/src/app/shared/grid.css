@@ -1,0 +1,43 @@
+/* The boxes stand close together in the middle, and the room left is at the sides. */
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--grid-gap, 2rem);
+  justify-items: center;
+  box-sizing: border-box;
+  max-width: var(--_width);
+  margin: 0 auto;
+  padding: 2.5rem 0 0;
+  list-style: none;
+}
+
+:host([data-columns='two']) {
+  --_width: calc(2 * 230px + 2rem);
+}
+
+:host([data-columns='two-wide']) {
+  --_width: 66rem;
+}
+
+:host([data-columns='four']) {
+  --_width: calc(4 * 230px + 3 * 2rem);
+}
+
+:host(:is([data-columns='two'], [data-columns='four'])) {
+  grid-template-columns: repeat(auto-fit, minmax(0, 230px));
+  justify-content: center;
+}
+
+/* On a phone in pairs, closer together. */
+@media (width < 575px) {
+  :host(:is([data-columns='two'], [data-columns='four'])) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 0.75rem;
+  }
+}
+
+@media (width >= 768px) {
+  :host([data-columns='two-wide']) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

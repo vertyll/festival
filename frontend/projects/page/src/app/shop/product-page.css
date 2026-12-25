@@ -1,0 +1,110 @@
+:host {
+  display: block;
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 0;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  margin: 1.5rem 0 3rem;
+}
+
+app-gallery {
+  --gallery-height: 280px;
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.option {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.values button {
+  --ui-button-background: #ffffff;
+  --ui-button-background-hover: #ffffff;
+  --ui-button-border-color: #cfcfcf;
+  --ui-button-radius: 5px;
+
+  min-height: 3rem;
+  min-width: 4.5rem;
+}
+
+.values button:hover,
+.values button[aria-pressed='true'] {
+  --ui-button-border-color: var(--festival-ink);
+}
+
+.values button[aria-pressed='true'] {
+  outline: 1px solid var(--festival-ink);
+  outline-offset: -2px;
+}
+
+ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+app-rich-text {
+  --rich-text-amount-color: #c00000;
+}
+
+app-rich-text.available {
+  --rich-text-amount-color: #007a00;
+}
+
+.price {
+  font-size: 1.4rem;
+}
+
+.add {
+  min-height: 2.75rem;
+  font-size: 1rem;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.17em;
+  text-align: center;
+}
+
+.description {
+  --ui-card-padding: 30px;
+
+  display: block;
+  max-width: 950px;
+  margin: 0 auto;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@media (width >= 768px) {
+  .columns {
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 70px;
+  }
+}

@@ -1,0 +1,27 @@
+@let edited = editor();
+@let heading = texts() + (edited.isNew() ? '.newTitle' : '.editTitle') | translate: { name: name() };
+@if (edited.item.error(); as error) {
+  <app-load-failure [error]="error" (retry)="edited.item.reload()" />
+} @else {
+  <ui-page-header [heading]="heading">
+    <app-breadcrumb
+      uiPageAbove
+      [above]="[{ path: '/' + edited.options.kind, name: texts() + '.title' | translate }]"
+      [page]="edited.isNew() ? heading : name()"
+    />
+  </ui-page-header>
+  @if (edited.isNew() || edited.item.hasValue()) {
+    <div>
+      <ng-content />
+      <app-failure [failure]="edited.errors.failure()" />
+      <ui-form-actions>
+        <button uiButton type="button" appearance="text" (click)="edited.leave()">
+          {{ 'admin.actions.cancel' | translate }}
+        </button>
+        <button uiButton type="submit" [loading]="edited.saving()">{{ 'admin.actions.save' | translate }}</button>
+      </ui-form-actions>
+    </div>
+  } @else {
+    <ui-skeleton role="status" [attr.aria-label]="'common.loading' | translate" />
+  }
+}

@@ -1,0 +1,10 @@
+@if (shown()) {
+  <section class="banner" [attr.aria-label]="'common.cookies.label' | translate">
+    <p>
+      {{ 'common.cookies.text' | translate }}
+      <a uiLink [routerLink]="privacyPath()">{{ 'legal.privacyPolicy.title' | translate }}</a> ·
+      <a uiLink [routerLink]="termsPath()">{{ 'legal.termsOfUse.title' | translate }}</a>
+    </p>
+    <button uiButton type="button" size="small" (click)="accept()">{{ 'common.cookies.accept' | translate }}</button>
+  </section>
+}

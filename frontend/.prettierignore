@@ -1,8 +1,7 @@
+.angular
+coverage
+dist
 node_modules
-.next
-out
 pnpm-lock.yaml
-next-env.d.ts
-.turbo
 # Markdown is formatted by markright, from the root of the repository.
 *.md

@@ -1,23 +1,23 @@
 @import url("https://fonts.googleapis.com/css2?family=Almendra&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Roboto&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap");
 
-/* The festival site's look on the sign-in pages: the colors of `frontend/apps/page/styles/globals.css`, its maize
+/* The festival site's look on the sign-in pages: the colors of `frontend/projects/page/src/styles.css`, its maize
    buttons and its Almendra name, light only, as the site is. PatternFly reads them through its own variables, set
    below on `:root`, where they win over its defaults. */
 
 :root {
   --background: #ffffff;
-  --foreground: #000000;
-  --card: #ffffff;
+  --foreground: #0d0d0d;
+  --card: #f2f2f2;
   --popover: #ffffff;
-  --popover-foreground: #000000;
+  --popover-foreground: #0d0d0d;
   --muted-foreground: #5c5c5c;
   --primary: #ffef5c;
-  --primary-foreground: #000000;
+  --primary-foreground: #0d0d0d;
   --destructive: #ff1c1c;
-  --border: #cfcfcf;
-  --ring: #886bf2;
-  --shadow-sm: 0 3px 16px 0 rgb(18 18 18 / 25%);
+  --border: #0d0d0d;
+  --ring: #0d0d0d;
+  --shadow-sm: 0 3px 16px rgb(18 18 18 / 40%);
 }
 
 :root {
@@ -28,20 +28,13 @@
 :root {
   --app-font: "Roboto", sans-serif;
   --app-heading-font: var(--app-font);
-  --app-brand-font: "Almendra", serif;
-  --app-brand-size: 1.5rem;
-  --app-brand-weight: 400;
-  --app-logo-width: 7rem;
-  --app-radius: 0.25rem;
-  --app-card-radius: 0.5rem;
+  --app-radius: 20px;
+  --app-card-radius: 20px;
   --app-page-background: var(--background);
   --app-field-background: var(--background);
-  --app-bar-background: var(--background);
-  --app-bar-foreground: var(--foreground);
   --app-bar-border: rgb(203 203 203 / 80%);
   --app-footer-background: #222222;
   --app-footer-foreground: #ffffff;
-  --app-footer-border: transparent;
 }
 
 :root {
@@ -140,7 +133,7 @@
 .pf-v5-c-login__main {
   margin: 0;
   background: var(--card);
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: var(--app-card-radius);
   box-shadow: var(--shadow-sm);
 }
@@ -163,7 +156,7 @@
 .pf-v5-c-login__main-footer-band {
   margin: 1.5rem 0 0;
   padding: 1.25rem 0 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid #cfcfcf;
   text-align: center;
 }
 
@@ -230,7 +223,17 @@
 }
 
 .pf-v5-c-form-control:focus-within {
-  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 40%, transparent);
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+/* The field around it draws the outline, as round as it is. */
+.pf-v5-c-form-control > :focus-visible {
+  outline: 0;
+}
+
+.pf-v5-c-form__label-text {
+  font-weight: 400;
 }
 
 .pf-v5-c-login__main a:not(.pf-v5-c-button) {
@@ -238,189 +241,136 @@
   text-underline-offset: 2px;
 }
 
-.kc-app-bar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  height: 4rem;
-  border-bottom: 1px solid var(--app-bar-border);
-  background: var(--app-bar-background);
-}
-
+/* The header and the footer are drawn as those of the site, in `layout/site-header.css` and `layout/site-footer.css`
+   of its front-end, so that going to sign in moves nothing. */
 .kc-app-bar__inner {
   display: flex;
-  height: 100%;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0 0.75rem;
+  margin: 0 10px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--app-bar-border);
 }
 
-.kc-app-bar__brand {
-  display: flex;
-  align-items: center;
-  color: var(--app-bar-foreground);
-  font-family: var(--app-brand-font);
-  font-size: var(--app-brand-size);
-  font-weight: var(--app-brand-weight);
-  line-height: 1.75rem;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
+.kc-app-bar__brand,
 .kc-app-bar__brand:hover {
-  color: var(--app-bar-foreground);
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  color: var(--foreground);
+  font-size: 1rem;
+  line-height: 1.2;
+  text-align: center;
   text-decoration: none;
 }
 
-.kc-app-bar__logo {
-  display: block;
-  width: var(--app-logo-width);
-  height: auto;
+.kc-app-bar__name {
+  padding: 0 20px;
+  font-family: "Almendra", serif;
+  font-size: 1.44em;
+  text-transform: uppercase;
 }
 
-.kc-app-bar__menus {
+.kc-app-bar__venue {
+  font-size: 0.9em;
+}
+
+/* As the site's switch between its languages: a track with the one in use raised on it. */
+.kc-app-languages {
   display: flex;
-  align-items: center;
-  gap: 0.25rem;
+  flex: none;
+  padding: 0.25rem;
+  border-radius: 9999px;
+  background: #f2f2f2;
 }
 
-.kc-app-menu {
-  position: relative;
-}
-
-.kc-app-menu__trigger {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  border-radius: var(--app-radius);
-  color: var(--app-bar-foreground);
+.kc-app-languages a {
+  box-sizing: border-box;
+  min-height: 2rem;
+  padding: 0.25rem 1rem;
+  border-radius: 9999px;
+  color: var(--muted-foreground);
   font-size: 0.875rem;
   font-weight: 500;
-  line-height: 1.25rem;
-  list-style: none;
-  cursor: pointer;
+  line-height: 1.5rem;
+  text-decoration: none;
 }
 
-.kc-app-menu__trigger::-webkit-details-marker {
-  display: none;
+.kc-app-languages a[aria-current] {
+  background: var(--background);
+  box-shadow: 0 0 0 1px var(--border);
+  color: var(--foreground);
 }
 
-.kc-app-menu__trigger:hover {
-  background: color-mix(in oklab, var(--app-bar-foreground) 8%, transparent);
-}
-
-.kc-app-menu__trigger:focus-visible {
+.kc-app-languages a:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
-.kc-app-menu__code {
-  text-transform: uppercase;
-}
-
-.kc-app-menu__panel {
-  position: absolute;
-  right: 0;
-  z-index: 50;
-  display: flex;
-  min-width: 11rem;
-  flex-direction: column;
-  margin-top: 0.5rem;
-  padding: 0.25rem;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  background: var(--popover);
-  color: var(--popover-foreground);
-  box-shadow: var(--shadow-sm);
-}
-
-.kc-app-menu__item {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  border: 0;
-  border-radius: var(--app-radius);
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.kc-app-menu__item:hover {
-  background: color-mix(in oklab, var(--foreground) 5%, transparent);
-  color: inherit;
-  text-decoration: none;
-}
-
-.kc-app-menu__item--active {
-  background: color-mix(in oklab, var(--foreground) 5%, transparent);
-  font-weight: 500;
-}
-
-.kc-app-icon {
-  width: 1rem;
-  height: 1rem;
-  flex-shrink: 0;
-}
-
-.kc-app-icon--system,
-.kc-app-icon--light,
-.kc-app-icon--dark {
-  display: none;
-}
-
-[data-theme-shown="system"] .kc-app-icon--system,
-[data-theme-shown="light"] .kc-app-icon--light,
-[data-theme-shown="dark"] .kc-app-icon--dark {
-  display: block;
-}
-
-@media (min-width: 768px) {
-  .kc-app-bar__inner {
-    padding: 0 1rem;
-  }
-
-  .kc-app-menu__trigger {
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
+@media (max-width: 30rem) {
+  .kc-app-languages a {
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
   }
 }
 
 .kc-app-footer {
-  border-top: 1px solid var(--app-footer-border);
+  padding: 24px 20px;
   background: var(--app-footer-background);
+  color: var(--app-footer-foreground);
+  font-size: 1rem;
+  line-height: 1.5;
 }
 
 .kc-app-footer__links {
   display: flex;
-  max-width: 64rem;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
+  max-width: 1200px;
+  flex-wrap: wrap;
+  gap: 8px 24px;
   margin: 0 auto;
-  padding: 1rem;
-  color: var(--app-footer-foreground);
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  text-align: center;
 }
 
-.kc-app-footer__links a {
-  color: var(--app-footer-foreground);
+.kc-app-footer__links p {
+  flex: 0 0 100%;
+  margin: 0;
+  color: var(--primary);
+}
+
+.kc-app-footer__links a,
+.kc-app-footer__links a:hover {
+  display: inline-flex;
+  min-height: 1.75rem;
+  align-items: center;
+  gap: 0.375rem;
+  color: inherit;
   text-decoration: none;
 }
 
 .kc-app-footer__links a:hover {
-  color: var(--app-footer-foreground);
   text-decoration: underline;
+}
+
+.kc-app-footer__icon {
+  width: 12px;
+  height: 12px;
+}
+
+@media (max-width: 47.99rem) {
+  .kc-app-footer__links {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .kc-app-footer__links p {
+    flex: none;
+    margin-bottom: 0.25rem;
+  }
+
+  .kc-app-footer__links a {
+    min-height: 2.5rem;
+  }
 }
 
 /* PatternFly takes the markers and spacing off lists, which the terms need back. */

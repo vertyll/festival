@@ -1,0 +1,72 @@
+@if (source.hasValue()) {
+  @let product = source.value();
+  <app-breadcrumb [above]="[{ path: '/products', name: 'page.products.title' | translate }]" [page]="name()" />
+  <div class="columns">
+    <app-gallery [pictures]="product.images" [name]="name()" />
+    <div class="choice">
+      <h1>{{ name() }}</h1>
+      <app-rich-text
+        [text]="'page.product.category' | translate: { path: category() ?? ('page.product.noCategory' | translate) }"
+      />
+      @for (option of product.options; track option.code) {
+        <div class="option" role="group" [attr.aria-label]="option.name | localized">
+          <span>{{ 'page.product.option' | translate: { option: option.name | localized } }}</span>
+          <div class="values">
+            @for (value of option.values; track value.code) {
+              <button
+                uiButton
+                appearance="outlined"
+                type="button"
+                [attr.aria-pressed]="chosen()[option.code] === value.code"
+                [disabled]="!isSelectable(product, chosen(), option.code, value.code)"
+                (click)="toggle(option.code, value.code)"
+              >
+                {{ value.label | localized }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+      @if (stocks().length) {
+        <ul>
+          @for (item of stocks(); track item.variant) {
+            <li>
+              <app-rich-text
+                [class.available]="item.available"
+                [text]="'page.product.variantStock' | translate: { variant: item.variant, stock: item.stock }"
+              />
+            </li>
+          }
+        </ul>
+      }
+      @if (product.totalStock !== null) {
+        <app-rich-text
+          [class.available]="product.totalStock > 0"
+          [text]="'page.product.totalStock' | translate: { stock: product.totalStock }"
+        />
+      }
+      <span class="price">
+        <app-rich-text [text]="'page.product.price' | translate" /> <app-price [amount]="product.price" />
+      </span>
+      @let chosenVariant = variant();
+      <button
+        uiButton
+        class="add"
+        type="button"
+        [disabled]="!chosenVariant?.available"
+        (click)="chosenVariant && addToCart(product, chosenVariant.valueCodes)"
+      >
+        <ng-icon name="heroShoppingBag" size="24" />
+        {{ (chosenVariant?.available === false ? 'page.product.unavailable' : 'page.product.addToCart') | translate }}
+      </button>
+    </div>
+  </div>
+  @if (product.description; as description) {
+    <h2>{{ 'page.product.description' | translate }}</h2>
+    <ui-card class="festival-panel description">{{ description | localized }}</ui-card>
+  }
+} @else if (source.error(); as error) {
+  <app-load-failure missingHeading="errors.product.notFound" [error]="error" (retry)="source.reload()" />
+} @else {
+  <app-busy />
+}

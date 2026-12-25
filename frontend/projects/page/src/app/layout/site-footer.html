@@ -1,0 +1,8 @@
+<footer>
+  <nav [attr.aria-label]="'page.footer.heading' | translate">
+    <p>{{ 'page.footer.heading' | translate }}</p>
+    @for (link of links; track link.path) {
+      <a [routerLink]="link.path">{{ link.label | translate }}<ng-icon name="heroArrowUpRight" size="12" /></a>
+    }
+  </nav>
+</footer>

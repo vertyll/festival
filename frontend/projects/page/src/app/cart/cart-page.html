@@ -1,0 +1,111 @@
+@if (toPay(); as total) {
+  <ui-card class="festival-panel alone" role="status">
+    <h1>{{ 'page.cart.thanks' | translate }}</h1>
+    <app-rich-text [text]="'page.cart.toPay' | translate: { total }" />
+    <a uiLink routerLink="/products">{{ 'page.cart.backToShop' | translate }}</a>
+  </ui-card>
+} @else if (lines(); as lines) {
+  <ui-card class="festival-panel" [class.alone]="!lines.length">
+    <h1>{{ 'page.cart.heading' | translate }}</h1>
+    @if (lines.length) {
+      <div class="lines">
+        <div class="columns" aria-hidden="true">
+          <span>{{ 'page.cart.columns.preview' | translate }}</span>
+          <span>{{ 'page.cart.columns.name' | translate }}</span>
+          <span>{{ 'page.cart.columns.quantity' | translate }}</span>
+          <span>{{ 'page.cart.columns.price' | translate }}</span>
+        </div>
+        <ul>
+          @for (line of lines; track line.key) {
+            <li>
+              @let name = line.product.name | localized;
+              @if (line.product.images.length) {
+                <button
+                  class="picture"
+                  type="button"
+                  aria-haspopup="dialog"
+                  [attr.aria-label]="'page.gallery.enlarge' | translate: { name }"
+                  (click)="enlarge(name, line.product.images)"
+                >
+                  <img alt="" [src]="line.product.images | firstPicture" />
+                </button>
+              } @else {
+                <img alt="" [src]="line.product.images | firstPicture" />
+              }
+              <div class="name">
+                <a [routerLink]="['/product', line.product.id]">{{ name }}</a>
+                @if (line.item.selection.length) {
+                  <span class="chosen">{{ line.item.selection | selection }}</span>
+                }
+              </div>
+              <div class="quantity">
+                <button
+                  uiButton
+                  iconOnly
+                  size="small"
+                  type="button"
+                  [attr.aria-label]="'page.cart.decrease' | translate"
+                  (click)="cart.remove(line.item)"
+                >
+                  <ng-icon name="heroMinus" size="16" />
+                </button>
+                <span aria-live="polite">{{ line.item.quantity }}</span>
+                <button
+                  uiButton
+                  iconOnly
+                  size="small"
+                  type="button"
+                  [attr.aria-label]="'page.cart.increase' | translate"
+                  [disabled]="!line.more"
+                  (click)="cart.add(line.item)"
+                >
+                  <ng-icon name="heroPlus" size="16" />
+                </button>
+              </div>
+              <app-price class="price" [amount]="line.item.quantity * line.product.price" />
+            </li>
+          }
+        </ul>
+        @if (settings.current(); as settings) {
+          <dl>
+            <div>
+              <dt>{{ 'page.cart.shipping' | translate }}</dt>
+              <dd><app-price [amount]="settings.shippingPrice" /></dd>
+            </div>
+            <div class="total">
+              <dt>{{ 'page.cart.total' | translate }}</dt>
+              <dd><app-price [amount]="itemsTotal() + settings.shippingPrice" /></dd>
+            </div>
+          </dl>
+        }
+      </div>
+    } @else {
+      <h2>{{ 'page.cart.empty' | translate }}</h2>
+      <p>{{ 'page.cart.emptyInvitation' | translate }}</p>
+      <a uiLink routerLink="/products">{{ 'page.cart.backToShop' | translate }}</a>
+    }
+  </ui-card>
+  @if (lines.length) {
+    <ui-card class="festival-panel">
+      <h2 class="heading">{{ 'page.cart.paymentHeading' | translate }}</h2>
+      @if (session.signedIn()) {
+        <app-shipping-form [form]="form" [errors]="errors" (send)="placeOrder()">
+          @if (settings.current()?.checkoutEnabled === false) {
+            <p>{{ 'page.cart.checkoutDisabled' | translate }}</p>
+          }
+          <app-failure [failure]="itemFailure() ?? errors.failure()" />
+          <button uiButton type="submit" [disabled]="!settings.current()?.checkoutEnabled" [loading]="placing()">
+            <ng-icon name="heroCreditCard" size="24" />{{ 'page.cart.placeOrder' | translate }}
+          </button>
+        </app-shipping-form>
+      } @else {
+        <p>{{ 'page.cart.loginRequired' | translate }}</p>
+        <button uiButton type="button" (click)="pages.signIn()">{{ 'page.cart.login' | translate }}</button>
+      }
+    </ui-card>
+  }
+} @else if (source.error(); as error) {
+  <app-load-failure class="alone" [error]="error" (retry)="source.reload()" />
+} @else {
+  <app-busy class="alone" />
+}

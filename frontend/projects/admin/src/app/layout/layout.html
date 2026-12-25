@@ -1,0 +1,110 @@
+<a class="skip" href="#content" (click)="$event.preventDefault(); content.focus()">
+  {{ 'common.skipToContent' | translate }}
+</a>
+<div class="app">
+  @if (session.administrator()) {
+    <nav
+      uiSideBar
+      [attr.aria-label]="'admin.nav.main' | translate"
+      [collapseLabel]="'admin.nav.collapse' | translate"
+      [expandLabel]="'admin.nav.expand' | translate"
+      [resizeLabel]="'admin.nav.resize' | translate"
+      [(collapsed)]="collapsed"
+      [(width)]="width"
+    >
+      <a uiSideBarHead routerLink="/" [attr.aria-label]="'admin.nav.home' | translate"
+        ><ng-icon uiSideBarMark class="logo" name="heroSun" size="28" />Sunset Festival</a
+      >
+      @for (place of module()?.places; track place.path) {
+        <a
+          uiSideBarItem
+          routerLinkActive
+          ariaCurrentWhenActive="page"
+          [routerLink]="place.path"
+          [routerLinkActiveOptions]="{ exact: place.path === '/' }"
+          [label]="place.label | translate"
+        >
+          <ng-icon size="20" [name]="place.icon" />
+        </a>
+      }
+      @if (module()?.actions?.length) {
+        <hr uiDivider />
+        @for (action of module()?.actions; track action.path) {
+          <a uiSideBarItem [routerLink]="action.path" [label]="action.label | translate">
+            <ng-icon size="20" [name]="action.icon" />
+          </a>
+        }
+      }
+      @if (!collapsed()) {
+        <p class="legal" uiText size="caption" tone="muted">
+          <a uiLink underline="hover" routerLink="/terms">{{ 'legal.termsOfUse.title' | translate }}</a>
+          <a uiLink underline="hover" routerLink="/privacy">{{ 'legal.privacyPolicy.title' | translate }}</a>
+          <span>© {{ year }} Sunset Festival</span>
+        </p>
+      }
+    </nav>
+  }
+  <div class="rest">
+    <header uiTopBar>
+      <a
+        class="home"
+        routerLink="/"
+        [class.narrow]="session.administrator()"
+        [attr.aria-label]="'admin.nav.home' | translate"
+        ><ng-icon class="logo" name="heroSun" size="28" />Sunset Festival</a
+      >
+      @if (modules().length > 1) {
+        <nav uiNavBar activeMark="fill" [attr.aria-label]="'admin.nav.modules' | translate">
+          @for (item of modules(); track item.label) {
+            <a
+              uiNavBarItem
+              [routerLink]="item.places[0]?.path"
+              [attr.aria-current]="item.label === module()?.label ? 'true' : null"
+            >
+              <ng-icon size="18" [name]="item.icon" />{{ item.label | translate }}
+            </a>
+          }
+        </nav>
+      }
+      <app-theme-menu uiTopBarEnd />
+      <app-language-menu uiTopBarEnd />
+      @if (session.administrator()) {
+        <app-account-menu uiTopBarEnd />
+      }
+    </header>
+    <main #content id="content" tabindex="-1">
+      <router-outlet />
+    </main>
+    @if (session.administrator()) {
+      <ui-tab-bar-levels>
+        @if (modules().length > 1) {
+          <nav uiNavBar activeMark="fill" ngProjectAs="[uiNavBar]" [attr.aria-label]="'admin.nav.modules' | translate">
+            @for (item of modules(); track item.label) {
+              <a
+                uiNavBarItem
+                [routerLink]="item.places[0]?.path"
+                [attr.aria-current]="item.label === module()?.label ? 'true' : null"
+              >
+                <ng-icon size="18" [name]="item.icon" />{{ item.label | translate }}
+              </a>
+            }
+          </nav>
+        }
+        <nav uiTabBar [attr.aria-label]="'admin.nav.main' | translate">
+          @for (place of module()?.places; track place.path) {
+            <a
+              uiTabBarItem
+              routerLinkActive
+              ariaCurrentWhenActive="page"
+              [routerLink]="place.path"
+              [routerLinkActiveOptions]="{ exact: place.path === '/' }"
+            >
+              <ng-icon uiTabBarIcon size="20" [name]="place.icon" />{{ place.label | translate }}
+            </a>
+          }
+        </nav>
+      </ui-tab-bar-levels>
+    }
+  </div>
+</div>
+<app-cookie-banner privacyPath="/privacy" termsPath="/terms" />

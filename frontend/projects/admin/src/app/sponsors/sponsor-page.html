@@ -1,0 +1,17 @@
+<form [formGroup]="form" (ngSubmit)="editor.save()">
+  <app-resource-form [editor]="editor">
+    <ui-form-section [heading]="'admin.section.basics' | translate">
+      <ui-form-grid>
+        <ui-field required [label]="'admin.sponsors.name' | translate" [error]="editor.errors.of('name')">
+          <input uiInput type="text" autocomplete="off" formControlName="name" />
+        </ui-field>
+        <ui-field required [label]="'admin.sponsors.link' | translate" [error]="editor.errors.of('link')">
+          <input uiInput type="url" autocomplete="off" placeholder="https://" formControlName="link" />
+        </ui-field>
+      </ui-form-grid>
+    </ui-form-section>
+    <ui-form-section [heading]="'admin.section.pictures' | translate">
+      <app-pictures-field formControlName="images" [error]="editor.errors.of('images')" />
+    </ui-form-section>
+  </app-resource-form>
+</form>

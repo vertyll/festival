@@ -9,6 +9,7 @@ record TranslationResponse(
     LocalizedText messages,
     LocalizedText defaults,
     boolean customized,
+    boolean locked,
     Instant updatedAt
 ) {
 }

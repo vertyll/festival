@@ -22,7 +22,7 @@ address:
 ```mermaid
 sequenceDiagram
     participant B as Browser
-    participant N as Next.js (page or panel)
+    participant N as nginx (page or panel)
     participant A as Back-end
     participant K as Keycloak
     participant R as Redis
@@ -43,9 +43,9 @@ sequenceDiagram
     Note over A: the request is authorized by the session's access token
 ```
 
-1. The application sends the browser to `/oauth2/authorization/page` or `/oauth2/authorization/admin`, which Next.js
+1. The application sends the browser to `/oauth2/authorization/page` or `/oauth2/authorization/admin`, which nginx
    forwards to the back-end. `LocalizedAuthorizationRequestResolver` builds the authorization request with PKCE and
-   passes the language from the `NEXT_LOCALE` cookie.
+   passes the language from the `lang` cookie.
 2. Keycloak returns to `/login/oauth2/code/{client}` on the application's own address. Spring Security exchanges the
    code with that client's secret and keeps the tokens in the HTTP session.
 3. `LoginRedirectHandler` sends the browser to the page the sign-in was started from, named by the front-end in
@@ -112,23 +112,23 @@ Keycloak draws the sign-in, sign-up, password reset and second-factor pages, and
 |---------------------------|----------------------------------------------------------------------------------------------------|
 | `login/theme.properties`  | extends `keycloak.v2`, whose templates draw every page, and names the legal pages                  |
 | `login/template.ftl`      | the page frame: a top bar with the name and the menus, a footer with the legal pages               |
-| `login/resources`         | `css/app.css`, the colors, type and card on PatternFly; `js/language.js`, the language handed back |
+| `login/resources`         | `css/app.css`, the look on PatternFly; `js/language.js` and `js/theme.js`, the choices handed back |
 | `login/messages`          | the texts of the bar and the footer, in Polish and English                                         |
 | `email/html/template.ftl` | the frame of every mail; its texts stay Keycloak's own                                             |
 
-The pages are light only, as the app is: `darkMode=false` in `theme.properties` turns off Keycloak's dark mode, and the
-theme menu with it.
-
 There are two themes, one per client. `festival-page`, the realm's `loginTheme` and `emailTheme`, draws the site's look,
-and `festival-admin`, set on the `festival-admin` client as its `login_theme` attribute, the panel's indigo screen,
-without a footer, as the panel has no legal pages. Mails always come in the site's look.
+with its header and its footer, and `festival-admin`, set on the `festival-admin` client as its `login_theme` attribute,
+the panel's. The site's pages are light only, as the site is: `darkMode=false` in `theme.properties` turns off
+Keycloak's dark mode, and the theme menu with it. The panel's are light or dark, and the theme chosen there or in the
+panel is kept in the cookie `ui_theme_festival`, which both read and write as they do the language's. Mails always come
+in the site's look.
 
 The language goes both ways. The sign-in page opens in the application's language, sent as `ui_locales`; Keycloak shows
 a signed-in person their account's language instead, so the application stores a signed-in person's choice there at
 once, through `PUT /api/account/language`, and again before an account action. The language the reader last chose, in
 the application or in Keycloak's own menu, is kept in the cookie `ui_locale_festival`, which both write, under the
 domain Keycloak shares with the application, the parent of Keycloak's host (on localhost, every port), and for a year:
-the front-end, which also keeps the `NEXT_LOCALE` cookie the back-end reads in step with it, reads it whenever a page
+the front-end, which also keeps the `lang` cookie the back-end reads in step with it, reads it whenever a page
 loads and writes it when the reader picks a language, and `language.js` writes it on a choice in Keycloak's menu. Being
 a shared record rather than a message, it keeps the two in step however the reader moves between them.
 
@@ -136,9 +136,9 @@ a shared record rather than a message, it keeps the two in step however the read
 its pages from that template, so after an upgrade of Keycloak the copy is compared with the new release's and brought up
 to date. The Keycloak theme workflow does the comparison: `keycloak/check-template.sh` fails when the template in the
 Keycloak image of `docker-compose.local.yml` is not the one the copy was made from, recorded as `parentTemplateSha256`
-in `theme.properties`, which changes with the copy. The colors are those of `frontend/apps/page/styles/globals.css` and
-`frontend/apps/admin/styles/globals.css`. A mail's colors are written as hex, since mail clients read neither `oklch()`
-nor `light-dark()`. The links of the bar and the footer lead to the client's base URL, `baseUrl` in the realm.
+in `theme.properties`, which changes with the copy. The colors are those of `frontend/projects/page/src/styles.css` and,
+for the panel, of Vertyll UI's default theme. A mail's colors are written as hex, since mail clients read neither
+`oklch()` nor `light-dark()`. The links of the bar and the footer lead to the client's base URL, `baseUrl` in the realm.
 
 The realm names the theme in `loginTheme` and `emailTheme`. Locally, compose mounts the folder into Keycloak. A Keycloak
 that serves several applications, each in its own realm, takes it as a JAR in `/opt/keycloak/providers`:
@@ -159,6 +159,6 @@ All in `backend/src/main/java/com/vertyll/festival/security` unless noted:
 | `SingleFlightRefreshTokenProvider`, `SharedRefreshes` | one refresh per refresh token                               |
 | `LogoutUrlResponder`                                  | Keycloak's end-session address                              |
 | `KeycloakLanguageFilter`                              | the language stored on the account before an account action |
-| `frontend/packages/shared/src/auth/session.tsx`       | signing in and out from the applications                    |
+| `frontend/projects/shared/src/session/session.ts`     | signing in and out from the applications                    |
 | `../keycloak/KeycloakAccounts`                        | the way into Keycloak's account: actions, language          |
-| `frontend/packages/shared/src/keycloak`               | the shared language and the account actions                 |
+| `frontend/projects/shared/src/keycloak`               | the shared language and theme, account actions              |

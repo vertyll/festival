@@ -1,0 +1,23 @@
+<ui-dialog [heading]="'page.nav.heading' | translate" [closeLabel]="'page.nav.closeMenu' | translate">
+  <nav [attr.aria-label]="'page.nav.heading' | translate">
+    <ul>
+      @for (place of places; track place.path) {
+        <li>
+          <a
+            uiNavItem
+            routerLinkActive
+            ariaCurrentWhenActive="page"
+            [routerLink]="place.path"
+            [count]="place.path === cartPath ? cart.count() : undefined"
+          >
+            @if (place.icon; as icon) {
+              <ng-icon size="20" [name]="icon" />
+            }
+            {{ place.label | translate }}
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+  <app-language-switch />
+</ui-dialog>

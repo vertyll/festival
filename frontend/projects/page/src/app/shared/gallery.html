@@ -1,0 +1,50 @@
+@if (filled() && pictures().length > 1) {
+  <ui-slides
+    controlsPosition="over"
+    [label]="'page.gallery.pictures' | translate"
+    [previousLabel]="'common.picture.previous' | translate"
+    [nextLabel]="'common.picture.next' | translate"
+    [slideLabel]="slideLabel"
+    [(index)]="index"
+  >
+    @for (picture of pictures(); track picture) {
+      <div uiSlide>
+        <button
+          class="large"
+          type="button"
+          aria-haspopup="dialog"
+          [attr.aria-label]="'page.gallery.enlarge' | translate: { name: name() }"
+          (click)="enlarge()"
+        >
+          <img alt="" [src]="picture" />
+        </button>
+      </div>
+    }
+  </ui-slides>
+} @else if (shown(); as picture) {
+  <button
+    class="large"
+    type="button"
+    aria-haspopup="dialog"
+    [attr.aria-label]="'page.gallery.enlarge' | translate: { name: name() }"
+    (click)="enlarge()"
+  >
+    <img alt="" [src]="picture" />
+  </button>
+  @if (pictures().length > 1) {
+    <div class="small" role="group" [attr.aria-label]="'page.gallery.pictures' | translate">
+      @for (small of pictures(); track small; let place = $index) {
+        <button
+          type="button"
+          [attr.aria-label]="'page.gallery.show' | translate: { number: place + 1 }"
+          [attr.aria-pressed]="place === index()"
+          (click)="index.set(place)"
+        >
+          <img alt="" [src]="small" />
+        </button>
+      }
+    </div>
+  }
+} @else {
+  <img class="none" src="/images/no-image-found.webp" [alt]="'common.noImageAlt' | translate" />
+}

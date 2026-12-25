@@ -14,6 +14,7 @@ import com.vertyll.festival.IntegrationTest;
 import com.vertyll.festival.common.MessageKeys;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -38,10 +39,10 @@ class TranslationsIT {
 
     @Test
     void messagesAreServedPerLanguage() throws Exception {
-        mvc.perform(get("/api/i18n/en"))
+        mvc.perform(get("/api/translations/en"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$['validation.required']").isString());
-        mvc.perform(get("/api/i18n/xx")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/translations/xx")).andExpect(status().isNotFound());
     }
 
     @Test
@@ -54,11 +55,11 @@ class TranslationsIT {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.customized").value(true))
             .andExpect(jsonPath("$.defaults.en").value("This field is required."));
-        mvc.perform(get("/api/i18n/en")).andExpect(jsonPath("$['validation.required']").value("Required"));
+        mvc.perform(get("/api/translations/en")).andExpect(jsonPath("$['validation.required']").value("Required"));
 
         mvc.perform(delete(REQUIRED_PATH + "/customization").with(admin()).with(csrf()))
             .andExpect(status().isNoContent());
-        mvc.perform(get("/api/i18n/en"))
+        mvc.perform(get("/api/translations/en"))
             .andExpect(jsonPath("$['validation.required']").value("This field is required."));
     }
 
@@ -72,6 +73,50 @@ class TranslationsIT {
     }
 
     @Test
+    void aPluralWithoutEveryFormOfItsLanguageIsRejected() throws Exception {
+        mvc.perform(update(TOO_LONG_PATH, "{max, plural, one {#} other {#}}", "At most {max}"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_PLURAL_FORMS))
+            .andExpect(jsonPath("$.args.forms").value("one, few, many, other"));
+    }
+
+    @Test
+    void nobodyChangesTheTermsAndThePolicies() throws Exception {
+        String termsPath = "/api/admin/translations/legal.termsOfUse.p1";
+
+        mvc.perform(update(termsPath, "Inne warunki", "Other terms"))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_LOCKED));
+        mvc.perform(delete(termsPath + "/customization").with(admin()).with(csrf())).andExpect(status().isConflict());
+        mvc.perform(
+            importFile(
+                TranslationSpreadsheetTest.sheet(
+                    new String[] {
+                        "key",
+                        "pl",
+                        "en"
+                    },
+                    new String[] {
+                        "legal.termsOfUse.p1",
+                        "Inne warunki",
+                        "Other terms"
+                    }
+                )
+            )
+        )
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_IMPORT_REJECTED))
+            .andExpect(
+                jsonPath("$.args.rejections[*].code").value(
+                    contains(MessageKeys.TRANSLATION_IMPORT_LOCKED_KEY, MessageKeys.TRANSLATION_IMPORT_LOCKED_KEY)
+                )
+            );
+        mvc.perform(get("/api/admin/translations").with(admin()))
+            .andExpect(jsonPath("$[?(@.key == 'legal.termsOfUse.p1')].locked").value(true))
+            .andExpect(jsonPath("$[?(@.key == 'validation.required')].locked").value(false));
+    }
+
+    @Test
     void spreadsheetExportsEveryKeyAndImportUpdatesOnlyExistingOnes() throws Exception {
         byte[] exported = mvc.perform(get(EXPORT_PATH).with(admin()))
             .andExpect(status().isOk())
@@ -80,7 +125,7 @@ class TranslationsIT {
             .getResponse()
             .getContentAsByteArray();
         assertThat(TranslationSpreadsheet.read(new ByteArrayInputStream(exported))).extracting(TranslationRow::key)
-            .contains("validation.required", "common.back");
+            .contains("validation.required", "common.close");
 
         mvc.perform(
             importFile(
@@ -104,10 +149,12 @@ class TranslationsIT {
             )
         )
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_IMPORT_UNKNOWN_KEY))
-            .andExpect(jsonPath("$.args.row").value(3))
-            .andExpect(jsonPath("$.args.key").value("new.key"));
-        mvc.perform(get("/api/i18n/en"))
+            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_IMPORT_REJECTED))
+            .andExpect(jsonPath("$.args.count").value(1))
+            .andExpect(jsonPath("$.args.rejections[0].code").value(MessageKeys.TRANSLATION_IMPORT_UNKNOWN_KEY))
+            .andExpect(jsonPath("$.args.rejections[0].row").value(3))
+            .andExpect(jsonPath("$.args.rejections[0].key").value("new.key"));
+        mvc.perform(get("/api/translations/en"))
             .andExpect(jsonPath("$['validation.required']").value("This field is required."))
             .andExpect(jsonPath("$['new.key']").doesNotExist());
 
@@ -125,9 +172,9 @@ class TranslationsIT {
                         "Required"
                     },
                     new String[] {
-                        "common.back",
-                        "Wróć",
-                        "Back"
+                        "common.close",
+                        "Zamknij",
+                        "Close"
                     }
                 )
             )
@@ -135,7 +182,7 @@ class TranslationsIT {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.updated").value(1))
             .andExpect(jsonPath("$.unchanged").value(1));
-        mvc.perform(get("/api/i18n/pl")).andExpect(jsonPath("$['validation.required']").value("Wymagane"));
+        mvc.perform(get("/api/translations/pl")).andExpect(jsonPath("$['validation.required']").value("Wymagane"));
 
         mvc.perform(importFile(exported)).andExpect(status().isOk()).andExpect(jsonPath("$.updated").value(1));
         mvc.perform(get("/api/admin/translations").with(admin()))

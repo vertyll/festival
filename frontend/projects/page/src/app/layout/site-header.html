@@ -1,0 +1,50 @@
+<header>
+  <div class="festival">
+    <a class="logo" routerLink="/">{{ 'page.header.logo' | translate }}</a>
+    <app-rich-text [text]="'page.header.dates' | translate" />
+    <span class="venue">{{ 'page.header.venue' | translate }}</span>
+  </div>
+  <div class="places">
+    <nav uiNavBar [attr.aria-label]="'page.nav.heading' | translate">
+      @for (section of sections; track section.path) {
+        <a uiNavBarItem routerLinkActive ariaCurrentWhenActive="page" [routerLink]="section.path">
+          {{ section.label | translate }}
+        </a>
+      }
+      <a
+        uiNavBarItem
+        routerLinkActive
+        ariaCurrentWhenActive="page"
+        [routerLink]="search.path"
+        [attr.aria-label]="search.label | translate"
+      >
+        <ng-icon name="heroMagnifyingGlass" size="24" />
+      </a>
+      <a uiNavBarItem routerLinkActive ariaCurrentWhenActive="page" [routerLink]="account.path">
+        <ng-icon name="heroUser" size="24" />{{ account.label | translate }}
+      </a>
+      <a
+        uiNavBarItem
+        routerLinkActive
+        ariaCurrentWhenActive="page"
+        [routerLink]="cartPlace.path"
+        [count]="cart.count()"
+      >
+        <ng-icon name="heroShoppingBag" size="24" />{{ cartPlace.label | translate }}
+      </a>
+    </nav>
+    <app-language-switch />
+  </div>
+  <button
+    uiButton
+    iconOnly
+    appearance="text"
+    class="menu"
+    type="button"
+    aria-haspopup="dialog"
+    [attr.aria-label]="'page.nav.menu' | translate"
+    (click)="openMenu()"
+  >
+    <ng-icon name="heroBars3" size="28" />
+  </button>
+</header>

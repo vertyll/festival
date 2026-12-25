@@ -1,0 +1,46 @@
+@if (login() === 'failed') {
+  <ui-alert banner tone="danger" [heading]="'page.home.loginError' | translate" />
+}
+<section class="hero">
+  <h1>{{ 'page.banner.title' | translate }}</h1>
+  <a uiButton class="ticket" routerLink="/products">
+    <ng-icon name="heroCreditCard" size="24" />{{ 'page.banner.buyTicket' | translate }}
+  </a>
+</section>
+@if (newest(); as newest) {
+  @if (newest.artists.length) {
+    <section class="part">
+      <h2 class="festival-title">{{ 'page.home.newArtists' | translate }}</h2>
+      <ul appGrid columns="two">
+        @for (artist of newest.artists; track artist.id) {
+          <li [appReveal]="$index"><app-artist-box [artist]="artist" /></li>
+        }
+      </ul>
+    </section>
+  }
+  @if (newest.products.length) {
+    <section class="part">
+      <h2 class="festival-title">{{ 'page.home.newProducts' | translate }}</h2>
+      <ul appGrid>
+        @for (product of newest.products; track product.id) {
+          <li [appReveal]="$index"><app-product-box [product]="product" /></li>
+        }
+      </ul>
+    </section>
+  }
+  @if (newest.news.length) {
+    <section class="part">
+      <h2 class="festival-title">{{ 'page.home.newNews' | translate }}</h2>
+      <ul appGrid [columns]="newest.news.length > 1 ? 'two-wide' : 'one'">
+        @for (item of newest.news; track item.id) {
+          <li class="wide" [appReveal]="$index"><app-news-box [news]="item" /></li>
+        }
+      </ul>
+    </section>
+  }
+} @else if (error(); as error) {
+  <app-load-failure [error]="error" (retry)="reload()" />
+} @else {
+  <app-busy />
+}
+<app-newsletter />

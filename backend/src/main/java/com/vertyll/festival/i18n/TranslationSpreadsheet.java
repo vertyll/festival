@@ -123,15 +123,10 @@ final class TranslationSpreadsheet {
     }
 
     private static TranslationRow toRow(int rowNumber, List<String> cells) {
-        String key = cells.get(KEY_COLUMN);
-        for (Language language : Language.values()) {
-            if (cells.get(column(language)).isEmpty()) {
-                throw new InvalidRequestException(
-                    MessageKeys.TRANSLATION_IMPORT_EMPTY_MESSAGE,
-                    Map.of("row", rowNumber, "key", key, "language", language.code())
-                );
-            }
-        }
-        return new TranslationRow(rowNumber, key, LocalizedText.from(language -> cells.get(column(language))));
+        return new TranslationRow(
+            rowNumber,
+            cells.get(KEY_COLUMN),
+            LocalizedText.from(language -> cells.get(column(language)))
+        );
     }
 }

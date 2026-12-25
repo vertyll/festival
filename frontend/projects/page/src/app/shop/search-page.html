@@ -1,0 +1,29 @@
+<h1 class="festival-title">{{ 'page.search.title' | translate }}</h1>
+<ui-input-group>
+  <ng-icon name="heroMagnifyingGlass" size="20" />
+  <input
+    uiInput
+    uiAutofocus
+    type="search"
+    autocomplete="off"
+    [attr.aria-label]="'page.search.label' | translate"
+    [placeholder]="'page.search.placeholder' | translate"
+    [value]="typed()"
+    (input)="type($event)"
+  />
+</ui-input-group>
+@if (wanted()) {
+  @if (searching() && !products()) {
+    <app-busy />
+  } @else if (source.error(); as error) {
+    <app-load-failure [error]="error" (retry)="source.reload()" />
+  } @else if (products()?.length) {
+    <ul appGrid [attr.aria-busy]="searching()">
+      @for (product of products(); track product.id) {
+        <li [appReveal]="$index"><app-product-box [product]="product" /></li>
+      }
+    </ul>
+  } @else if (!searching()) {
+    <p role="status">{{ 'page.search.noResults' | translate: { term: wanted() } }}</p>
+  }
+}

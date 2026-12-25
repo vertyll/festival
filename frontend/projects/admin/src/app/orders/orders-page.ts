@@ -1,0 +1,103 @@
+import { httpResource } from '@angular/common/http';
+import { Component, computed, inject } from '@angular/core';
+import { API } from '@festival/shared/api/api';
+import { Order, ORDER_STATUSES, OrderStatus } from '@festival/shared/api/types';
+import { DateTextPipe, LocalizedPipe, PricePipe, SelectionPipe } from '@festival/shared/i18n/formats';
+import { latest } from '@festival/shared/ui/latest';
+import { LoadFailure } from '@festival/shared/ui/load-failure';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { heroArrowPath } from '@ng-icons/heroicons/outline';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { UiBadge } from '@vertyll/ui/badge';
+import { UiButton } from '@vertyll/ui/button';
+import { UiEmptyState } from '@vertyll/ui/empty-state';
+import { UiFilter, UiFilterBar } from '@vertyll/ui/filter';
+import { UiPageHeader } from '@vertyll/ui/layout';
+import { UiLoading } from '@vertyll/ui/loading';
+import { queryListSignal, querySignal } from '@vertyll/ui/router';
+import { UiScrollArea } from '@vertyll/ui/scroll-area';
+import { UiTable, UiTableBar, UiTableCell } from '@vertyll/ui/table';
+import { UiTooltip } from '@vertyll/ui/tooltip';
+import { UiLink } from '@vertyll/ui/typography';
+import { pageQuery } from '../shared/page-query';
+import { contains, pageOf } from '../shared/paged';
+import { Paginator } from '../shared/paginator';
+import { RowsSkeleton } from '../shared/rows-skeleton';
+import { SearchField } from '../shared/search-field';
+
+const TONES = { AWAITING_PAYMENT: 'warning', PAID: 'success', CANCELLED: 'danger' } as const satisfies Record<
+  OrderStatus,
+  string
+>;
+
+/** What was ordered in the shop, by whom and where it goes, narrowed by the status and by the buyer. */
+@Component({
+  selector: 'app-orders-page',
+  imports: [
+    DateTextPipe,
+    LoadFailure,
+    LocalizedPipe,
+    NgIcon,
+    Paginator,
+    PricePipe,
+    RowsSkeleton,
+    SearchField,
+    SelectionPipe,
+    TranslatePipe,
+    UiBadge,
+    UiButton,
+    UiEmptyState,
+    UiFilter,
+    UiFilterBar,
+    UiLink,
+    UiLoading,
+    UiPageHeader,
+    UiScrollArea,
+    UiTable,
+    UiTableBar,
+    UiTableCell,
+    UiTooltip,
+  ],
+  viewProviders: [provideIcons({ heroArrowPath })],
+  templateUrl: './orders-page.html',
+  styleUrl: './orders-page.css',
+})
+export class OrdersPage {
+  private readonly translate = inject(TranslateService);
+
+  protected readonly tones = TONES;
+  protected readonly find = querySignal('find', { replaceUrl: true });
+  protected readonly status = queryListSignal('status', {
+    isValid: value => (ORDER_STATUSES as readonly string[]).includes(value),
+  });
+  protected readonly paging = pageQuery();
+  protected readonly statusOptions = computed(() =>
+    ORDER_STATUSES.map(status => ({
+      value: status as string,
+      label: this.translate.instant(`common.orderStatus.${status}`) as string,
+    })),
+  );
+
+  protected readonly orders = httpResource<Order[]>(() => `${API}/admin/orders`);
+  private readonly all = latest(this.orders);
+  protected readonly found = computed(() =>
+    this.all()?.filter(
+      ({ status, shipping: { name, email } }) =>
+        (!this.status().length || this.status().includes(status)) && contains(`${name} ${email}`, this.find()),
+    ),
+  );
+  protected readonly rows = pageOf(this.found, this.paging);
+  protected readonly narrowed = computed(() => !!this.find() || !!this.status().length);
+
+  protected search(text: string): void {
+    if (text !== this.find()) {
+      this.find.set(text);
+      this.paging.set(1);
+    }
+  }
+
+  protected choose(status: readonly string[]): void {
+    this.status.set(status);
+    this.paging.set(1);
+  }
+}
