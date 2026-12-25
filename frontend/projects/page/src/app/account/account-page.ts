@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { API } from '@festival/shared/api/api';
 import { Order, ProductCard } from '@festival/shared/api/types';
+import { ErrorMessages } from '@festival/shared/errors/error-messages';
 import { Failure } from '@festival/shared/forms/failure';
 import { FormErrors } from '@festival/shared/forms/form-errors';
 import { KeycloakAccount, KeycloakPages } from '@festival/shared/keycloak';
@@ -45,6 +46,7 @@ import { OrderSummary } from './order-summary';
 })
 export class AccountPage {
   private readonly http = inject(HttpClient);
+  private readonly messages = inject(ErrorMessages);
   private readonly toasts = inject(UiToasts);
   private readonly translate = inject(TranslateService);
   private readonly wishlist = inject(Wishlist);
@@ -73,7 +75,7 @@ export class AccountPage {
   }
 
   protected signOut(): void {
-    this.session.signOut().subscribe();
+    this.session.signOut().subscribe({ error: (error: unknown) => this.messages.show(error) });
   }
 
   protected saveAddress(): void {
