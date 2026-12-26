@@ -12,7 +12,7 @@ import org.springframework.web.multipart.MultipartFile;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/admin/media")
+@RequestMapping("/admin/media")
 @RequiredArgsConstructor
 class MediaAdminController {
 

@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/admin/settings")
+@RequestMapping("/admin/settings")
 @RequiredArgsConstructor
 class SettingsAdminController {
 

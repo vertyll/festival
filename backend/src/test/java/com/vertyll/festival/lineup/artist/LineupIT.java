@@ -35,7 +35,7 @@ class LineupIT {
 
     @Test
     void artistCannotPlayOnUnknownStage() throws Exception {
-        mvc.perform(asAdmin(post("/api/admin/artists")).content(artist(new ObjectId().toHexString())))
+        mvc.perform(asAdmin(post("/admin/artists")).content(artist(new ObjectId().toHexString())))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value(MessageKeys.ARTIST_STAGE_NOT_FOUND));
     }
@@ -43,18 +43,18 @@ class LineupIT {
     @Test
     void deletingStageDetachesItsArtists() throws Exception {
         String stage = createdId(
-            post("/api/admin/stages"),
+            post("/admin/stages"),
             "{\"translations\":[{\"language\":\"pl\",\"name\":\"Scena\"},{\"language\":\"en\",\"name\":\"Stage\"}]}"
         );
-        String artist = createdId(post("/api/admin/artists"), artist(stage));
+        String artist = createdId(post("/admin/artists"), artist(stage));
 
-        mvc.perform(asAdmin(delete("/api/admin/stages/" + stage))).andExpect(status().isNoContent());
+        mvc.perform(asAdmin(delete("/admin/stages/" + stage))).andExpect(status().isNoContent());
 
-        mvc.perform(asAdmin(get("/api/admin/artists/" + artist)))
+        mvc.perform(asAdmin(get("/admin/artists/" + artist)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.concert.stage").isEmpty())
             .andExpect(jsonPath("$.concert.time").value("21:00"));
-        mvc.perform(get("/api/artists/" + artist)).andExpect(status().isOk());
+        mvc.perform(get("/artists/" + artist)).andExpect(status().isOk());
     }
 
     private String createdId(MockHttpServletRequestBuilder request, String body) {

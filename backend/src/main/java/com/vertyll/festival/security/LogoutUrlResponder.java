@@ -37,7 +37,7 @@ final class LogoutUrlResponder implements LogoutSuccessHandler {
         @Nullable Authentication authentication
     ) throws IOException {
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        objectMapper.writeValue(response.getOutputStream(), Map.of("logoutUrl", logoutUrl(authentication)));
+        objectMapper.writeValue(response.getOutputStream(), Map.of("logout_url", logoutUrl(authentication)));
     }
 
     private String logoutUrl(@Nullable Authentication authentication) {

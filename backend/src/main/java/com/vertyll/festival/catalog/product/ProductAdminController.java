@@ -1,5 +1,7 @@
 package com.vertyll.festival.catalog.product;
 
+import java.net.URI;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -7,9 +9,9 @@ import jakarta.validation.constraints.Size;
 
 import org.bson.types.ObjectId;
 import org.jspecify.annotations.Nullable;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,12 +24,13 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.vertyll.festival.common.Language;
+import com.vertyll.festival.common.OffsetPageRequest;
 import com.vertyll.festival.common.PageResponse;
 
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/admin/products")
+@RequestMapping("/admin/products")
 @RequiredArgsConstructor
 class ProductAdminController {
 
@@ -35,13 +38,13 @@ class ProductAdminController {
 
     @GetMapping
     PageResponse<ProductAdminResponse> search(
-        @RequestParam(required = false) @Nullable @Size(max = 100) String term,
-        @RequestParam(defaultValue = PageResponse.FIRST_PAGE) @Min(0) int page,
-        @RequestParam(defaultValue = PageResponse.DEFAULT_SIZE) @Min(1) @Max(PageResponse.MAX_SIZE) int size,
+        @RequestParam(required = false) @Nullable @Size(max = 100) String q,
+        @RequestParam(defaultValue = PageResponse.FIRST_OFFSET) @Min(0) int offset,
+        @RequestParam(defaultValue = PageResponse.DEFAULT_LIMIT) @Min(1) @Max(PageResponse.MAX_LIMIT) int limit,
         Language language
     ) {
-        Pageable pageable = PageRequest.of(page, size, ProductSort.NEWEST.toSort());
-        return PageResponse.of(service.searchForAdmin(term, pageable, language));
+        Pageable pageable = OffsetPageRequest.of(offset, limit, ProductSort.parse(ProductSort.NEWEST_FIRST));
+        return PageResponse.of(service.searchForAdmin(q, pageable, language));
     }
 
     @GetMapping("/{id}")
@@ -50,9 +53,9 @@ class ProductAdminController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    ProductFormResponse create(@Valid @RequestBody ProductRequest request, Language language) {
-        return service.create(request, language);
+    ResponseEntity<ProductFormResponse> create(@Valid @RequestBody ProductRequest request, Language language) {
+        ProductFormResponse created = service.create(request, language);
+        return ResponseEntity.created(URI.create("products/" + created.id())).body(created);
     }
 
     @PutMapping("/{id}")

@@ -13,7 +13,7 @@ import lombok.RequiredArgsConstructor;
  * Whether the caller set up a second factor, and the credential the account page's turn-off button names to Keycloak.
  */
 @RestController
-@RequestMapping("/api/account/second-factor")
+@RequestMapping("/account/second-factor")
 @RequiredArgsConstructor
 class SecondFactorController {
 

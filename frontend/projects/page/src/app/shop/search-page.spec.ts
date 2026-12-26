@@ -34,7 +34,7 @@ describe('SearchPage', () => {
   it('looks for the word it was opened with, and keeps it in the address', async () => {
     const { asked, input } = await open('/search?term=kubek&page=2');
 
-    expect(await asked()).toMatchObject({ term: 'kubek', page: '1' });
+    expect(await asked()).toMatchObject({ q: 'kubek', offset: '24', limit: '24' });
     expect(input.value).toBe('kubek');
     // Longer than the rest after which what is typed goes to the address.
     await new Promise(resolve => setTimeout(resolve, 700));
@@ -48,7 +48,7 @@ describe('SearchPage', () => {
     input.value = 'bluza';
     input.dispatchEvent(new Event('input'));
 
-    expect(await asked()).toMatchObject({ term: 'bluza', page: '0' });
+    expect(await asked()).toMatchObject({ q: 'bluza', offset: '0' });
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/search?term=bluza'));
   });
 });

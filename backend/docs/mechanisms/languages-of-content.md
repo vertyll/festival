@@ -5,11 +5,11 @@ labels and errors of the applications are the [translation catalog](translation-
 
 Whoever reads gets one language, and whoever edits gets them all:
 
-| Request                                              | Answer                                                          |
-|------------------------------------------------------|-----------------------------------------------------------------|
-| a list, or a page of the festival                    | each text in the reader's language, and `language`, which it is |
-| `GET /api/admin/{kind}/{id}`, and a create or update | the same, and `translations`, with the texts in every language  |
-| the body of a create or update                       | `translations` only, one for each language                      |
+| Request                                          | Answer                                                          |
+|--------------------------------------------------|-----------------------------------------------------------------|
+| a list, or a page of the festival                | each text in the reader's language, and `language`, which it is |
+| `GET /admin/{kind}/{id}`, and a create or update | the same, and `translations`, with the texts in every language  |
+| the body of a create or update                   | `translations` only, one for each language                      |
 
 ```json
 {

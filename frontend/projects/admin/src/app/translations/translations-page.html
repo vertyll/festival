@@ -97,10 +97,10 @@
                     } @else {
                       <ui-badge tone="warning">{{ 'admin.translations.missing' | translate }}</ui-badge>
                     }
-                    @if (inLanguage.overriddenDefault !== null) {
+                    @if (inLanguage.overridden_default !== null) {
                       <ui-badge tone="warning">{{ 'admin.translations.outdated.label' | translate }}</ui-badge>
                     } @else if (inLanguage.customized) {
-                      <ui-badge tone="primary" [uiTooltip]="translation.updatedAt | dateText: 'time'">{{
+                      <ui-badge tone="primary" [uiTooltip]="translation.updated_at | dateText: 'time'">{{
                         'admin.translations.customized' | translate
                       }}</ui-badge>
                     }

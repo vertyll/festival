@@ -80,16 +80,16 @@ class SecurityConfig {
     private static final String HOST_PREFIX = "__Host-";
 
     private static final String[] PUBLIC_READ_ENDPOINTS = {
-        "/api/me",
-        "/api/settings",
-        "/api/products",
-        "/api/products/*",
-        "/api/artists",
-        "/api/artists/*",
-        "/api/news",
-        "/api/news/*",
-        "/api/sponsors",
-        "/api/translations/*"
+        "/me",
+        "/settings",
+        "/products",
+        "/products/*",
+        "/artists",
+        "/artists/*",
+        "/news",
+        "/news/*",
+        "/sponsors",
+        "/translations/*"
     };
 
     // The one place that assembles the filter chain takes every collaborator a filter in it needs.
@@ -111,11 +111,11 @@ class SecurityConfig {
         http.authorizeHttpRequests(
             authorize -> authorize.requestMatchers(HttpMethod.GET, PUBLIC_READ_ENDPOINTS)
                 .permitAll()
-                .requestMatchers("/api/admin/**")
+                .requestMatchers("/admin/**")
                 .hasRole(Roles.ADMIN)
-                .requestMatchers("/api/account/**")
+                .requestMatchers("/account/**")
                 .authenticated()
-                .requestMatchers(HttpMethod.POST, "/api/orders")
+                .requestMatchers(HttpMethod.POST, "/orders")
                 .authenticated()
                 .requestMatchers("/actuator/health", "/actuator/health/**", "/error")
                 .permitAll()

@@ -9,7 +9,7 @@ import com.vertyll.festival.common.ListResponse;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/sponsors")
+@RequestMapping("/sponsors")
 @RequiredArgsConstructor
 class SponsorPublicController {
 

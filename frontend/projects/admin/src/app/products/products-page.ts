@@ -24,7 +24,7 @@ export class ProductsPage {
     {
       header: 'admin.products.stock',
       number: true,
-      text: ({ totalStock }) => this.formats.number(totalStock),
+      text: ({ total_stock }) => this.formats.number(total_stock),
     },
   ];
 }

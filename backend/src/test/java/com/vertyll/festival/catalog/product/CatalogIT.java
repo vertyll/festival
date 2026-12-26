@@ -38,10 +38,10 @@ class CatalogIT {
 
     @Test
     void customerSeesProductInNestedCategoryWithStockHiddenPerSettings() throws Exception {
-        String clothes = createdId(post("/api/admin/categories"), category("Odzież", null));
-        String tShirts = createdId(post("/api/admin/categories"), category("Koszulki", clothes));
+        String clothes = createdId(post("/admin/categories"), category("Odzież", null));
+        String tShirts = createdId(post("/admin/categories"), category("Koszulki", clothes));
         String product = createdId(
-            post("/api/admin/products"),
+            post("/admin/products"),
             """
                       {
                         "translations": [
@@ -60,29 +60,29 @@ class CatalogIT {
                           ]
                         }],
                         "variants": [
-                          {"valueCodes": ["m"], "stock": 0},
-                          {"valueCodes": ["s"], "stock": 3}
+                          {"value_codes": ["m"], "stock": 0},
+                          {"value_codes": ["s"], "stock": 3}
                         ]
                       }
                       """
                 .formatted(tShirts)
         );
 
-        mvc.perform(get("/api/products/" + product).header(HttpHeaders.ACCEPT_LANGUAGE, "en-GB,pl;q=0.5"))
+        mvc.perform(get("/products/" + product).header(HttpHeaders.ACCEPT_LANGUAGE, "en-GB,pl;q=0.5"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(product))
             .andExpect(jsonPath("$.price").value(79.9))
-            .andExpect(jsonPath("$.totalStock").value(3))
+            .andExpect(jsonPath("$.total_stock").value(3))
             .andExpect(jsonPath("$.name").value("Festival T-shirt"))
             .andExpect(jsonPath("$.language").value("en"))
             .andExpect(jsonPath("$.translations").doesNotExist())
             .andExpect(jsonPath("$.options[0].name").value("Size"))
-            .andExpect(jsonPath("$.variants[0].valueCodes[0]").value("s"))
+            .andExpect(jsonPath("$.variants[0].value_codes[0]").value("s"))
             .andExpect(jsonPath("$.variants[0].available").value(true))
             .andExpect(jsonPath("$.variants[0].stock").isEmpty())
             .andExpect(jsonPath("$.variants[1].available").value(false))
-            .andExpect(jsonPath("$.categoryPath[0].name").value("Odzież (en)"))
-            .andExpect(jsonPath("$.categoryPath[1].name").value("Koszulki (en)"));
+            .andExpect(jsonPath("$.category_path[0].name").value("Odzież (en)"))
+            .andExpect(jsonPath("$.category_path[1].name").value("Koszulki (en)"));
     }
 
     @Test
@@ -103,20 +103,25 @@ class CatalogIT {
                             ]
                           }],
                           "variants": [
-                            {"valueCodes": ["m"], "stock": 4},
-                            {"valueCodes": ["s"], "stock": 2}
+                            {"value_codes": ["m"], "stock": 4},
+                            {"value_codes": ["s"], "stock": 2}
                           ]
                         }
                         """;
 
         MvcTestResult result = MockMvcTester.create(mvc)
-            .perform(asAdmin(post("/api/admin/products")).header(HttpHeaders.ACCEPT_LANGUAGE, "en").content(product));
+            .perform(asAdmin(post("/admin/products")).header(HttpHeaders.ACCEPT_LANGUAGE, "en").content(product));
 
         assertThat(result).hasStatus(HttpStatus.CREATED);
+        assertThat(result).headers()
+            .hasHeaderSatisfying(
+                HttpHeaders.LOCATION,
+                location -> assertThat(location).first().asString().startsWith("products/")
+            );
         String body = new String(result.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8);
         String id = JsonPath.read(body, "$.id");
-        String createdAt = JsonPath.read(body, "$.createdAt");
-        String updatedAt = JsonPath.read(body, "$.updatedAt");
+        String createdAt = JsonPath.read(body, "$.created_at");
+        String updatedAt = JsonPath.read(body, "$.updated_at");
         assertThat(result).bodyJson().isStrictlyEqualTo("""
                 {
                   "id": "%s",
@@ -148,11 +153,11 @@ class CatalogIT {
                     ]
                   }],
                   "variants": [
-                    {"valueCodes": ["s"], "stock": 2},
-                    {"valueCodes": ["m"], "stock": 4}
+                    {"value_codes": ["s"], "stock": 2},
+                    {"value_codes": ["m"], "stock": 4}
                   ],
-                  "createdAt": "%s",
-                  "updatedAt": "%s"
+                  "created_at": "%s",
+                  "updated_at": "%s"
                 }
                 """.formatted(id, createdAt, updatedAt));
     }
@@ -167,10 +172,14 @@ class CatalogIT {
                         }
                         """;
 
-        MvcTestResult result =
-                MockMvcTester.create(mvc).perform(asAdmin(post("/api/admin/attributes")).content(attribute));
+        MvcTestResult result = MockMvcTester.create(mvc).perform(asAdmin(post("/admin/attributes")).content(attribute));
 
         assertThat(result).hasStatus(HttpStatus.CREATED);
+        assertThat(result).headers()
+            .hasHeaderSatisfying(
+                HttpHeaders.LOCATION,
+                location -> assertThat(location).first().asString().startsWith("attributes/")
+            );
         String body = new String(result.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8);
         String id = JsonPath.read(body, "$.id");
         assertThat(result).bodyJson().isStrictlyEqualTo("""
@@ -191,7 +200,7 @@ class CatalogIT {
     @Test
     void nestedOptionValuesAreValidatedWithMessageKeys() throws Exception {
         mvc.perform(
-            asAdmin(post("/api/admin/products")).content(
+            asAdmin(post("/admin/products")).content(
                 """
                               {
                                 "translations": [
@@ -204,7 +213,7 @@ class CatalogIT {
                                   "translations": [{"language": "pl", "name": "Kolor"}, {"language": "en", "name": "Colour"}],
                                   "values": [{"code": "Black!", "translations": [{"language": "pl", "label": "Czarny"}, {"language": "en", "label": "Black"}]}]
                                 }],
-                                "variants": [{"valueCodes": ["black"], "stock": 1}]
+                                "variants": [{"value_codes": ["black"], "stock": 1}]
                               }
                               """
             )
@@ -212,7 +221,7 @@ class CatalogIT {
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errors['options[0].values[0].code'].code").value(MessageKeys.CODE_INVALID));
         mvc.perform(
-            asAdmin(post("/api/admin/attributes")).content(
+            asAdmin(post("/admin/attributes")).content(
                 """
                         {"translations": [{"language": "pl", "name": "Kolor"}, {"language": "en", "name": "Colour"}], "values": [{"code": "black", "translations": []}]}
                         """
@@ -225,7 +234,7 @@ class CatalogIT {
     @Test
     void variantsMustCoverEveryCombination() throws Exception {
         mvc.perform(
-            asAdmin(post("/api/admin/products")).content(
+            asAdmin(post("/admin/products")).content(
                 """
                               {
                                 "translations": [
@@ -241,7 +250,7 @@ class CatalogIT {
                                     {"code": "white", "translations": [{"language": "pl", "label": "Biały"}, {"language": "en", "label": "White"}]}
                                   ]
                                 }],
-                                "variants": [{"valueCodes": ["black"], "stock": 1}]
+                                "variants": [{"value_codes": ["black"], "stock": 1}]
                               }
                               """
             )
@@ -250,14 +259,14 @@ class CatalogIT {
 
     @Test
     void priceAndStockHaveUpperLimits() throws Exception {
-        mvc.perform(asAdmin(post("/api/admin/products")).content("""
+        mvc.perform(asAdmin(post("/admin/products")).content("""
                       {
                         "translations": [
                   {"language": "pl", "name": "Czapka", "description": null},
                   {"language": "en", "name": "Cap", "description": null}
                 ], "price": 100000000.00,
                         "category": null, "images": [], "options": [],
-                        "variants": [{"valueCodes": [], "stock": 1000001}]
+                        "variants": [{"value_codes": [], "stock": 1000001}]
                       }
                       """))
             .andExpect(status().isBadRequest())
@@ -270,7 +279,7 @@ class CatalogIT {
     @Test
     void everyLanguageIsRequiredAndErrorsAreReturnedAsKeys() throws Exception {
         mvc.perform(
-            asAdmin(post("/api/admin/stages")).content(
+            asAdmin(post("/admin/stages")).content(
                 "{\"translations\":[{\"language\":\"pl\",\"name\":\"Scena\"},{\"language\":\"en\",\"name\":\" \"}]}"
             )
         )
@@ -278,7 +287,7 @@ class CatalogIT {
             .andExpect(jsonPath("$.code").value(MessageKeys.INVALID_FORM))
             .andExpect(jsonPath("$.errors['translations[1].name'].code").value(MessageKeys.REQUIRED));
         mvc.perform(
-            asAdmin(post("/api/admin/stages")).content(
+            asAdmin(post("/admin/stages")).content(
                 "{\"translations\":[{\"language\":\"pl\",\"name\":\"Scena\"},{\"language\":\"en\",\"name\":\"%s\"}]}"
                     .formatted("x".repeat(51))
             )
@@ -290,19 +299,19 @@ class CatalogIT {
 
     @Test
     void aTextInOneLanguageOnlyIsRefused() throws Exception {
-        mvc.perform(asAdmin(post("/api/admin/stages")).content("""
+        mvc.perform(asAdmin(post("/admin/stages")).content("""
                 {"translations": [{"language": "pl", "name": "Scena"}]}
                 """))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errors.translations.code").value(MessageKeys.EVERY_LANGUAGE));
-        mvc.perform(asAdmin(post("/api/admin/products")).content("""
+        mvc.perform(asAdmin(post("/admin/products")).content("""
                 {
                   "translations": [
                     {"language": "pl", "name": "Czapka", "description": "Ciepła"},
                     {"language": "en", "name": "Cap", "description": null}
                   ],
                   "price": 10.00, "category": null, "images": [], "options": [],
-                  "variants": [{"valueCodes": [], "stock": 1}]
+                  "variants": [{"value_codes": [], "stock": 1}]
                 }
                 """))
             .andExpect(status().isBadRequest())
@@ -311,19 +320,19 @@ class CatalogIT {
 
     @Test
     void aListIsInOneLanguageAndTheFormInEvery() throws Exception {
-        String id = createdId(post("/api/admin/categories"), category("Kubki", null));
+        String id = createdId(post("/admin/categories"), category("Kubki", null));
         String inList = "$.items[?(@.id == '" + id + "')]";
 
-        mvc.perform(asAdmin(get("/api/admin/categories")).header(HttpHeaders.ACCEPT_LANGUAGE, "en"))
+        mvc.perform(asAdmin(get("/admin/categories")).header(HttpHeaders.ACCEPT_LANGUAGE, "en"))
             .andExpect(jsonPath(inList + ".name").value("Kubki (en)"))
             .andExpect(jsonPath(inList + ".language").value("en"))
             .andExpect(jsonPath(inList + ".translations").doesNotExist());
-        mvc.perform(asAdmin(get("/api/admin/categories")))
+        mvc.perform(asAdmin(get("/admin/categories")))
             .andExpect(jsonPath(inList + ".name").value("Kubki"))
             .andExpect(jsonPath(inList + ".language").value("pl"));
-        mvc.perform(asAdmin(get("/api/admin/categories")).header(HttpHeaders.ACCEPT_LANGUAGE, "de"))
+        mvc.perform(asAdmin(get("/admin/categories")).header(HttpHeaders.ACCEPT_LANGUAGE, "de"))
             .andExpect(jsonPath(inList + ".language").value("pl"));
-        mvc.perform(asAdmin(get("/api/admin/categories/" + id)))
+        mvc.perform(asAdmin(get("/admin/categories/" + id)))
             .andExpect(jsonPath("$.translations[0].language").value("pl"))
             .andExpect(jsonPath("$.translations[0].name").value("Kubki"))
             .andExpect(jsonPath("$.translations[1].language").value("en"))
@@ -333,53 +342,52 @@ class CatalogIT {
     @Test
     void unknownFieldsAreRejected() throws Exception {
         mvc.perform(
-            asAdmin(post("/api/admin/stages")).content(
-                "{\"translations\":[{\"language\":\"pl\",\"name\":\"Scena\"},{\"language\":\"en\",\"name\":\"Stage\"}],\"createdAt\":\"2020-01-01\"}"
+            asAdmin(post("/admin/stages")).content(
+                "{\"translations\":[{\"language\":\"pl\",\"name\":\"Scena\"},{\"language\":\"en\",\"name\":\"Stage\"}],\"created_at\":\"2020-01-01\"}"
             )
         ).andExpect(status().isBadRequest());
     }
 
     @Test
     void searchTreatsRegexMetacharactersLiterally() throws Exception {
-        mvc.perform(get("/api/products").param("term", "(a+)+$[")).andExpect(status().isOk());
+        mvc.perform(get("/products").param("q", "(a+)+$[")).andExpect(status().isOk());
     }
 
     @Test
     void productsComeByPagesWithNoneTwice() throws Exception {
         for (String name : List.of("Strona A", "Strona B", "Strona C")) {
-            createdId(post("/api/admin/products"), """
+            createdId(post("/admin/products"), """
                     {
                       "translations": [
                         {"language": "pl", "name": "%s", "description": "Opis"},
                         {"language": "en", "name": "%s", "description": "Description"}
                       ],
                       "price": 5.00, "category": null, "images": [], "options": [],
-                      "variants": [{"valueCodes": [], "stock": 1}]
+                      "variants": [{"value_codes": [], "stock": 1}]
                     }
                     """.formatted(name, name));
         }
 
-        mvc.perform(get("/api/products").param("term", "strona").param("size", "2"))
+        mvc.perform(get("/products").param("q", "strona").param("limit", "2"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.items[*].name").value(contains("Strona C", "Strona B")))
             .andExpect(jsonPath("$.pagination.total").value(3))
-            .andExpect(jsonPath("$.pagination.page").value(0))
-            .andExpect(jsonPath("$.pagination.pageSize").value(2))
-            .andExpect(jsonPath("$.pagination.totalPages").value(2))
-            .andExpect(jsonPath("$.pagination.hasMore").value(true));
-        mvc.perform(asAdmin(get("/api/admin/products")).param("term", "strona").param("size", "2").param("page", "1"))
+            .andExpect(jsonPath("$.pagination.offset").value(0))
+            .andExpect(jsonPath("$.pagination.limit").value(2));
+        mvc.perform(asAdmin(get("/admin/products")).param("q", "strona").param("limit", "2").param("offset", "2"))
             .andExpect(jsonPath("$.items[*].name").value(contains("Strona A")))
-            .andExpect(jsonPath("$.pagination.hasMore").value(false));
-        mvc.perform(get("/api/products").param("size", "101")).andExpect(status().isBadRequest());
-        mvc.perform(get("/api/products").param("page", "-1")).andExpect(status().isBadRequest());
+            .andExpect(jsonPath("$.pagination.offset").value(2));
+        mvc.perform(get("/products").param("limit", "101")).andExpect(status().isBadRequest());
+        mvc.perform(get("/products").param("sort", "stock")).andExpect(status().isBadRequest());
+        mvc.perform(get("/products").param("offset", "-1")).andExpect(status().isBadRequest());
     }
 
     @Test
     void categoryCannotBecomeItsOwnAncestor() throws Exception {
-        String parent = createdId(post("/api/admin/categories"), category("A", null));
-        String child = createdId(post("/api/admin/categories"), category("B", parent));
+        String parent = createdId(post("/admin/categories"), category("A", null));
+        String child = createdId(post("/admin/categories"), category("B", parent));
 
-        mvc.perform(asAdmin(put("/api/admin/categories/" + parent)).content(category("A", child)))
+        mvc.perform(asAdmin(put("/admin/categories/" + parent)).content(category("A", child)))
             .andExpect(status().isBadRequest());
     }
 

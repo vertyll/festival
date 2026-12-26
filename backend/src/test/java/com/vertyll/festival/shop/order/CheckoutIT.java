@@ -123,47 +123,45 @@ class CheckoutIT {
         );
 
         MvcTestResult result = MockMvcTester.create(mvc)
-            .perform(
-                post("/api/orders").with(customer()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
-                        {
-                          "shipping": {
-                            "name": " Jan ", "email": "jan@example.com", "streetAddress": "Długa 1",
-                            "postalCode": "80-001", "city": "Gdańsk", "country": "Polska"
-                          },
-                          "items": [{"product": {"id": "%s"}, "selectedOptions": {"size": "m"}, "quantity": 2}]
-                        }
-                        """.formatted(tShirt))
-            );
+            .perform(post("/orders").with(customer()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
+                    {
+                      "shipping": {
+                        "name": " Jan ", "email": "jan@example.com", "street_address": "Długa 1",
+                        "postal_code": "80-001", "city": "Gdańsk", "country": "Polska"
+                      },
+                      "items": [{"product": {"id": "%s"}, "selected_options": {"size": "m"}, "quantity": 2}]
+                    }
+                    """.formatted(tShirt)));
 
         assertThat(result).hasStatus(HttpStatus.CREATED);
         String body = new String(result.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8);
         String id = JsonPath.read(body, "$.id");
-        String createdAt = JsonPath.read(body, "$.createdAt");
+        String createdAt = JsonPath.read(body, "$.created_at");
         assertThat(result).bodyJson().isStrictlyEqualTo("""
                 {
                   "id": "%s",
                   "status": "AWAITING_PAYMENT",
                   "lines": [{
                     "product": {"id": "%s", "name": "Koszulka", "language": "pl"},
-                    "valueCodes": ["m"],
+                    "value_codes": ["m"],
                     "selection": [{
                       "option": "Rozmiar",
                       "value": "M",
                       "language": "pl"
                     }],
-                    "unitPrice": 49.99,
+                    "unit_price": 49.99,
                     "quantity": 2,
-                    "lineTotal": 99.98
+                    "line_total": 99.98
                   }],
                   "shipping": {
-                    "name": "Jan", "email": "jan@example.com", "streetAddress": "Długa 1",
-                    "postalCode": "80-001", "city": "Gdańsk", "country": "Polska"
+                    "name": "Jan", "email": "jan@example.com", "street_address": "Długa 1",
+                    "postal_code": "80-001", "city": "Gdańsk", "country": "Polska"
                   },
-                  "itemsTotal": 99.98,
-                  "shippingPrice": 15.00,
+                  "items_total": 99.98,
+                  "shipping_price": 15.00,
                   "total": 114.98,
                   "currency": "PLN",
-                  "createdAt": "%s"
+                  "created_at": "%s"
                 }
                 """.formatted(id, tShirt, createdAt));
     }
@@ -173,17 +171,17 @@ class CheckoutIT {
         ObjectId soldOut = insertProduct("Plakat", "5.00", List.of(), List.of(variant(List.of(), 0)));
 
         mvc.perform(
-            post("/api/orders").with(customer())
+            post("/orders").with(customer())
                 .with(csrf())
                 .header(HttpHeaders.ACCEPT_LANGUAGE, "en")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
                           "shipping": {
-                            "name": "Jan", "email": "jan@example.com", "streetAddress": "Długa 1",
-                            "postalCode": "80-001", "city": "Gdańsk", "country": "Polska"
+                            "name": "Jan", "email": "jan@example.com", "street_address": "Długa 1",
+                            "postal_code": "80-001", "city": "Gdańsk", "country": "Polska"
                           },
-                          "items": [{"product": {"id": "%s"}, "selectedOptions": {}, "quantity": 1}]
+                          "items": [{"product": {"id": "%s"}, "selected_options": {}, "quantity": 1}]
                         }
                         """.formatted(soldOut))
         ).andExpect(status().isConflict()).andExpect(jsonPath("$.args.product").value("Plakat (en)"));

@@ -1,9 +1,12 @@
 package com.vertyll.festival.catalog.attribute;
 
+import java.net.URI;
+
 import jakarta.validation.Valid;
 
 import org.bson.types.ObjectId;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,7 +23,7 @@ import com.vertyll.festival.common.ListResponse;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/admin/attributes")
+@RequestMapping("/admin/attributes")
 @RequiredArgsConstructor
 class AttributeAdminController {
 
@@ -37,9 +40,9 @@ class AttributeAdminController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    AttributeFormResponse create(@Valid @RequestBody AttributeRequest request, Language language) {
-        return service.create(request, language);
+    ResponseEntity<AttributeFormResponse> create(@Valid @RequestBody AttributeRequest request, Language language) {
+        AttributeFormResponse created = service.create(request, language);
+        return ResponseEntity.created(URI.create("attributes/" + created.id())).body(created);
     }
 
     @PutMapping("/{id}")

@@ -14,7 +14,6 @@ import java.util.stream.Collectors;
 import org.bson.types.ObjectId;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.aggregation.Aggregation;
@@ -29,6 +28,7 @@ import com.vertyll.festival.common.InvalidRequestException;
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.MongoQueries;
+import com.vertyll.festival.common.OffsetPageRequest;
 import com.vertyll.festival.common.SearchPatterns;
 import com.vertyll.festival.settings.ShopProperties;
 import com.vertyll.festival.settings.ShopSettingsService;
@@ -87,13 +87,14 @@ class OrderService {
         }
     }
 
-    Page<OrderResponse> findByCustomer(String customerId, int page, int size, Language language) {
-        return repository.findByCustomerId(customerId, PageRequest.of(page, size, NEWEST_FIRST))
+    Page<OrderResponse> findByCustomer(String customerId, int offset, int limit, Language language) {
+        return repository.findByCustomerId(customerId, OffsetPageRequest.of(offset, limit, NEWEST_FIRST))
             .map(order -> mapper.toResponse(order, language));
     }
 
-    Page<OrderResponse> search(OrderSearch search, int page, int size, Language language) {
-        return MongoQueries.page(mongo, toQuery(search), PageRequest.of(page, size, NEWEST_FIRST), OrderDocument.class)
+    Page<OrderResponse> search(OrderSearch search, int offset, int limit, Language language) {
+        return MongoQueries
+            .page(mongo, toQuery(search), OffsetPageRequest.of(offset, limit, NEWEST_FIRST), OrderDocument.class)
             .map(order -> mapper.toResponse(order, language));
     }
 

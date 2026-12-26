@@ -1,9 +1,12 @@
 package com.vertyll.festival.lineup.artist;
 
+import java.net.URI;
+
 import jakarta.validation.Valid;
 
 import org.bson.types.ObjectId;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,7 +22,7 @@ import com.vertyll.festival.common.ListResponse;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/admin/artists")
+@RequestMapping("/admin/artists")
 @RequiredArgsConstructor
 class ArtistAdminController {
 
@@ -36,9 +39,9 @@ class ArtistAdminController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    ArtistFormResponse create(@Valid @RequestBody ArtistRequest request) {
-        return service.create(request);
+    ResponseEntity<ArtistFormResponse> create(@Valid @RequestBody ArtistRequest request) {
+        ArtistFormResponse created = service.create(request);
+        return ResponseEntity.created(URI.create("artists/" + created.id())).body(created);
     }
 
     @PutMapping("/{id}")

@@ -64,8 +64,8 @@ export interface Artist {
   name: string;
   images: string[];
   concert: Concert<ObjectReference>;
-  createdAt: string;
-  updatedAt: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface DescriptionTranslation extends Translated {
@@ -99,8 +99,8 @@ export interface News {
   description: string;
   language: Language;
   images: string[];
-  createdAt: string;
-  updatedAt: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface NewsTranslation extends Translated {
@@ -122,8 +122,8 @@ export interface Sponsor {
   name: string;
   link: string;
   images: string[];
-  createdAt: string;
-  updatedAt: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface SponsorRequest {
@@ -198,7 +198,7 @@ export interface ProductOptionRequest {
 }
 
 export interface ProductVariant {
-  valueCodes: string[];
+  value_codes: string[];
   stock: number;
 }
 
@@ -212,7 +212,7 @@ export interface ProductCard {
 }
 
 export interface VariantAvailability {
-  valueCodes: string[];
+  value_codes: string[];
   available: boolean;
   stock: number | null;
 }
@@ -226,8 +226,8 @@ export interface ProductDetails {
   images: string[];
   options: ProductOption[];
   variants: VariantAvailability[];
-  totalStock: number | null;
-  categoryPath: Reference[];
+  total_stock: number | null;
+  category_path: Reference[];
 }
 
 export interface AdminProduct {
@@ -236,7 +236,7 @@ export interface AdminProduct {
   language: Language;
   price: number;
   images: string[];
-  totalStock: number;
+  total_stock: number;
 }
 
 export interface ProductTranslation extends Translated {
@@ -256,8 +256,8 @@ export interface ProductForm {
   images: string[];
   options: ProductOptionForm[];
   variants: ProductVariant[];
-  createdAt: string;
-  updatedAt: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface ProductRequest {
@@ -270,24 +270,24 @@ export interface ProductRequest {
 }
 
 export interface ShopSettings {
-  shippingPrice: number;
-  stockVisible: boolean;
-  variantStockVisible: boolean;
-  checkoutEnabled: boolean;
+  shipping_price: number;
+  stock_visible: boolean;
+  variant_stock_visible: boolean;
+  checkout_enabled: boolean;
   currency: string;
 }
 
 export interface ShopSettingsRequest {
-  shippingPrice: number;
-  stockVisible: boolean;
-  variantStockVisible: boolean;
+  shipping_price: number;
+  stock_visible: boolean;
+  variant_stock_visible: boolean;
 }
 
 export interface ShippingDetails {
   name: string;
   email: string;
-  streetAddress: string;
-  postalCode: string;
+  street_address: string;
+  postal_code: string;
   city: string;
   country: string;
 }
@@ -310,11 +310,11 @@ export interface OrderStatistics {
 export interface OrderLine {
   /** The product as it was named when it was ordered. */
   product: Reference;
-  valueCodes: string[];
+  value_codes: string[];
   selection: SelectedOption[];
-  unitPrice: number;
+  unit_price: number;
   quantity: number;
-  lineTotal: number;
+  line_total: number;
 }
 
 export interface Order {
@@ -322,18 +322,18 @@ export interface Order {
   status: OrderStatus;
   lines: OrderLine[];
   shipping: ShippingDetails;
-  itemsTotal: number;
-  shippingPrice: number;
+  items_total: number;
+  shipping_price: number;
   total: number;
   currency: string;
-  createdAt: string;
+  created_at: string;
 }
 
 export type SelectedOptions = Record<string, string>;
 
 export interface OrderItemRequest {
   product: ObjectReference;
-  selectedOptions: SelectedOptions;
+  selected_options: SelectedOptions;
   quantity: number;
 }
 
@@ -349,11 +349,11 @@ export interface UploadResponse {
 /** What a key says in one language. */
 export interface KeyTranslation extends Translated {
   text: string;
-  defaultText: string;
+  default_text: string;
   /** Whether an administrator has worded it differently from the default. */
   customized: boolean;
   /** The default it was written against, once there is another; it may have been empty. */
-  overriddenDefault: string | null;
+  overridden_default: string | null;
 }
 
 export interface Translation {
@@ -361,7 +361,7 @@ export interface Translation {
   translations: KeyTranslation[];
   /** Nobody may word it differently: it changes only with the code. */
   locked: boolean;
-  updatedAt: string;
+  updated_at: string;
 }
 
 export interface TranslationImportResult {

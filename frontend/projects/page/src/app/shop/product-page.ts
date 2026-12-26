@@ -50,7 +50,7 @@ export class ProductPage {
 
   protected readonly name = computed(() => this.product()?.name ?? '');
   protected readonly category = computed(() => {
-    const path = this.product()?.categoryPath ?? [];
+    const path = this.product()?.category_path ?? [];
     return path.length ? path.map(({ name }) => name).join(' / ') : undefined;
   });
 
@@ -69,10 +69,10 @@ export class ProductPage {
   protected readonly stocks = computed(() => {
     const { options = [], variants = [] } = this.product() ?? {};
     return options.length
-      ? variants.flatMap(({ valueCodes, available, stock }) =>
+      ? variants.flatMap(({ value_codes, available, stock }) =>
           stock === null
             ? []
-            : [{ variant: this.formats.selection(selectionOf(options, valueCodes)), available, stock }],
+            : [{ variant: this.formats.selection(selectionOf(options, value_codes)), available, stock }],
         )
       : [];
   });

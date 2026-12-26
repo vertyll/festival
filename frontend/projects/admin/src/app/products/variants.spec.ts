@@ -13,13 +13,13 @@ describe('variantGroupsFor', () => {
     const before = [variantGroup(['s', 'red'], '7')];
 
     expect(variantsOf(variantGroupsFor([option('size', 's', 'm'), option('color', 'red')], before))).toEqual([
-      { valueCodes: ['s', 'red'], stock: 7 },
-      { valueCodes: ['m', 'red'], stock: 0 },
+      { value_codes: ['s', 'red'], stock: 7 },
+      { value_codes: ['m', 'red'], stock: 0 },
     ]);
   });
 
   it('is one variant for a product without options, and none while an option has no value', () => {
-    expect(variantsOf(variantGroupsFor([], [variantGroup([], '3')]))).toEqual([{ valueCodes: [], stock: 3 }]);
+    expect(variantsOf(variantGroupsFor([], [variantGroup([], '3')]))).toEqual([{ value_codes: [], stock: 3 }]);
     expect(variantGroupsFor([option('size')], [])).toEqual([]);
   });
 });

@@ -6,7 +6,7 @@ import { DateTextPipe, PricePipe, SelectionPipe } from '@festival/shared/i18n/fo
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
 import { LoadFailure } from '@festival/shared/ui/load-failure';
-import { stayWithinPages } from '@festival/shared/ui/page-number';
+import { pageParams, stayWithinPages } from '@festival/shared/ui/page-number';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroArrowPath } from '@ng-icons/heroicons/outline';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -81,9 +81,8 @@ export class OrdersPage {
   protected readonly orders = translatedResource<PageOf<Order>>(() => ({
     url: `${API}/admin/orders`,
     params: {
-      page: this.paging.page() - 1,
-      size: this.paging.size(),
-      ...(this.find().trim() && { term: this.find().trim() }),
+      ...pageParams(this.paging, this.paging.size()),
+      ...(this.find().trim() && { q: this.find().trim() }),
       ...(this.status().length && { status: this.status().join(',') }),
     },
   }));
@@ -91,7 +90,7 @@ export class OrdersPage {
   protected readonly narrowed = computed(() => !!this.find() || !!this.status().length);
 
   constructor() {
-    stayWithinPages(this.paging, () => this.page()?.pagination.totalPages);
+    stayWithinPages(this.paging, () => this.page()?.pagination);
   }
 
   protected search(text: string): void {

@@ -6,7 +6,7 @@ type Choosable = Pick<ProductDetails, 'options' | 'variants'>;
 function matches(variant: VariantAvailability, { options }: Choosable, chosen: SelectedOptions): boolean {
   return options.every(({ code }, index) => {
     const value = chosen[code];
-    return value === undefined || variant.valueCodes[index] === value;
+    return value === undefined || variant.value_codes[index] === value;
   });
 }
 

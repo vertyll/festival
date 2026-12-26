@@ -1,13 +1,16 @@
 package com.vertyll.festival.common;
 
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import jakarta.validation.ConstraintViolation;
 
 import org.jspecify.annotations.Nullable;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -17,8 +20,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +35,8 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     static final String CODE_PROPERTY = "code";
     static final String ARGS_PROPERTY = "args";
     static final String ERRORS_PROPERTY = "errors";
+
+    private static final Pattern WORD_START = Pattern.compile("(?<=[a-z0-9])(?=[A-Z])");
 
     private static final Set<String> CONSTRAINT_ATTRIBUTES_WITHOUT_MEANING =
             Set.of("message", "groups", "payload", "regexp", "flags");
@@ -57,7 +64,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             .stream()
             .collect(
                 Collectors.toMap(
-                    FieldError::getField,
+                    error -> nameInJson(error.getField()),
                     ApiExceptionHandler::fieldMessage,
                     (first, _) -> first,
                     LinkedHashMap::new
@@ -66,6 +73,20 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problem = problem(status, MessageKeys.INVALID_FORM, Map.of());
         problem.setProperty(ERRORS_PROPERTY, errors);
         return handleExceptionInternal(exception, problem, headers, status, request);
+    }
+
+    /** A path whose identifier is no identifier leads to nothing, as one of an entry that does not exist. */
+    @Override
+    protected @Nullable ResponseEntity<Object> handleTypeMismatch(
+        TypeMismatchException exception,
+        HttpHeaders headers,
+        HttpStatusCode status,
+        WebRequest request
+    ) {
+        boolean inPath = exception instanceof MethodArgumentTypeMismatchException mismatch
+                && mismatch.getParameter().hasParameterAnnotation(PathVariable.class);
+        HttpStatusCode answer = inPath ? HttpStatus.NOT_FOUND : status;
+        return handleExceptionInternal(exception, ProblemDetail.forStatus(answer), headers, answer, request);
     }
 
     @Override
@@ -101,6 +122,11 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         problem.setProperty(CODE_PROPERTY, code);
         problem.setProperty(ARGS_PROPERTY, args);
         return problem;
+    }
+
+    /** The name of a field as the API writes it, such as {@code shipping.street_address}. */
+    private static String nameInJson(String field) {
+        return WORD_START.matcher(field).replaceAll("_").toLowerCase(Locale.ROOT);
     }
 
     private static boolean hasCode(ProblemDetail problem) {

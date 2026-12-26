@@ -49,53 +49,53 @@ class SecurityRulesIT {
 
         @Test
         void canReadPublicContent() throws Exception {
-            mvc.perform(get("/api/products")).andExpect(status().isOk());
-            mvc.perform(get("/api/artists")).andExpect(status().isOk());
-            mvc.perform(get("/api/news")).andExpect(status().isOk());
-            mvc.perform(get("/api/sponsors")).andExpect(status().isOk());
-            mvc.perform(get("/api/settings"))
+            mvc.perform(get("/products")).andExpect(status().isOk());
+            mvc.perform(get("/artists")).andExpect(status().isOk());
+            mvc.perform(get("/news")).andExpect(status().isOk());
+            mvc.perform(get("/sponsors")).andExpect(status().isOk());
+            mvc.perform(get("/settings"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.checkoutEnabled").value(true))
+                .andExpect(jsonPath("$.checkout_enabled").value(true))
                 .andExpect(jsonPath("$.currency").value("PLN"));
         }
 
         @Test
         void seesAnonymousSession() throws Exception {
-            mvc.perform(get("/api/me")).andExpect(status().isOk()).andExpect(jsonPath("$.user").isEmpty());
+            mvc.perform(get("/me")).andExpect(status().isOk()).andExpect(jsonPath("$.user").isEmpty());
         }
 
         @Test
         void cannotWriteContent() throws Exception {
-            mvc.perform(post("/api/news").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+            mvc.perform(post("/news").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isUnauthorized());
-            mvc.perform(post("/api/admin/news").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+            mvc.perform(post("/admin/news").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isUnauthorized());
         }
 
         @Test
         void cannotSeeOrdersOrAccountData() throws Exception {
-            mvc.perform(get("/api/admin/orders")).andExpect(status().isUnauthorized());
-            mvc.perform(get("/api/account/orders")).andExpect(status().isUnauthorized());
-            mvc.perform(get("/api/account/second-factor")).andExpect(status().isUnauthorized());
+            mvc.perform(get("/admin/orders")).andExpect(status().isUnauthorized());
+            mvc.perform(get("/account/orders")).andExpect(status().isUnauthorized());
+            mvc.perform(get("/account/second-factor")).andExpect(status().isUnauthorized());
             mvc.perform(
-                put("/api/account/language").with(csrf())
+                put("/account/language").with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("{\"language\":\"en\"}")
             ).andExpect(status().isUnauthorized());
-            mvc.perform(get("/api/account/address")).andExpect(status().isUnauthorized());
-            mvc.perform(get("/api/account/wishlist")).andExpect(status().isUnauthorized());
+            mvc.perform(get("/account/address")).andExpect(status().isUnauthorized());
+            mvc.perform(get("/account/wishlist")).andExpect(status().isUnauthorized());
         }
 
         @Test
         void cannotPlaceOrders() throws Exception {
-            mvc.perform(post("/api/orders").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+            mvc.perform(post("/orders").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isUnauthorized());
         }
 
         @Test
         void unknownEndpointsAreDenied() throws Exception {
-            mvc.perform(post("/api/update-availability").with(csrf())).andExpect(status().isUnauthorized());
-            mvc.perform(get("/api/hello")).andExpect(status().isUnauthorized());
+            mvc.perform(post("/update-availability").with(csrf())).andExpect(status().isUnauthorized());
+            mvc.perform(get("/hello")).andExpect(status().isUnauthorized());
             mvc.perform(get("/actuator/env")).andExpect(status().isUnauthorized());
         }
 
@@ -168,7 +168,7 @@ class SecurityRulesIT {
                 .andExpect(status().isOk())
                 .andExpect(
                     jsonPath(
-                        "$.logoutUrl",
+                        "$.logout_url",
                         allOf(
                             startsWith(KEYCLOAK + "/logout?"),
                             containsString("client_id=festival-admin"),
@@ -185,7 +185,7 @@ class SecurityRulesIT {
 
         @Test
         void seesOwnSessionWithoutAdministratorRole() throws Exception {
-            mvc.perform(get("/api/me").with(customer()))
+            mvc.perform(get("/me").with(customer()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.user.email").value("klient@example.com"))
                 .andExpect(jsonPath("$.user.administrator").value(false));
@@ -193,15 +193,15 @@ class SecurityRulesIT {
 
         @Test
         void canUseOwnAccount() throws Exception {
-            mvc.perform(get("/api/account/orders").with(customer())).andExpect(status().isOk());
-            mvc.perform(get("/api/account/wishlist/product-ids").with(customer())).andExpect(status().isOk());
+            mvc.perform(get("/account/orders").with(customer())).andExpect(status().isOk());
+            mvc.perform(get("/account/wishlist/product-ids").with(customer())).andExpect(status().isOk());
         }
 
         @Test
         void cannotUseAdminApi() throws Exception {
-            mvc.perform(get("/api/admin/orders").with(customer())).andExpect(status().isForbidden());
+            mvc.perform(get("/admin/orders").with(customer())).andExpect(status().isForbidden());
             mvc.perform(
-                post("/api/admin/stages").with(customer())
+                post("/admin/stages").with(customer())
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(STAGE)
@@ -210,9 +210,8 @@ class SecurityRulesIT {
 
         @Test
         void isSignedOutWhenTheAccessTokenIsRejected() throws Exception {
-            mvc.perform(get("/api/account/orders").with(customerWithRejectedToken()))
-                .andExpect(status().isUnauthorized());
-            mvc.perform(get("/api/me").with(customerWithRejectedToken()))
+            mvc.perform(get("/account/orders").with(customerWithRejectedToken())).andExpect(status().isUnauthorized());
+            mvc.perform(get("/me").with(customerWithRejectedToken()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.user").isEmpty());
         }
@@ -220,13 +219,13 @@ class SecurityRulesIT {
         @Test
         void addressAcceptsOnlyKnownFields() throws Exception {
             mvc.perform(
-                put("/api/account/address").with(customer())
+                put("/account/address").with(customer())
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""
-                            {"name": "Jan", "email": "jan@example.com", "streetAddress": "Długa 1",
-                             "postalCode": "80-001", "city": "Gdańsk", "country": "Polska",
-                             "customerId": "ktos-inny"}
+                            {"name": "Jan", "email": "jan@example.com", "street_address": "Długa 1",
+                             "postal_code": "80-001", "city": "Gdańsk", "country": "Polska",
+                             "customer_id": "ktos-inny"}
                             """)
             ).andExpect(status().isBadRequest());
         }
@@ -234,7 +233,7 @@ class SecurityRulesIT {
         @Test
         void aLanguageTheApplicationDoesNotHaveIsNotStoredOnTheAccount() throws Exception {
             mvc.perform(
-                put("/api/account/language").with(customer())
+                put("/account/language").with(customer())
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("{\"language\":\"de\"}")
@@ -244,12 +243,12 @@ class SecurityRulesIT {
         @Test
         void addressIsValidated() throws Exception {
             mvc.perform(
-                put("/api/account/address").with(customer())
+                put("/account/address").with(customer())
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""
-                            {"name": "", "email": "nie-email", "streetAddress": "Długa 1",
-                             "postalCode": "80-001", "city": "Gdańsk", "country": "Polska"}
+                            {"name": "", "email": "nie-email", "street_address": "Długa 1",
+                             "postal_code": "80-001", "city": "Gdańsk", "country": "Polska"}
                             """)
             )
                 .andExpect(status().isBadRequest())
@@ -263,17 +262,14 @@ class SecurityRulesIT {
 
         @Test
         void mutationsRequireCsrfToken() throws Exception {
-            mvc.perform(post("/api/admin/stages").with(admin()).contentType(MediaType.APPLICATION_JSON).content(STAGE))
+            mvc.perform(post("/admin/stages").with(admin()).contentType(MediaType.APPLICATION_JSON).content(STAGE))
                 .andExpect(status().isForbidden());
         }
 
         @Test
         void canManageContent() throws Exception {
             mvc.perform(
-                post("/api/admin/stages").with(admin())
-                    .with(csrf())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(STAGE)
+                post("/admin/stages").with(admin()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(STAGE)
             )
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isString())
@@ -283,7 +279,7 @@ class SecurityRulesIT {
         @Test
         void sponsorLinkMustBeHttp() throws Exception {
             mvc.perform(
-                post("/api/admin/sponsors").with(admin())
+                post("/admin/sponsors").with(admin())
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("{\"name\":\"Sponsor\",\"link\":\"javascript:alert(1)\",\"images\":[]}")
@@ -295,7 +291,7 @@ class SecurityRulesIT {
         @Test
         void imagesMustComeFromFestivalStorage() throws Exception {
             mvc.perform(
-                post("/api/admin/news").with(admin()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
+                post("/admin/news").with(admin()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
                         {"translations": [{"language": "pl", "name": "News", "description": "Treść"},
                                           {"language": "en", "name": "News", "description": "Text"}],
                          "images": ["https://tracker.example.org/pixel.gif"]}
@@ -307,16 +303,17 @@ class SecurityRulesIT {
 
         @Test
         void loseAccessOnceKeycloakNoLongerGrantsTheRole() throws Exception {
-            mvc.perform(get("/api/admin/orders").with(removedAdmin())).andExpect(status().isForbidden());
-            mvc.perform(get("/api/me").with(removedAdmin()))
+            mvc.perform(get("/admin/orders").with(removedAdmin())).andExpect(status().isForbidden());
+            mvc.perform(get("/me").with(removedAdmin()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.user.administrator").value(false));
         }
 
         @Test
-        void invalidIdentifierIsBadRequest() throws Exception {
-            mvc.perform(delete("/api/admin/products/not-an-id").with(admin()).with(csrf()))
-                .andExpect(status().isBadRequest());
+        void aPathWithNoIdentifierLeadsNowhere() throws Exception {
+            mvc.perform(delete("/admin/products/not-an-id").with(admin()).with(csrf()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("errors.status.404"));
         }
     }
 
@@ -325,7 +322,7 @@ class SecurityRulesIT {
 
         @Test
         void identifiesTheCallerFromTheAccessToken() throws Exception {
-            mvc.perform(get("/api/me").header("Authorization", "Bearer " + TestAccessTokens.CUSTOMER))
+            mvc.perform(get("/me").header("Authorization", "Bearer " + TestAccessTokens.CUSTOMER))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.user.email").value("klient@example.com"))
                 .andExpect(jsonPath("$.user.administrator").value(false));
@@ -333,16 +330,16 @@ class SecurityRulesIT {
 
         @Test
         void takesTheRolesFromTheAccessToken() throws Exception {
-            mvc.perform(get("/api/admin/orders").header("Authorization", "Bearer " + TestAccessTokens.ADMIN))
+            mvc.perform(get("/admin/orders").header("Authorization", "Bearer " + TestAccessTokens.ADMIN))
                 .andExpect(status().isOk());
-            mvc.perform(get("/api/admin/orders").header("Authorization", "Bearer " + TestAccessTokens.CUSTOMER))
+            mvc.perform(get("/admin/orders").header("Authorization", "Bearer " + TestAccessTokens.CUSTOMER))
                 .andExpect(status().isForbidden());
         }
 
         @Test
         void needsNoCsrfTokenBecauseNoCookieIsInvolved() throws Exception {
             mvc.perform(
-                post("/api/admin/stages").header("Authorization", "Bearer " + TestAccessTokens.ADMIN)
+                post("/admin/stages").header("Authorization", "Bearer " + TestAccessTokens.ADMIN)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(STAGE)
             ).andExpect(status().isCreated());
@@ -350,7 +347,7 @@ class SecurityRulesIT {
 
         @Test
         void rejectsAnUnknownToken() throws Exception {
-            mvc.perform(get("/api/account/orders").header("Authorization", "Bearer forged"))
+            mvc.perform(get("/account/orders").header("Authorization", "Bearer forged"))
                 .andExpect(status().isUnauthorized());
         }
     }

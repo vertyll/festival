@@ -71,7 +71,7 @@ export class CartPage {
     [...new Set(this.cart.items().map(item => item.productId))].sort((a, b) => a.localeCompare(b)).join(','),
   );
   protected readonly source = translatedResource<PageOf<ProductCard>>(() =>
-    this.ids() ? { url: `${API}/products`, params: { ids: this.ids(), size: MAX_PRODUCTS } } : undefined,
+    this.ids() ? { url: `${API}/products`, params: { ids: this.ids(), limit: MAX_PRODUCTS } } : undefined,
   );
   private readonly page = latest(this.source);
 
@@ -120,9 +120,11 @@ export class CartPage {
     if (!this.errors.begin()) {
       return;
     }
-    const items = this.cart
-      .items()
-      .map(({ productId, selectedOptions, quantity }) => ({ product: { id: productId }, selectedOptions, quantity }));
+    const items = this.cart.items().map(({ productId, selectedOptions, quantity }) => ({
+      product: { id: productId },
+      selected_options: selectedOptions,
+      quantity,
+    }));
     const request: PlaceOrderRequest = { shipping: this.form.getRawValue(), items };
     this.placing.set(true);
     this.http

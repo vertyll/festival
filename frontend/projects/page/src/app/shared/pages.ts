@@ -1,5 +1,6 @@
 import { ViewportScroller } from '@angular/common';
-import { Component, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { Pagination, pagesOf } from '@festival/shared/api/page-of';
 import { PageNumber } from '@festival/shared/ui/page-number';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UiPagination } from '@vertyll/ui/pagination';
@@ -30,7 +31,12 @@ export class Pages {
   private readonly scroller = inject(ViewportScroller);
 
   readonly paging = input.required<PageNumber>();
-  readonly count = input.required<number>();
+  readonly pagination = input.required<Pagination | undefined>();
+
+  protected readonly count = computed(() => {
+    const pagination = this.pagination();
+    return pagination ? pagesOf(pagination) : 0;
+  });
 
   protected show(page: number): void {
     this.paging().set(page);

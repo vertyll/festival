@@ -29,8 +29,8 @@ in any language is a mistake, and the application does not start.
 
 Each language is on its own: a text filled in or changed in Polish does not stop the English one from following its
 default at the next deployment. Each is also saved and given back its default on its own, with `PUT` and `DELETE` on
-`/api/admin/translations/{key}/{language}`. The panel gets a key with its `translations`, one for each language: the
-`text` shown, the `defaultText`, whether it is `customized`, and the `overriddenDefault` of an outdated one.
+`/admin/translations/{key}/{language}`. The panel gets a key with its `translations`, one for each language: the
+`text` shown, the `default_text`, whether it is `customized`, and the `overridden_default` of an outdated one.
 
 ## Outdated overrides
 
@@ -71,8 +71,8 @@ next startup. As nobody could fill one in, a test of the build fails when a lock
 
 ## Spreadsheet export and import
 
-`GET /api/admin/translations/export` gives the whole catalog as an XLSX sheet, a row per key with the columns `key, pl,
-en`, and `POST /api/admin/translations/import` takes an edited copy back, in the field `file` of a multipart form.
+`GET /admin/translations/export` gives the whole catalog as an XLSX sheet, a row per key with the columns `key, pl,
+en`, and `POST /admin/translations/imports` takes an edited copy back, in the field `file` of a multipart form.
 
 The import takes all of the file or nothing. Every row is checked first, and when anything is wrong the answer is `400`
 with `errors.translation.import.rejected`, whose `args` list every error at once, so the file is corrected once:
@@ -97,14 +97,14 @@ The answer to an import that was taken counts the keys, `updated` and `unchanged
 
 ## Who reads it
 
-Clients load one language from `GET /api/translations/{language}`, which answers
+Clients load one language from `GET /translations/{language}`, which answers
 `{ "language": "pl", "entries": { "common.save": "Zapisz" } }`, and render every `code` of a problem document with
 it, and every label of the interface. The answer carries an `ETag` and `Cache-Control: no-cache`, so a browser asks
 each time whether the texts have changed, and gets an empty `304` when they have not.
 
-Each front-end asks for its own part, `?part=page` or `?part=admin`: the texts whose keys start with that name, and
-those both share, such as `common` and `errors`. So a visitor does not download the administration panel's texts.
-Without `part` the whole catalog comes, and a part that does not exist is refused with `400`.
+Each front-end asks for its own part, `?part=PAGE` or `?part=ADMIN`: the texts whose keys start with `page.` or
+`admin.`, and those both share, such as `common` and `errors`. So a visitor does not download the administration panel's
+texts. Without `part` the whole catalog comes, and a part that does not exist is refused with `400`.
 
 The texts come from the back-end, not from files of the front-end, so an administrator corrects one without a release.
 The price is that nothing is shown while the back-end cannot be reached, and that a new label needs the back-end that

@@ -44,7 +44,7 @@ class CsrfCookieIT {
 
     @Test
     void meIssuesCsrfCookieThatUnlocksWrites() throws IOException, InterruptedException {
-        assertThat(send(HttpRequest.newBuilder(uri("/api/me")).GET()).statusCode()).isEqualTo(200);
+        assertThat(send(HttpRequest.newBuilder(uri("/me")).GET()).statusCode()).isEqualTo(200);
         String token = cookies.get(CSRF_COOKIE);
         assertThat(token).isNotBlank();
 
@@ -61,7 +61,7 @@ class CsrfCookieIT {
 
     @Test
     void aWriteWithAnotherAuthorizationSchemeStillNeedsTheCsrfToken() throws IOException, InterruptedException {
-        send(HttpRequest.newBuilder(uri("/api/me")).GET());
+        send(HttpRequest.newBuilder(uri("/me")).GET());
 
         HttpResponse<String> response = send(
             HttpRequest.newBuilder(uri("/logout"))
@@ -74,7 +74,7 @@ class CsrfCookieIT {
 
     @Test
     void theCsrfCookieIsSecureAndBoundToThisHost() throws IOException, InterruptedException {
-        HttpResponse<String> response = send(HttpRequest.newBuilder(uri("/api/me")).GET());
+        HttpResponse<String> response = send(HttpRequest.newBuilder(uri("/me")).GET());
 
         assertThat(setCookie(response, CSRF_COOKIE)).contains("; Path=/;", "; Secure", "; SameSite=Lax")
             .doesNotContain("Domain=", "HttpOnly");

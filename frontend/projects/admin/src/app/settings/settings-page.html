@@ -5,9 +5,9 @@
   <form [formGroup]="form" (ngSubmit)="save()">
     <ui-form-section [heading]="'admin.settings.shipping' | translate">
       <ui-form-grid>
-        <ui-field required [label]="'admin.settings.shippingPrice' | translate" [error]="errors.of('shippingPrice')">
+        <ui-field required [label]="'admin.settings.shippingPrice' | translate" [error]="errors.of('shipping_price')">
           <ui-input-group>
-            <input uiInput type="text" inputmode="decimal" autocomplete="off" formControlName="shippingPrice" />
+            <input uiInput type="text" inputmode="decimal" autocomplete="off" formControlName="shipping_price" />
             <span>{{ settings.value().currency }}</span>
           </ui-input-group>
         </ui-field>
@@ -15,18 +15,18 @@
     </ui-form-section>
     <ui-form-section [heading]="'admin.settings.stock' | translate">
       <label uiChoice>
-        <input type="checkbox" uiCheckbox formControlName="stockVisible" />
+        <input type="checkbox" uiCheckbox formControlName="stock_visible" />
         {{ 'admin.settings.stockVisible' | translate }}
       </label>
       <label uiChoice>
-        <input type="checkbox" uiCheckbox formControlName="variantStockVisible" />
+        <input type="checkbox" uiCheckbox formControlName="variant_stock_visible" />
         {{ 'admin.settings.variantStockVisible' | translate }}
       </label>
     </ui-form-section>
     <ui-form-section [heading]="'admin.settings.ordering' | translate">
       <p uiText tone="muted">
         <app-rich-text
-          [text]="'admin.settings.checkout' | translate: { enabled: '' + settings.value().checkoutEnabled }"
+          [text]="'admin.settings.checkout' | translate: { enabled: '' + settings.value().checkout_enabled }"
         />
       </p>
     </ui-form-section>

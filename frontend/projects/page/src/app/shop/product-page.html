@@ -36,10 +36,10 @@
           }
         </ul>
       }
-      @if (product.totalStock !== null) {
+      @if (product.total_stock !== null) {
         <app-rich-text
-          [class.available]="product.totalStock > 0"
-          [text]="'page.product.totalStock' | translate: { stock: product.totalStock }"
+          [class.available]="product.total_stock > 0"
+          [text]="'page.product.totalStock' | translate: { stock: product.total_stock }"
         />
       }
       <span class="price">

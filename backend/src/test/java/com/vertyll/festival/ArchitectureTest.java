@@ -44,7 +44,7 @@ import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.sli
 @AnalyzeClasses(packages = "com.vertyll.festival", importOptions = ImportOption.DoNotIncludeTests.class)
 final class ArchitectureTest {
 
-    private static final String ADMIN_PREFIX = "/api/admin/";
+    private static final String ADMIN_PREFIX = "/admin/";
     private static final String BASE_PACKAGE = "com.vertyll.festival";
 
     @ArchTest
@@ -69,7 +69,7 @@ final class ArchitectureTest {
         .areAnnotatedWith(RestController.class)
         .and()
         .haveSimpleNameNotEndingWith("AdminController")
-        .should(mapOnly(path -> !path.startsWith("/api/admin"), "paths outside /api/admin"));
+        .should(mapOnly(path -> !path.startsWith("/admin"), "paths outside /admin"));
 
     @ArchTest
     static final ArchRule CONTROLLERS_ARE_PACKAGE_PRIVATE =

@@ -58,13 +58,13 @@ The browser holds only the session cookie and the CSRF cookie, both `Secure`, `S
 `__Host-FESTIVAL_SESSION` (`HttpOnly`) and `__Host-XSRF-TOKEN`, names the browser accepts only from this host over
 HTTPS; the `local` profile, served over plain HTTP, turns that setting off and names them `FESTIVAL_SESSION` and
 `XSRF-TOKEN`, as the prefix requires `Secure`. The session itself is kept in Redis as JSON written by Spring Security's
-Jackson modules (`SessionStoreConfig`), never as Java serialization. `GET /api/me` tells the application who is signed
+Jackson modules (`SessionStoreConfig`), never as Java serialization. `GET /me` tells the application who is signed
 in and whether they are an administrator.
 
 ## Account actions
 
 The account page changes the password and turns the second factor on and off on Keycloak's own pages, so no password and
-no TOTP secret passes through the application. `GET /api/account/second-factor` reads the caller's OTP credential from
+no TOTP secret passes through the application. `GET /account/second-factor` reads the caller's OTP credential from
 Keycloak's account API (`/realms/festival/account/credentials`) with the caller's own access token, which carries the
 `account` audience and the `manage-account` role every account gets, so the application needs no right to read anyone
 else's credentials. The page then sends the signed-in browser to `/oauth2/authorization/page?kc_action=…`, and
@@ -75,7 +75,7 @@ through the usual sign-in to the client's landing path.
 
 ## Every API request is authorized by a token
 
-For a request to `/api/*` with a session, `SessionAccessTokenFilter` takes the access token from the session,
+For a request to the API with a session, `SessionAccessTokenFilter` takes the access token from the session,
 refreshing it when it is about to expire, and authorizes the request with that token rather than with the session. The
 token is verified like any resource server's: the signature against Keycloak's published keys, the issuer, the expiry
 the audience (`festival-api`), and Keycloak's own `typ` claim, which is `Bearer` on an access token and `ID` on an ID
@@ -125,7 +125,7 @@ in the site's look.
 
 The language goes both ways. The sign-in page opens in the application's language, sent as `ui_locales`; Keycloak shows
 a signed-in person their account's language instead, so the application stores a signed-in person's choice there at
-once, through `PUT /api/account/language`, and again before an account action. The language the reader last chose, in
+once, through `PUT /account/language`, and again before an account action. The language the reader last chose, in
 the application or in Keycloak's own menu, is kept in the cookie `ui_locale_festival`, which both write, under the
 domain Keycloak shares with the application, the parent of Keycloak's host (on localhost, every port), and for a year:
 the front-end, which also keeps the `lang` cookie the back-end reads in step with it, reads it whenever a page

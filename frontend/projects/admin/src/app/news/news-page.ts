@@ -14,6 +14,6 @@ export class NewsPage {
   protected readonly nameOf = ({ name }: News) => name;
   protected readonly pictureOf = ({ images }: News) => images[0];
   protected readonly columns: readonly ResourceColumn<News>[] = [
-    { header: 'admin.news.createdAt', text: ({ createdAt }) => this.formats.date(createdAt, 'time') },
+    { header: 'admin.news.createdAt', text: ({ created_at }) => this.formats.date(created_at, 'time') },
   ];
 }

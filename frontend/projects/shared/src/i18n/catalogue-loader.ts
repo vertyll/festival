@@ -19,7 +19,7 @@ export class CatalogueLoader implements TranslateLoader {
 
   getTranslation(language: string): Observable<Catalogue> {
     return this.http
-      .get<CatalogueResponse>(`${API}/translations/${language}`, { params: { part: this.part } })
+      .get<CatalogueResponse>(`${API}/translations/${language}`, { params: { part: this.part.toUpperCase() } })
       .pipe(map(({ entries }) => entries));
   }
 }

@@ -62,7 +62,8 @@ pnpm start:admin
 | The festival page | `http://localhost:3000` |
 | The admin panel   | `http://127.0.0.1:3001` |
 
-`proxy.conf.json` passes `/api`, `/oauth2`, `/login/oauth2` and `/logout` on to `http://localhost:8080`.
+`proxy.conf.json` passes `/api`, without the prefix, `/oauth2`, `/login/oauth2` and `/logout` on to
+`http://localhost:8080`.
 
 > [!IMPORTANT]
 >

@@ -100,7 +100,7 @@ export class ProductPage {
   protected nameOf(variant: VariantGroup): string {
     const selection = selectionOf(
       this.form.controls.options.value.map(option => this.inLanguage(option)),
-      variant.controls.valueCodes.value,
+      variant.controls.value_codes.value,
     );
     return selection.length ? this.formats.selection(selection) : this.translate.instant('admin.products.pieces');
   }
@@ -130,7 +130,7 @@ export class ProductPage {
       images,
       options,
     });
-    const groups = variants.map(({ valueCodes, stock }) => variantGroup(valueCodes, String(stock)));
+    const groups = variants.map(({ value_codes, stock }) => variantGroup(value_codes, String(stock)));
     this.form.setControl('variants', new FormArray(groups));
   }
 

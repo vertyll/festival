@@ -19,7 +19,7 @@ import com.vertyll.festival.common.PageResponse;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/admin/orders")
+@RequestMapping("/admin/orders")
 @RequiredArgsConstructor
 class OrderAdminController {
 
@@ -27,14 +27,14 @@ class OrderAdminController {
 
     @GetMapping
     PageResponse<OrderResponse> search(
-        @RequestParam(required = false) @Nullable @Size(max = 100) String term,
+        @RequestParam(required = false) @Nullable @Size(max = 100) String q,
         @RequestParam(required = false) @Nullable List<OrderStatus> status,
-        @RequestParam(defaultValue = PageResponse.FIRST_PAGE) @Min(0) int page,
-        @RequestParam(defaultValue = PageResponse.DEFAULT_SIZE) @Min(1) @Max(PageResponse.MAX_SIZE) int size,
+        @RequestParam(defaultValue = PageResponse.FIRST_OFFSET) @Min(0) int offset,
+        @RequestParam(defaultValue = PageResponse.DEFAULT_LIMIT) @Min(1) @Max(PageResponse.MAX_LIMIT) int limit,
         Language language
     ) {
-        OrderSearch search = new OrderSearch(term, status == null ? List.of() : status);
-        return PageResponse.of(service.search(search, page, size, language));
+        OrderSearch search = new OrderSearch(q, status == null ? List.of() : status);
+        return PageResponse.of(service.search(search, offset, limit, language));
     }
 
     @GetMapping("/statistics")

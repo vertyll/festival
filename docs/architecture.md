@@ -31,7 +31,8 @@ flowchart LR
 | `backend` ([back-end](../backend/README.md))                   | a Spring Boot API over MongoDB, Redis and S3-compatible storage |
 
 The browser talks only to the nginx that serves its application. Each forwards `/api/*`, `/oauth2/*`,
-`/login/oauth2/*` and `/logout` to the back-end (`frontend/nginx`), so the back-end's cookies are set on
+`/login/oauth2/*` and `/logout` to the back-end (`frontend/nginx`); `/api` ends at nginx, so `/api/products` reaches
+the back-end as `/products`. So the back-end's cookies are set on
 the application's own address and every API call is same-origin.
 
 ## Errors and translations

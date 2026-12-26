@@ -55,9 +55,9 @@ export class SettingsPage {
   protected readonly saving = signal(false);
 
   protected readonly form = new FormGroup({
-    shippingPrice: textControl('', shippingPrice),
-    stockVisible: new FormControl(false, { nonNullable: true }),
-    variantStockVisible: new FormControl(false, { nonNullable: true }),
+    shipping_price: textControl('', shippingPrice),
+    stock_visible: new FormControl(false, { nonNullable: true }),
+    variant_stock_visible: new FormControl(false, { nonNullable: true }),
   });
   protected readonly errors = new FormErrors(this.form);
 
@@ -69,10 +69,10 @@ export class SettingsPage {
     if (!this.errors.begin()) {
       return;
     }
-    const { shippingPrice: amount, ...rest } = this.form.getRawValue();
+    const { shipping_price: amount, ...rest } = this.form.getRawValue();
     this.saving.set(true);
     this.http
-      .put<ShopSettings>(URL, { ...rest, shippingPrice: decimalOf(amount) })
+      .put<ShopSettings>(URL, { ...rest, shipping_price: decimalOf(amount) })
       .pipe(finalize(() => this.saving.set(false)))
       .subscribe({
         next: () => {
@@ -85,8 +85,8 @@ export class SettingsPage {
 
   private fill(): void {
     if (this.settings.hasValue()) {
-      const { shippingPrice: amount, stockVisible, variantStockVisible } = this.settings.value();
-      this.form.setValue({ shippingPrice: amount.toFixed(2), stockVisible, variantStockVisible });
+      const { shipping_price: amount, stock_visible, variant_stock_visible } = this.settings.value();
+      this.form.setValue({ shipping_price: amount.toFixed(2), stock_visible, variant_stock_visible });
     }
   }
 }

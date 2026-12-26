@@ -13,7 +13,7 @@ import { KeycloakAccount, KeycloakPages } from '@festival/shared/keycloak';
 import { Session } from '@festival/shared/session/session';
 import { latest } from '@festival/shared/ui/latest';
 import { LoadFailure } from '@festival/shared/ui/load-failure';
-import { pageNumber, stayWithinPages } from '@festival/shared/ui/page-number';
+import { pageNumber, pageParams, stayWithinPages } from '@festival/shared/ui/page-number';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UiAvatar } from '@vertyll/ui/avatar';
 import { UiButton } from '@vertyll/ui/button';
@@ -68,7 +68,7 @@ export class AccountPage {
   protected readonly paging = pageNumber();
   protected readonly orders = translatedResource<PageOf<Order>>(() => {
     const url = this.ofAccount('orders');
-    return url === undefined ? undefined : { url, params: { page: this.paging.page() - 1, size: ORDERS_ON_PAGE } };
+    return url === undefined ? undefined : { url, params: pageParams(this.paging, ORDERS_ON_PAGE) };
   });
   protected readonly products = translatedResource<ProductCard[]>(() => this.ofAccount('wishlist'), {
     parse: entriesOf,
@@ -86,7 +86,7 @@ export class AccountPage {
   protected readonly saving = signal(false);
 
   constructor() {
-    stayWithinPages(this.paging, () => this.placed()?.pagination.totalPages);
+    stayWithinPages(this.paging, () => this.placed()?.pagination);
     if (!this.session.signedIn()) {
       inject(KeycloakPages).signIn('/account');
     }

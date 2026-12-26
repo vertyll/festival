@@ -5,7 +5,7 @@ import { ProductCard } from '@festival/shared/api/types';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
 import { LoadFailure } from '@festival/shared/ui/load-failure';
-import { pageNumber, stayWithinPages } from '@festival/shared/ui/page-number';
+import { pageNumber, pageParams, stayWithinPages } from '@festival/shared/ui/page-number';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroMagnifyingGlass } from '@ng-icons/heroicons/outline';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -55,9 +55,7 @@ export class SearchPage {
 
   protected readonly source = translatedResource<PageOf<ProductCard>>(() => {
     const term = this.term().trim();
-    return term
-      ? { url: `${API}/products`, params: { term, page: this.paging.page() - 1, size: PAGE_SIZE } }
-      : undefined;
+    return term ? { url: `${API}/products`, params: { q: term, ...pageParams(this.paging, PAGE_SIZE) } } : undefined;
   });
   protected readonly page = latest(this.source);
 
@@ -66,7 +64,7 @@ export class SearchPage {
 
   constructor() {
     effect(() => this.search(this.rested()));
-    stayWithinPages(this.paging, () => this.page()?.pagination.totalPages);
+    stayWithinPages(this.paging, () => this.page()?.pagination);
   }
 
   protected type(event: Event): void {

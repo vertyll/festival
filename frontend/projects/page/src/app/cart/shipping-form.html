@@ -3,7 +3,7 @@
 } @else if (saved.hasValue()) {
   <form novalidate [formGroup]="form()" (ngSubmit)="send.emit()">
     @for (field of fields; track field.name) {
-      <ui-field [label]="'page.shipping.' + field.name | translate" [error]="errors().of(field.name)">
+      <ui-field [label]="field.label | translate" [error]="errors().of(field.name)">
         <input uiInput [type]="field.type" [autocomplete]="$any(field.autocomplete)" [formControlName]="field.name" />
       </ui-field>
     }

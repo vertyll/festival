@@ -29,49 +29,49 @@ import static com.vertyll.festival.TestUsers.admin;
 @IntegrationTest
 class TranslationsIT {
 
-    private static final String REQUIRED_PATH = "/api/admin/translations/validation.required";
-    private static final String TOO_LONG_PATH = "/api/admin/translations/validation.tooLong";
-    private static final String EXPORT_PATH = "/api/admin/translations/export";
-    private static final String IMPORT_PATH = "/api/admin/translations/import";
+    private static final String REQUIRED_PATH = "/admin/translations/validation.required";
+    private static final String TOO_LONG_PATH = "/admin/translations/validation.tooLong";
+    private static final String EXPORT_PATH = "/admin/translations/export";
+    private static final String IMPORT_PATH = "/admin/translations/imports";
 
     @Autowired
     MockMvc mvc;
 
     @Test
     void messagesAreServedPerLanguage() throws Exception {
-        mvc.perform(get("/api/translations/en"))
+        mvc.perform(get("/translations/en"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.entries['validation.required']").isString());
-        mvc.perform(get("/api/translations/xx")).andExpect(status().isNotFound());
+        mvc.perform(get("/translations/xx")).andExpect(status().isNotFound());
     }
 
     @Test
     void anApplicationGetsItsOwnTextsAndTheSharedOnes() throws Exception {
-        mvc.perform(get("/api/translations/en").param("part", "page"))
+        mvc.perform(get("/translations/en").param("part", "PAGE"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.language").value("en"))
             .andExpect(jsonPath("$.entries['page.search.title']").isString())
             .andExpect(jsonPath("$.entries['validation.required']").isString())
             .andExpect(jsonPath("$.entries['admin.orders.title']").doesNotExist());
-        mvc.perform(get("/api/translations/en").param("part", "admin"))
+        mvc.perform(get("/translations/en").param("part", "ADMIN"))
             .andExpect(jsonPath("$.entries['admin.orders.title']").isString())
             .andExpect(jsonPath("$.entries['common.loading']").isString())
             .andExpect(jsonPath("$.entries['page.search.title']").doesNotExist());
-        mvc.perform(get("/api/translations/en"))
+        mvc.perform(get("/translations/en"))
             .andExpect(jsonPath("$.entries['admin.orders.title']").isString())
             .andExpect(jsonPath("$.entries['page.search.title']").isString());
-        mvc.perform(get("/api/translations/en").param("part", "other")).andExpect(status().isBadRequest());
+        mvc.perform(get("/translations/en").param("part", "OTHER")).andExpect(status().isBadRequest());
     }
 
     @Test
     void messagesAreSentAgainOnlyOnceTheyHaveChanged() throws Exception {
-        String etag = mvc.perform(get("/api/translations/en"))
+        String etag = mvc.perform(get("/translations/en"))
             .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-cache"))
             .andReturn()
             .getResponse()
             .getHeader(HttpHeaders.ETAG);
 
-        mvc.perform(get("/api/translations/en").header(HttpHeaders.IF_NONE_MATCH, etag))
+        mvc.perform(get("/translations/en").header(HttpHeaders.IF_NONE_MATCH, etag))
             .andExpect(status().isNotModified());
     }
 
@@ -95,9 +95,8 @@ class TranslationsIT {
             .andExpect(jsonPath("$.translations[1].language").value("en"))
             .andExpect(jsonPath("$.translations[1].text").value("Required"))
             .andExpect(jsonPath("$.translations[1].customized").value(true))
-            .andExpect(jsonPath("$.translations[1].defaultText").value("This field is required."));
-        mvc.perform(get("/api/translations/en"))
-            .andExpect(jsonPath("$.entries['validation.required']").value("Required"));
+            .andExpect(jsonPath("$.translations[1].default_text").value("This field is required."));
+        mvc.perform(get("/translations/en")).andExpect(jsonPath("$.entries['validation.required']").value("Required"));
 
         mvc.perform(delete(REQUIRED_PATH + "/en").with(admin()).with(csrf()))
             .andExpect(status().isOk())
@@ -105,7 +104,7 @@ class TranslationsIT {
         mvc.perform(delete(REQUIRED_PATH + "/xx").with(admin()).with(csrf()))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.code").value(MessageKeys.LANGUAGE_NOT_FOUND));
-        mvc.perform(get("/api/translations/en"))
+        mvc.perform(get("/translations/en"))
             .andExpect(jsonPath("$.entries['validation.required']").value("This field is required."));
     }
 
@@ -128,7 +127,7 @@ class TranslationsIT {
 
     @Test
     void nobodyChangesTheTermsAndThePolicies() throws Exception {
-        String termsPath = "/api/admin/translations/legal.termsOfUse.p1";
+        String termsPath = "/admin/translations/legal.termsOfUse.p1";
 
         mvc.perform(update(termsPath, "pl", "Inne warunki"))
             .andExpect(status().isConflict())
@@ -157,7 +156,7 @@ class TranslationsIT {
                     contains(MessageKeys.TRANSLATION_IMPORT_LOCKED_KEY, MessageKeys.TRANSLATION_IMPORT_LOCKED_KEY)
                 )
             );
-        mvc.perform(get("/api/admin/translations").with(admin()))
+        mvc.perform(get("/admin/translations").with(admin()))
             .andExpect(jsonPath("$.items[?(@.key == 'legal.termsOfUse.p1')].locked").value(true))
             .andExpect(jsonPath("$.items[?(@.key == 'validation.required')].locked").value(false));
     }
@@ -200,7 +199,7 @@ class TranslationsIT {
             .andExpect(jsonPath("$.args.rejections[0].code").value(MessageKeys.TRANSLATION_IMPORT_UNKNOWN_KEY))
             .andExpect(jsonPath("$.args.rejections[0].row").value(3))
             .andExpect(jsonPath("$.args.rejections[0].key").value("new.key"));
-        mvc.perform(get("/api/translations/en"))
+        mvc.perform(get("/translations/en"))
             .andExpect(jsonPath("$.entries['validation.required']").value("This field is required."))
             .andExpect(jsonPath("$.entries['new.key']").doesNotExist());
 
@@ -228,11 +227,10 @@ class TranslationsIT {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.updated").value(1))
             .andExpect(jsonPath("$.unchanged").value(1));
-        mvc.perform(get("/api/translations/pl"))
-            .andExpect(jsonPath("$.entries['validation.required']").value("Wymagane"));
+        mvc.perform(get("/translations/pl")).andExpect(jsonPath("$.entries['validation.required']").value("Wymagane"));
 
         mvc.perform(importFile(exported)).andExpect(status().isOk()).andExpect(jsonPath("$.updated").value(1));
-        mvc.perform(get("/api/admin/translations").with(admin()))
+        mvc.perform(get("/admin/translations").with(admin()))
             .andExpect(
                 jsonPath("$.items[?(@.key == 'validation.required')].translations[?(@.customized == true)]").isEmpty()
             );

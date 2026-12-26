@@ -17,7 +17,7 @@ import com.vertyll.festival.common.ListResponse;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/news")
+@RequestMapping("/news")
 @RequiredArgsConstructor
 class NewsPublicController {
 

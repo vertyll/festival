@@ -16,7 +16,7 @@ import com.vertyll.festival.shop.ShippingDetailsResponse;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/account/address")
+@RequestMapping("/account/address")
 @RequiredArgsConstructor
 class ShippingAddressController {
 

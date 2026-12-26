@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/settings")
+@RequestMapping("/settings")
 @RequiredArgsConstructor
 class SettingsPublicController {
 

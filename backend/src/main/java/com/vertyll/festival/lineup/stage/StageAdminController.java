@@ -1,9 +1,12 @@
 package com.vertyll.festival.lineup.stage;
 
+import java.net.URI;
+
 import jakarta.validation.Valid;
 
 import org.bson.types.ObjectId;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,7 +23,7 @@ import com.vertyll.festival.common.ListResponse;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/admin/stages")
+@RequestMapping("/admin/stages")
 @RequiredArgsConstructor
 class StageAdminController {
 
@@ -37,9 +40,9 @@ class StageAdminController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    StageFormResponse create(@Valid @RequestBody StageRequest request, Language language) {
-        return service.create(request, language);
+    ResponseEntity<StageFormResponse> create(@Valid @RequestBody StageRequest request, Language language) {
+        StageFormResponse created = service.create(request, language);
+        return ResponseEntity.created(URI.create("stages/" + created.id())).body(created);
     }
 
     @PutMapping("/{id}")

@@ -21,7 +21,7 @@ import lombok.RequiredArgsConstructor;
  * signed-in person in, so they open in the application's language however the person reaches them.
  */
 @RestController
-@RequestMapping("/api/account/language")
+@RequestMapping("/account/language")
 @RequiredArgsConstructor
 class AccountLanguageController {
 

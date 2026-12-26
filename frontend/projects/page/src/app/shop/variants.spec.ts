@@ -10,9 +10,9 @@ const option = (code: string, ...values: string[]) => ({
 const shirt: Pick<ProductDetails, 'options' | 'variants'> = {
   options: [option('size', 's', 'm'), option('color', 'black', 'yellow')],
   variants: [
-    { valueCodes: ['s', 'black'], available: true, stock: null },
-    { valueCodes: ['s', 'yellow'], available: false, stock: null },
-    { valueCodes: ['m', 'yellow'], available: true, stock: null },
+    { value_codes: ['s', 'black'], available: true, stock: null },
+    { value_codes: ['s', 'yellow'], available: false, stock: null },
+    { value_codes: ['m', 'yellow'], available: true, stock: null },
   ],
 };
 
@@ -29,7 +29,7 @@ describe('variants of a product', () => {
   });
 
   it('has one variant when there is nothing to choose', () => {
-    const mug = { options: [], variants: [{ valueCodes: [], available: true, stock: 3 }] };
+    const mug = { options: [], variants: [{ value_codes: [], available: true, stock: 3 }] };
 
     expect(selectedVariant(mug, {})).toBe(mug.variants[0]);
   });

@@ -18,7 +18,7 @@ import com.vertyll.festival.security.UserIdentity;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/account/wishlist")
+@RequestMapping("/account/wishlist")
 @RequiredArgsConstructor
 class WishlistController {
 

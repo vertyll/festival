@@ -42,31 +42,31 @@ class OrderListIT {
 
     @Test
     void thePanelReadsOrdersByPagesFromTheNewest() throws Exception {
-        mvc.perform(get("/api/admin/orders").with(admin()).param("size", "3"))
+        mvc.perform(get("/admin/orders").with(admin()).param("limit", "3"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.items[*].shipping.name").value(contains("Anna", "Jan", "Janina")))
             .andExpect(jsonPath("$.pagination.total").value(4))
-            .andExpect(jsonPath("$.pagination.totalPages").value(2))
-            .andExpect(jsonPath("$.pagination.hasMore").value(true));
-        mvc.perform(get("/api/admin/orders").with(admin()).param("size", "3").param("page", "1"))
+            .andExpect(jsonPath("$.pagination.offset").value(0))
+            .andExpect(jsonPath("$.pagination.limit").value(3));
+        mvc.perform(get("/admin/orders").with(admin()).param("limit", "3").param("offset", "3"))
             .andExpect(jsonPath("$.items[*].shipping.name").value(contains("Ewa")))
-            .andExpect(jsonPath("$.pagination.hasMore").value(false));
+            .andExpect(jsonPath("$.pagination.offset").value(3));
     }
 
     @Test
     void ordersAreNarrowedByTheBuyerAndTheStatus() throws Exception {
-        mvc.perform(get("/api/admin/orders").with(admin()).param("term", "JAN"))
+        mvc.perform(get("/admin/orders").with(admin()).param("q", "JAN"))
             .andExpect(jsonPath("$.items[*].shipping.name").value(contains("Jan", "Janina")));
-        mvc.perform(get("/api/admin/orders").with(admin()).param("term", "ewa@example").param("status", "PAID"))
+        mvc.perform(get("/admin/orders").with(admin()).param("q", "ewa@example").param("status", "PAID"))
             .andExpect(jsonPath("$.items[*].shipping.name").value(contains("Ewa")));
-        mvc.perform(get("/api/admin/orders").with(admin()).param("status", "PAID,CANCELLED"))
+        mvc.perform(get("/admin/orders").with(admin()).param("status", "PAID,CANCELLED"))
             .andExpect(jsonPath("$.items[*].shipping.name").value(contains("Anna", "Janina", "Ewa")));
-        mvc.perform(get("/api/admin/orders").with(admin()).param("status", "LOST")).andExpect(status().isBadRequest());
+        mvc.perform(get("/admin/orders").with(admin()).param("status", "LOST")).andExpect(status().isBadRequest());
     }
 
     @Test
     void statisticsLeaveOutCancelledOrders() throws Exception {
-        mvc.perform(get("/api/admin/orders/statistics").with(admin()).param("days", "1,7,90"))
+        mvc.perform(get("/admin/orders/statistics").with(admin()).param("days", "1,7,90"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.items[*].days").value(contains(1, 7, 90)))
             .andExpect(jsonPath("$.items[*].count").value(contains(1, 2, 3)))
@@ -74,16 +74,16 @@ class OrderListIT {
             .andExpect(jsonPath("$.items[1].revenue").value(30.5))
             .andExpect(jsonPath("$.items[2].revenue").value(110.5));
         orders.deleteAll();
-        mvc.perform(get("/api/admin/orders/statistics").with(admin()).param("days", "7"))
+        mvc.perform(get("/admin/orders/statistics").with(admin()).param("days", "7"))
             .andExpect(jsonPath("$.items[0].count").value(0))
             .andExpect(jsonPath("$.items[0].revenue").value(0));
-        mvc.perform(get("/api/admin/orders/statistics").with(admin()).param("days", "0"))
+        mvc.perform(get("/admin/orders/statistics").with(admin()).param("days", "0"))
             .andExpect(status().isBadRequest());
     }
 
     @Test
     void statisticsAreForAdministrators() throws Exception {
-        mvc.perform(get("/api/admin/orders/statistics").with(customer()).param("days", "7"))
+        mvc.perform(get("/admin/orders/statistics").with(customer()).param("days", "7"))
             .andExpect(status().isForbidden());
     }
 

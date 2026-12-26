@@ -1,9 +1,12 @@
 package com.vertyll.festival.content.news;
 
+import java.net.URI;
+
 import jakarta.validation.Valid;
 
 import org.bson.types.ObjectId;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,7 +23,7 @@ import com.vertyll.festival.common.ListResponse;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/admin/news")
+@RequestMapping("/admin/news")
 @RequiredArgsConstructor
 class NewsAdminController {
 
@@ -37,9 +40,9 @@ class NewsAdminController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    NewsFormResponse create(@Valid @RequestBody NewsRequest request, Language language) {
-        return service.create(request, language);
+    ResponseEntity<NewsFormResponse> create(@Valid @RequestBody NewsRequest request, Language language) {
+        NewsFormResponse created = service.create(request, language);
+        return ResponseEntity.created(URI.create("news/" + created.id())).body(created);
     }
 
     @PutMapping("/{id}")

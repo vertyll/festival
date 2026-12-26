@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.vertyll.festival.common.InvalidRequestException;
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.NotFoundException;
@@ -23,7 +22,7 @@ import lombok.RequiredArgsConstructor;
 import tools.jackson.databind.ObjectMapper;
 
 @RestController
-@RequestMapping("/api/translations")
+@RequestMapping("/translations")
 @RequiredArgsConstructor
 class TranslationPublicController {
 
@@ -38,20 +37,15 @@ class TranslationPublicController {
     @GetMapping("/{language}")
     ResponseEntity<CatalogResponse> catalog(
         @PathVariable String language,
-        @RequestParam(required = false) @Nullable String part
+        @RequestParam(required = false) @Nullable CatalogPart part
     ) {
         Language chosen =
                 Language.fromCode(language).orElseThrow(() -> new NotFoundException(MessageKeys.LANGUAGE_NOT_FOUND));
-        Map<String, String> messages = part == null ? service.messages(chosen) : service.messages(chosen, partOf(part));
+        Map<String, String> messages = part == null ? service.messages(chosen) : service.messages(chosen, part);
         return ResponseEntity.ok()
             .cacheControl(CacheControl.noCache())
             .eTag(fingerprintOf(messages))
             .body(new CatalogResponse(chosen, messages));
-    }
-
-    private static CatalogPart partOf(String code) {
-        return CatalogPart.fromCode(code)
-            .orElseThrow(() -> new InvalidRequestException(MessageKeys.INVALID_VALUE, Map.of()));
     }
 
     private String fingerprintOf(Map<String, String> messages) {

@@ -4,11 +4,11 @@ import { stock, textControl } from '@festival/shared/forms/checks';
 import { LIMITS } from '@festival/shared/forms/limits';
 
 /** One variant in the form: a value of each option, and how many pieces of it there are. */
-export type VariantGroup = FormGroup<{ valueCodes: FormControl<string[]>; stock: FormControl<string> }>;
+export type VariantGroup = FormGroup<{ value_codes: FormControl<string[]>; stock: FormControl<string> }>;
 
-export function variantGroup(valueCodes: string[], pieces: string): VariantGroup {
+export function variantGroup(value_codes: string[], pieces: string): VariantGroup {
   return new FormGroup({
-    valueCodes: new FormControl(valueCodes, { nonNullable: true }),
+    value_codes: new FormControl(value_codes, { nonNullable: true }),
     stock: textControl(pieces, stock),
   });
 }
@@ -18,18 +18,18 @@ export function variantGroupsFor(
   options: readonly ProductOptionForm[],
   before: readonly VariantGroup[],
 ): VariantGroup[] {
-  const pieces = new Map(before.map(({ value }) => [keyOf(value.valueCodes ?? []), value.stock]));
-  return combinationsOf(options).map(valueCodes => variantGroup(valueCodes, pieces.get(keyOf(valueCodes)) ?? '0'));
+  const pieces = new Map(before.map(({ value }) => [keyOf(value.value_codes ?? []), value.stock]));
+  return combinationsOf(options).map(value_codes => variantGroup(value_codes, pieces.get(keyOf(value_codes)) ?? '0'));
 }
 
 export function variantsOf(groups: readonly VariantGroup[]): ProductVariant[] {
   return groups
     .map(group => group.getRawValue())
-    .map(({ valueCodes, stock: pieces }) => ({ valueCodes, stock: Number(pieces) }));
+    .map(({ value_codes, stock: pieces }) => ({ value_codes, stock: Number(pieces) }));
 }
 
-function keyOf(valueCodes: readonly string[]): string {
-  return valueCodes.join('\u001f');
+function keyOf(value_codes: readonly string[]): string {
+  return value_codes.join('\u001f');
 }
 
 function combinationsOf(options: readonly ProductOptionForm[]): string[][] {

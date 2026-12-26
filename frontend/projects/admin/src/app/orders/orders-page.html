@@ -48,7 +48,7 @@
           <tbody>
             @for (order of page.items; track order.id) {
               <tr>
-                <th scope="row">{{ order.createdAt | dateText: 'time' }}</th>
+                <th scope="row">{{ order.created_at | dateText: 'time' }}</th>
                 <td>
                   <ui-badge [tone]="tones[order.status]">{{
                     'common.orderStatus.' + order.status | translate
@@ -59,8 +59,8 @@
                   <address>
                     <strong>{{ to.name }}</strong>
                     <a uiLink underline="hover" [href]="'mailto:' + to.email">{{ to.email }}</a>
-                    <span>{{ to.streetAddress }}</span>
-                    <span>{{ to.postalCode }} {{ to.city }}, {{ to.country }}</span>
+                    <span>{{ to.street_address }}</span>
+                    <span>{{ to.postal_code }} {{ to.city }}, {{ to.country }}</span>
                   </address>
                 </td>
                 <td>
@@ -73,7 +73,7 @@
                               : {
                                   quantity: line.quantity,
                                   product: line.product.name,
-                                  total: line.lineTotal | price: order.currency,
+                                  total: line.line_total | price: order.currency,
                                 }
                         }}
                         @if (line.selection.length) {

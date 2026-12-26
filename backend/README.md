@@ -28,9 +28,21 @@ place, its own `of` or a MapStruct mapper; `ArchitectureTest` keeps the document
 
 ## Access
 
-`security/SecurityConfig` decides by path: the public reads are listed in `PUBLIC_READ_ENDPOINTS`, `/api/admin/**`
+`security/SecurityConfig` decides by path: the public reads are listed in `PUBLIC_READ_ENDPOINTS`, `/admin/**`
 needs `ADMIN`, and the account and ordering paths a signed-in user. Everything else is refused (`denyAll()`), so a new
 endpoint is closed until it is listed there.
+
+## The shape of the API
+
+- The paths stand at the root, without a version or an `/api` prefix; each front-end's nginx adds and removes
+  the prefix.
+- Fields and parameters are in `snake_case`, which Jackson makes of the names in the code
+  (`spring.jackson.property-naming-strategy`), and the constants of an enumeration in `UPPER_SNAKE_CASE`.
+- An identifier is a string in JSON; a path whose identifier is none answers `404`.
+- What `POST` creates is named in `Location`, relative to the request, so the prefix the proxy removed stays right.
+- A list that can grow comes by pages: `?offset=` says how many entries to skip and `?limit=` how many to give, up to
+  100, and the answer is `{ "items": [], "pagination": { "total": 0, "offset": 0, "limit": 20 } }`. `?q=` searches it,
+  and the products take `?sort=-created_at` or `?sort=price`, `-` for descending.
 
 ## Accounts
 

@@ -11,7 +11,7 @@
       </button>
       @if (secondFactor(); as factor) {
         <button uiButton type="button" (click)="account.toggleSecondFactor(factor)">
-          {{ (factor.credentialId ? 'page.account.twoFactorOff' : 'page.account.twoFactorOn') | translate }}
+          {{ (factor.credential_id ? 'page.account.twoFactorOff' : 'page.account.twoFactorOn') | translate }}
         </button>
       }
       <button uiButton type="button" (click)="signOut()">{{ 'page.account.logout' | translate }}</button>
@@ -27,7 +27,7 @@
             } @empty {
               <p class="empty">{{ 'page.account.noOrders' | translate }}</p>
             }
-            <app-pages [paging]="paging" [count]="placed.pagination.totalPages" />
+            <app-pages [paging]="paging" [pagination]="placed.pagination" />
           } @else if (orders.error(); as error) {
             <app-load-failure [error]="error" (retry)="orders.reload()" />
           } @else {

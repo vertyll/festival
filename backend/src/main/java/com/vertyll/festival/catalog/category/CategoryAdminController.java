@@ -1,9 +1,12 @@
 package com.vertyll.festival.catalog.category;
 
+import java.net.URI;
+
 import jakarta.validation.Valid;
 
 import org.bson.types.ObjectId;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,7 +23,7 @@ import com.vertyll.festival.common.ListResponse;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/admin/categories")
+@RequestMapping("/admin/categories")
 @RequiredArgsConstructor
 class CategoryAdminController {
 
@@ -37,9 +40,9 @@ class CategoryAdminController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    CategoryFormResponse create(@Valid @RequestBody CategoryRequest request, Language language) {
-        return service.create(request, language);
+    ResponseEntity<CategoryFormResponse> create(@Valid @RequestBody CategoryRequest request, Language language) {
+        CategoryFormResponse created = service.create(request, language);
+        return ResponseEntity.created(URI.create("categories/" + created.id())).body(created);
     }
 
     @PutMapping("/{id}")

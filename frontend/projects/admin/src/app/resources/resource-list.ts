@@ -6,7 +6,7 @@ import { ErrorMessages } from '@festival/shared/errors/error-messages';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
 import { LoadFailure } from '@festival/shared/ui/load-failure';
-import { stayWithinPages } from '@festival/shared/ui/page-number';
+import { pageParams, stayWithinPages } from '@festival/shared/ui/page-number';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroArrowPath, heroPencilSquare, heroPlus, heroTrash } from '@ng-icons/heroicons/outline';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -99,7 +99,7 @@ export class ResourceList<T extends Resource> {
       return url;
     }
     const term = this.find().trim();
-    return { url, params: { page: this.paging.page() - 1, size: this.paging.size(), ...(term && { term }) } };
+    return { url, params: { ...pageParams(this.paging, this.paging.size()), ...(term && { q: term }) } };
   });
   private readonly list = latest(this.items);
   private readonly found = computed(() => {
@@ -113,7 +113,7 @@ export class ResourceList<T extends Resource> {
   protected readonly total = computed(() => this.list()?.pagination?.total ?? this.found()?.length);
 
   constructor() {
-    stayWithinPages(this.paging, () => this.list()?.pagination?.totalPages);
+    stayWithinPages(this.paging, () => this.list()?.pagination);
   }
 
   protected search(text: string): void {

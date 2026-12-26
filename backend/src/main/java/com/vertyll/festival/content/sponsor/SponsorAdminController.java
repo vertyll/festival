@@ -1,9 +1,12 @@
 package com.vertyll.festival.content.sponsor;
 
+import java.net.URI;
+
 import jakarta.validation.Valid;
 
 import org.bson.types.ObjectId;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,7 +22,7 @@ import com.vertyll.festival.common.ListResponse;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/admin/sponsors")
+@RequestMapping("/admin/sponsors")
 @RequiredArgsConstructor
 class SponsorAdminController {
 
@@ -36,9 +39,9 @@ class SponsorAdminController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    SponsorResponse create(@Valid @RequestBody SponsorRequest request) {
-        return service.create(request);
+    ResponseEntity<SponsorResponse> create(@Valid @RequestBody SponsorRequest request) {
+        SponsorResponse created = service.create(request);
+        return ResponseEntity.created(URI.create("sponsors/" + created.id())).body(created);
     }
 
     @PutMapping("/{id}")

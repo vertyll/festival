@@ -70,11 +70,11 @@
           <dl>
             <div>
               <dt>{{ 'page.cart.shipping' | translate }}</dt>
-              <dd><app-price [amount]="settings.shippingPrice" /></dd>
+              <dd><app-price [amount]="settings.shipping_price" /></dd>
             </div>
             <div class="total">
               <dt>{{ 'page.cart.total' | translate }}</dt>
-              <dd><app-price [amount]="itemsTotal() + settings.shippingPrice" /></dd>
+              <dd><app-price [amount]="itemsTotal() + settings.shipping_price" /></dd>
             </div>
           </dl>
         }
@@ -90,11 +90,11 @@
       <h2 class="heading">{{ 'page.cart.paymentHeading' | translate }}</h2>
       @if (session.signedIn()) {
         <app-shipping-form [form]="form" [errors]="errors" (send)="placeOrder()">
-          @if (settings.current()?.checkoutEnabled === false) {
+          @if (settings.current()?.checkout_enabled === false) {
             <p>{{ 'page.cart.checkoutDisabled' | translate }}</p>
           }
           <app-failure [failure]="itemFailure() ?? errors.failure()" />
-          <button uiButton type="submit" [disabled]="!settings.current()?.checkoutEnabled" [loading]="placing()">
+          <button uiButton type="submit" [disabled]="!settings.current()?.checkout_enabled" [loading]="placing()">
             <ng-icon name="heroCreditCard" size="24" />{{ 'page.cart.placeOrder' | translate }}
           </button>
         </app-shipping-form>

@@ -5,15 +5,15 @@ import { matching, rejectionsOf } from './translation';
 const textIn = (language: Language, text: string, customized: Language[]): KeyTranslation => ({
   language,
   text,
-  defaultText: text,
+  default_text: text,
   customized: customized.includes(language),
-  overriddenDefault: null,
+  overridden_default: null,
 });
 const translation = (key: string, pl: string, en: string, customized: Language[] = []): Translation => ({
   key,
   translations: [textIn('pl', pl, customized), textIn('en', en, customized)],
   locked: false,
-  updatedAt: '2027-01-01T00:00:00Z',
+  updated_at: '2027-01-01T00:00:00Z',
 });
 
 describe('matching', () => {
@@ -40,7 +40,7 @@ describe('matching', () => {
     const mine = translation('common.old', 'Moje', 'Mine', ['pl']);
     const outdated = {
       ...mine,
-      translations: mine.translations.map(each => (each.customized ? { ...each, overriddenDefault: 'Stare' } : each)),
+      translations: mine.translations.map(each => (each.customized ? { ...each, overridden_default: 'Stare' } : each)),
     };
 
     expect(matching([...all, outdated], '', 'outdated')).toEqual([outdated]);

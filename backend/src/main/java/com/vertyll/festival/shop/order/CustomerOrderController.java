@@ -24,19 +24,19 @@ class CustomerOrderController {
 
     private final OrderService service;
 
-    @PostMapping("/api/orders")
+    @PostMapping("/orders")
     @ResponseStatus(HttpStatus.CREATED)
     OrderResponse place(@Valid @RequestBody PlaceOrderRequest request, UserIdentity user, Language language) {
         return service.place(user.id(), request, language);
     }
 
-    @GetMapping("/api/account/orders")
+    @GetMapping("/account/orders")
     PageResponse<OrderResponse> myOrders(
-        @RequestParam(defaultValue = PageResponse.FIRST_PAGE) @Min(0) int page,
-        @RequestParam(defaultValue = PageResponse.DEFAULT_SIZE) @Min(1) @Max(PageResponse.MAX_SIZE) int size,
+        @RequestParam(defaultValue = PageResponse.FIRST_OFFSET) @Min(0) int offset,
+        @RequestParam(defaultValue = PageResponse.DEFAULT_LIMIT) @Min(1) @Max(PageResponse.MAX_LIMIT) int limit,
         UserIdentity user,
         Language language
     ) {
-        return PageResponse.of(service.findByCustomer(user.id(), page, size, language));
+        return PageResponse.of(service.findByCustomer(user.id(), offset, limit, language));
     }
 }

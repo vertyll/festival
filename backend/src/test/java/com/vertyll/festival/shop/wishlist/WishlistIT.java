@@ -41,33 +41,32 @@ class WishlistIT {
     void deletedProductDisappearsFromWishlists() throws Exception {
         String product = createProduct();
 
-        mvc.perform(put("/api/account/wishlist/" + product).with(customer()).with(csrf()))
+        mvc.perform(put("/account/wishlist/" + product).with(customer()).with(csrf()))
             .andExpect(status().isNoContent());
-        mvc.perform(get("/api/account/wishlist/product-ids").with(customer()))
+        mvc.perform(get("/account/wishlist/product-ids").with(customer()))
             .andExpect(jsonPath("$.items", hasItem(product)));
 
-        mvc.perform(delete("/api/admin/products/" + product).with(admin()).with(csrf()))
-            .andExpect(status().isNoContent());
+        mvc.perform(delete("/admin/products/" + product).with(admin()).with(csrf())).andExpect(status().isNoContent());
 
-        mvc.perform(get("/api/account/wishlist/product-ids").with(customer()))
+        mvc.perform(get("/account/wishlist/product-ids").with(customer()))
             .andExpect(jsonPath("$.items", not(hasItem(product))));
     }
 
     @Test
     void customerKeepsTheirShippingAddress() throws Exception {
         String address = """
-                {"name": "Jan", "email": "jan@example.com", "streetAddress": "Długa 1", "postalCode": "80-001",
+                {"name": "Jan", "email": "jan@example.com", "street_address": "Długa 1", "postal_code": "80-001",
                  "city": "Gdańsk", "country": "Polska"}
                 """;
 
         mvc.perform(
-            put("/api/account/address").with(customer())
+            put("/account/address").with(customer())
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(address)
         ).andExpect(status().isOk()).andExpect(content().json(address, JsonCompareMode.STRICT));
 
-        mvc.perform(get("/api/account/address").with(customer()))
+        mvc.perform(get("/account/address").with(customer()))
             .andExpect(status().isOk())
             .andExpect(content().json(address, JsonCompareMode.STRICT));
     }
@@ -75,13 +74,10 @@ class WishlistIT {
     @Test
     void invalidShippingAddressIsRefusedWithMessageKeys() throws Exception {
         mvc.perform(
-            put("/api/account/address").with(customer())
-                .with(csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"name": " ", "email": "jan", "streetAddress": "Długa 1", "postalCode": "80-001",
-                         "city": "Gdańsk", "country": "Polska"}
-                        """)
+            put("/account/address").with(customer()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
+                    {"name": " ", "email": "jan", "street_address": "Długa 1", "postal_code": "80-001",
+                     "city": "Gdańsk", "country": "Polska"}
+                    """)
         )
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errors.name.code").value(MessageKeys.REQUIRED))
@@ -91,16 +87,13 @@ class WishlistIT {
     private String createProduct() {
         MvcTestResult result = MockMvcTester.create(mvc)
             .perform(
-                post("/api/admin/products").with(admin())
-                    .with(csrf())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("""
-                                          {"translations": [
-                              {"language": "pl", "name": "Kubek", "description": null},
-                              {"language": "en", "name": "Mug", "description": null}
-                            ], "price": 19.99, "category": null,
-                                           "images": [], "options": [], "variants": [{"valueCodes": [], "stock": 5}]}
-                                          """)
+                post("/admin/products").with(admin()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
+                                      {"translations": [
+                          {"language": "pl", "name": "Kubek", "description": null},
+                          {"language": "en", "name": "Mug", "description": null}
+                        ], "price": 19.99, "category": null,
+                                       "images": [], "options": [], "variants": [{"value_codes": [], "stock": 5}]}
+                                      """)
             );
         assertThat(result).hasStatus(HttpStatus.CREATED);
         return JsonPath.read(new String(result.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8), "$.id");

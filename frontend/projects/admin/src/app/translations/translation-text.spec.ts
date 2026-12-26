@@ -13,20 +13,20 @@ const OUTDATED: Translation = {
     {
       language: 'pl',
       text: 'Skasuj konto',
-      defaultText: 'Dezaktywuj konto',
+      default_text: 'Dezaktywuj konto',
       customized: true,
-      overriddenDefault: 'Usuń konto',
+      overridden_default: 'Usuń konto',
     },
     {
       language: 'en',
       text: 'Deactivate the account',
-      defaultText: 'Deactivate the account',
+      default_text: 'Deactivate the account',
       customized: false,
-      overriddenDefault: null,
+      overridden_default: null,
     },
   ],
   locked: false,
-  updatedAt: '2027-01-01T00:00:00Z',
+  updated_at: '2027-01-01T00:00:00Z',
 };
 const URL = '/api/admin/translations/account.delete/pl';
 
@@ -85,7 +85,7 @@ describe('TranslationText', () => {
     press('admin.translations.outdated.keep');
     const saved = {
       ...OUTDATED,
-      translations: OUTDATED.translations.map(each => ({ ...each, overriddenDefault: null })),
+      translations: OUTDATED.translations.map(each => ({ ...each, overridden_default: null })),
     };
     requests.expectOne(URL).flush(saved);
     await fixture.whenStable();

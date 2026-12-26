@@ -31,7 +31,7 @@ function isIn(show: string, translation: Translation): boolean {
     case MISSING:
       return translations.some(({ text }) => !text);
     case OUTDATED:
-      return translations.some(({ overriddenDefault }) => overriddenDefault !== null);
+      return translations.some(({ overridden_default }) => overridden_default !== null);
     default:
       return true;
   }

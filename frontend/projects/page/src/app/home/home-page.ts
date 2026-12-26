@@ -52,7 +52,7 @@ export class HomePage {
   protected readonly products = translatedResource<ProductCard[]>(
     () => ({
       url: `${API}/products`,
-      params: { size: 8 },
+      params: { limit: 8 },
     }),
     { parse: entriesOf },
   );
