@@ -12,10 +12,11 @@ import com.vertyll.festival.common.MessageKeys;
 /** The order of a list of products, as a client asks for it: its fields, each with {@code -} before it to descend. */
 final class ProductSort {
 
+    private static final String ID = "id";
+
     static final String NEWEST_FIRST = "-created_at";
 
-    private static final Map<String, String> PROPERTIES =
-            Map.of("created_at", "createdAt", "price", "price", "id", "id");
+    private static final Map<String, String> PROPERTIES = Map.of("created_at", "createdAt", "price", "price", "id", ID);
 
     private ProductSort() {
     }
@@ -33,6 +34,6 @@ final class ProductSort {
             last = descending ? Sort.Direction.DESC : Sort.Direction.ASC;
             orders.add(new Sort.Order(last, property));
         }
-        return Sort.by(orders).and(Sort.by(last, "id"));
+        return Sort.by(orders).and(Sort.by(last, ID));
     }
 }

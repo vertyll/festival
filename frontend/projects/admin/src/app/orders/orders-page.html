@@ -31,8 +31,8 @@
 @if (orders.error(); as error) {
   <app-load-failure [error]="error" (retry)="orders.reload()" />
 } @else if (page(); as page) {
-  <ui-table-bar [countText]="'admin.orders.count' | translate: { count: page.pagination.total }" />
-  @if (page.pagination.total) {
+  <ui-table-bar [countText]="'admin.orders.count' | translate: { count: page.total }" />
+  @if (page.total) {
     <ui-loading [active]="orders.isLoading()">
       <ui-scroll-area framed [label]="'admin.orders.title' | translate">
         <table uiTable striped>
@@ -90,7 +90,7 @@
         </table>
       </ui-scroll-area>
     </ui-loading>
-    <app-paginator [total]="page.pagination.total" [paging]="paging" />
+    <app-paginator [total]="page.total" [paging]="paging" />
   } @else {
     <ui-empty-state [heading]="(narrowed() ? 'admin.search.none' : 'admin.orders.empty') | translate">
       <p>{{ (narrowed() ? 'admin.search.noneHint' : 'admin.orders.emptyHint') | translate }}</p>

@@ -27,7 +27,7 @@
             } @empty {
               <p class="empty">{{ 'page.account.noOrders' | translate }}</p>
             }
-            <app-pages [paging]="paging" [pagination]="placed.pagination" />
+            <app-pages [paging]="paging" />
           } @else if (orders.error(); as error) {
             <app-load-failure [error]="error" (retry)="orders.reload()" />
           } @else {

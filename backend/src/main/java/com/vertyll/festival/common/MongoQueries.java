@@ -1,12 +1,12 @@
 package com.vertyll.festival.common;
 
 import org.jspecify.annotations.Nullable;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoOperations;
 import org.springframework.data.mongodb.core.query.Query;
-import org.springframework.data.support.PageableExecutionUtils;
+
+import com.vertyll.festival.common.paging.CursorPage;
+import com.vertyll.festival.common.paging.PageRequest;
 
 public final class MongoQueries {
 
@@ -19,8 +19,11 @@ public final class MongoQueries {
     }
 
     /** One page of what the query finds, in the order of the page, and how much it finds in all. */
-    public static <T> Page<T> page(MongoOperations mongo, Query query, Pageable pageable, Class<T> type) {
-        return PageableExecutionUtils
-            .getPage(mongo.find(Query.of(query).with(pageable), type), pageable, () -> mongo.count(query, type));
+    public static <T> CursorPage<T> page(MongoOperations mongo, Query query, PageRequest page, Class<T> type) {
+        return CursorPage.<T>read(
+            page,
+            mongo.count(query, type),
+            (from, limit) -> mongo.scroll(Query.of(query).with(page.sort()).with(from).limit(limit), type)
+        );
     }
 }

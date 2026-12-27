@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.ListResponse;
 import com.vertyll.festival.common.PageResponse;
+import com.vertyll.festival.common.paging.PageCursor;
 
 import lombok.RequiredArgsConstructor;
 
@@ -29,12 +30,12 @@ class OrderAdminController {
     PageResponse<OrderResponse> search(
         @RequestParam(required = false) @Nullable @Size(max = 100) String q,
         @RequestParam(required = false) @Nullable List<OrderStatus> status,
-        @RequestParam(defaultValue = PageResponse.FIRST_OFFSET) @Min(0) int offset,
+        @RequestParam(required = false) @Nullable PageCursor cursor,
         @RequestParam(defaultValue = PageResponse.DEFAULT_LIMIT) @Min(1) @Max(PageResponse.MAX_LIMIT) int limit,
         Language language
     ) {
         OrderSearch search = new OrderSearch(q, status == null ? List.of() : status);
-        return PageResponse.of(service.search(search, offset, limit, language));
+        return PageResponse.of(service.search(search, cursor, limit, language));
     }
 
     @GetMapping("/statistics")

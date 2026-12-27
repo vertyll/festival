@@ -4,7 +4,7 @@ import { PageOf } from '@festival/shared/api/page-of';
 import { ProductCard } from '@festival/shared/api/types';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
-import { pageNumber, pageParams, stayWithinPages } from '@festival/shared/ui/page-number';
+import { cursorPages } from '@festival/shared/ui/page-number';
 import { Grid } from '../shared/grid';
 import { ListingPage } from '../shared/listing-page';
 import { Pages } from '../shared/pages';
@@ -29,7 +29,7 @@ const PAGE_SIZE = 24;
           <li [appReveal]="$index"><app-product-box [product]="product" /></li>
         }
       </ul>
-      <app-pages [paging]="paging" [pagination]="page()?.pagination" />
+      <app-pages [paging]="paging" />
     </app-listing-page>
   `,
   styles: `
@@ -40,14 +40,13 @@ const PAGE_SIZE = 24;
   `,
 })
 export class ProductsPage {
-  protected readonly paging = pageNumber();
+  protected readonly paging = cursorPages(
+    () => this.page(),
+    () => PAGE_SIZE,
+  );
   protected readonly source = translatedResource<PageOf<ProductCard>>(() => ({
     url: `${API}/products`,
-    params: pageParams(this.paging, PAGE_SIZE),
+    params: this.paging.params(),
   }));
   protected readonly page = latest(this.source);
-
-  constructor() {
-    stayWithinPages(this.paging, () => this.page()?.pagination);
-  }
 }

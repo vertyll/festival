@@ -1,5 +1,6 @@
 package com.vertyll.festival.catalog.product;
 
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
@@ -112,8 +113,8 @@ class CatalogIT {
         MvcTestResult result = MockMvcTester.create(mvc)
             .perform(asAdmin(post("/admin/products")).header(HttpHeaders.ACCEPT_LANGUAGE, "en").content(product));
 
-        assertThat(result).hasStatus(HttpStatus.CREATED);
-        assertThat(result).headers()
+        assertThat(result).hasStatus(HttpStatus.CREATED)
+            .headers()
             .hasHeaderSatisfying(
                 HttpHeaders.LOCATION,
                 location -> assertThat(location).first().asString().startsWith("products/")
@@ -174,8 +175,8 @@ class CatalogIT {
 
         MvcTestResult result = MockMvcTester.create(mvc).perform(asAdmin(post("/admin/attributes")).content(attribute));
 
-        assertThat(result).hasStatus(HttpStatus.CREATED);
-        assertThat(result).headers()
+        assertThat(result).hasStatus(HttpStatus.CREATED)
+            .headers()
             .hasHeaderSatisfying(
                 HttpHeaders.LOCATION,
                 location -> assertThat(location).first().asString().startsWith("attributes/")
@@ -368,18 +369,34 @@ class CatalogIT {
                     """.formatted(name, name));
         }
 
-        mvc.perform(get("/products").param("q", "strona").param("limit", "2"))
+        String first = mvc.perform(get("/products?q=strona&limit=2"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.items[*].name").value(contains("Strona C", "Strona B")))
-            .andExpect(jsonPath("$.pagination.total").value(3))
-            .andExpect(jsonPath("$.pagination.offset").value(0))
-            .andExpect(jsonPath("$.pagination.limit").value(2));
-        mvc.perform(asAdmin(get("/admin/products")).param("q", "strona").param("limit", "2").param("offset", "2"))
+            .andExpect(jsonPath("$.total").value(3))
+            .andExpect(jsonPath("$.prev").doesNotExist())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+        mvc.perform(get(follow(first, "$.next", "http://localhost:3000/api")))
             .andExpect(jsonPath("$.items[*].name").value(contains("Strona A")))
-            .andExpect(jsonPath("$.pagination.offset").value(2));
+            .andExpect(jsonPath("$.next").doesNotExist());
+        // The products cost the same, so their order rests on the identifier.
+        String cheapest = mvc.perform(get("/products?q=strona&limit=2&sort=price"))
+            .andExpect(jsonPath("$.items[*].name").value(contains("Strona A", "Strona B")))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+        mvc.perform(get(follow(cheapest, "$.next", "http://localhost:3000/api")))
+            .andExpect(jsonPath("$.items[*].name").value(contains("Strona C")));
+        String panel = mvc.perform(get("/admin/products?q=strona&limit=2").with(admin()))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+        mvc.perform(get(follow(panel, "$.last", "http://127.0.0.1:3001/api")).with(admin()))
+            .andExpect(jsonPath("$.items[*].name").value(contains("Strona A")));
         mvc.perform(get("/products").param("limit", "101")).andExpect(status().isBadRequest());
         mvc.perform(get("/products").param("sort", "stock")).andExpect(status().isBadRequest());
-        mvc.perform(get("/products").param("offset", "-1")).andExpect(status().isBadRequest());
+        mvc.perform(get("/products").param("cursor", "nonsense")).andExpect(status().isBadRequest());
     }
 
     @Test
@@ -404,5 +421,12 @@ class CatalogIT {
 
     private static MockHttpServletRequestBuilder asAdmin(MockHttpServletRequestBuilder request) {
         return request.with(admin()).with(csrf()).contentType(MediaType.APPLICATION_JSON);
+    }
+
+    /** The address in a link, as the proxy in front hands it on. */
+    private static URI follow(String page, String link, String publicUrl) {
+        String address = JsonPath.read(page, link);
+        assertThat(address).startsWith(publicUrl);
+        return URI.create(address.substring(publicUrl.length()));
     }
 }

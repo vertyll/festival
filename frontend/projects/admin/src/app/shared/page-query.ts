@@ -1,5 +1,6 @@
 import { WritableSignal } from '@angular/core';
-import { PageNumber, pageNumber } from '@festival/shared/ui/page-number';
+import { PageOf } from '@festival/shared/api/page-of';
+import { CursorPages, cursorPages, PageNumber, pageNumber } from '@festival/shared/ui/page-number';
 import { storedSignal } from '@vertyll/ui/utilities';
 
 /** How many rows a page of a list may have. */
@@ -12,8 +13,19 @@ export interface PageQuery extends PageNumber {
 
 /** The page of a list: its number is kept in the address, its size in the browser, the same for every list. */
 export function pageQuery(): PageQuery {
-  return {
-    ...pageNumber(),
-    size: storedSignal('page_size', 10, (value): value is number => PAGE_SIZES.includes(value as number)),
-  };
+  return { ...pageNumber(), size: pageSize() };
+}
+
+/**
+ * The page of a list the back end gives by pages.
+ *
+ * @param shown - the page that is loaded, whose links lead to the others; none of a list that comes whole
+ */
+export function cursorQuery(shown: () => PageOf<unknown> | undefined): CursorPages & PageQuery {
+  const size = pageSize();
+  return { ...cursorPages(shown, size), size };
+}
+
+function pageSize(): WritableSignal<number> {
+  return storedSignal('page_size', 10, (value): value is number => PAGE_SIZES.includes(value as number));
 }

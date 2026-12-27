@@ -1,5 +1,5 @@
 /** A whole list, as the back end sends it: in an object, so that a page or a total can join it later. */
-interface ListOf<T> {
+export interface ListOf<T> {
   items: T[];
 }
 

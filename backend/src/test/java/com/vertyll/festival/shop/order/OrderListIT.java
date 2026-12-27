@@ -1,6 +1,7 @@
 package com.vertyll.festival.shop.order;
 
 import java.math.BigDecimal;
+import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -13,6 +14,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.vertyll.festival.IntegrationTest;
 import com.vertyll.festival.shop.ShippingDetails;
+
+import com.jayway.jsonpath.JsonPath;
 
 import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -42,15 +45,20 @@ class OrderListIT {
 
     @Test
     void thePanelReadsOrdersByPagesFromTheNewest() throws Exception {
-        mvc.perform(get("/admin/orders").with(admin()).param("limit", "3"))
+        String first = mvc.perform(get("/admin/orders?limit=3").with(admin()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.items[*].shipping.name").value(contains("Anna", "Jan", "Janina")))
-            .andExpect(jsonPath("$.pagination.total").value(4))
-            .andExpect(jsonPath("$.pagination.offset").value(0))
-            .andExpect(jsonPath("$.pagination.limit").value(3));
-        mvc.perform(get("/admin/orders").with(admin()).param("limit", "3").param("offset", "3"))
+            .andExpect(jsonPath("$.total").value(4))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+        insert("Zofia", OrderStatus.PAID, "5.00", Duration.ZERO);
+        String next = JsonPath.read(first, "$.next");
+
+        mvc.perform(get(URI.create(next.substring("http://127.0.0.1:3001/api".length()))).with(admin()))
             .andExpect(jsonPath("$.items[*].shipping.name").value(contains("Ewa")))
-            .andExpect(jsonPath("$.pagination.offset").value(3));
+            .andExpect(jsonPath("$.next").doesNotExist())
+            .andExpect(jsonPath("$.prev").exists());
     }
 
     @Test

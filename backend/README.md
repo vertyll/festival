@@ -40,9 +40,15 @@ endpoint is closed until it is listed there.
   (`spring.jackson.property-naming-strategy`), and the constants of an enumeration in `UPPER_SNAKE_CASE`.
 - An identifier is a string in JSON; a path whose identifier is none answers `404`.
 - What `POST` creates is named in `Location`, relative to the request, so the prefix the proxy removed stays right.
-- A list that can grow comes by pages: `?offset=` says how many entries to skip and `?limit=` how many to give, up to
-  100, and the answer is `{ "items": [], "pagination": { "total": 0, "offset": 0, "limit": 20 } }`. `?q=` searches it,
-  and the products take `?sort=-created_at` or `?sort=price`, `-` for descending.
+- A list that can grow comes by pages of `?limit=` entries, up to 100, with how many there are in all in `total` and the
+  whole addresses of the pages one can go to: `self`, `first`, `prev`, `next` and `last`. `prev` is left out on the
+  first page and `next` on the last. The addresses begin with that of the panel for the lists under `/admin`, and with
+  that of the page for the others. `?q=` searches a list, and the products take `?sort=-created_at` or `?sort=price`,
+  `-` for descending.
+- A page starts from a cursor, the `?cursor=` in those addresses, rather than from a number of entries to skip, so
+  nothing repeats and nothing is left out while others change the list. `common/paging/CursorPage` reads the page, and
+  `CursorSeal` encrypts the cursor with `CURSOR_KEY` and binds it to the path, the filters and the order: with others it
+  answers `400`.
 
 ## Accounts
 
@@ -99,6 +105,7 @@ The `prod` profile takes its settings from the environment:
 | `KEYCLOAK_REALM_URL`                                                             | the realm                                                                       |
 | `KEYCLOAK_PAGE_CLIENT_SECRET`, `KEYCLOAK_ADMIN_CLIENT_SECRET`                    | the secrets of `festival-page` and `festival-admin`                             |
 | `FESTIVAL_PAGE_URL`, `FESTIVAL_ADMIN_URL`                                        | the public addresses of the two front-end applications                          |
+| `CURSOR_KEY`                                                                     | the AES key that seals cursors: `openssl rand -base64 32`                       |
 | `FESTIVAL_CHECKOUT_ENABLED`                                                      | whether orders can be placed                                                    |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_ACCESS_KEY` | the object storage for images                                                   |
 | `S3_PUBLIC_BASE_URL`                                                             | where the stored images are served from                                         |

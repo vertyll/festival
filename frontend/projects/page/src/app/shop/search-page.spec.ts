@@ -32,23 +32,23 @@ describe('SearchPage', () => {
   }
 
   it('looks for the word it was opened with, and keeps it in the address', async () => {
-    const { asked, input } = await open('/search?term=kubek&page=2');
+    const { asked, input } = await open('/search?term=kubek&page=2&cursor=second');
 
-    expect(await asked()).toMatchObject({ q: 'kubek', offset: '24', limit: '24' });
+    expect(await asked()).toMatchObject({ q: 'kubek', cursor: 'second', limit: '24' });
     expect(input.value).toBe('kubek');
     // Longer than the rest after which what is typed goes to the address.
     await new Promise(resolve => setTimeout(resolve, 700));
-    expect(TestBed.inject(Router).url).toBe('/search?term=kubek&page=2');
+    expect(TestBed.inject(Router).url).toBe('/search?term=kubek&page=2&cursor=second');
   });
 
   it('starts from the first page for another word', async () => {
-    const { asked, input } = await open('/search?term=kubek&page=2');
+    const { asked, input } = await open('/search?term=kubek&page=2&cursor=second');
     await asked();
 
     input.value = 'bluza';
     input.dispatchEvent(new Event('input'));
 
-    expect(await asked()).toMatchObject({ q: 'bluza', offset: '0' });
+    expect(await asked()).toEqual({ q: 'bluza', limit: '24' });
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/search?term=bluza'));
   });
 });

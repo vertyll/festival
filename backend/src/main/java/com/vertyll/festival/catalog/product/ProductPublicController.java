@@ -15,8 +15,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.vertyll.festival.common.Language;
-import com.vertyll.festival.common.OffsetPageRequest;
 import com.vertyll.festival.common.PageResponse;
+import com.vertyll.festival.common.paging.PageCursor;
+import com.vertyll.festival.common.paging.PageRequest;
 
 import lombok.RequiredArgsConstructor;
 
@@ -32,13 +33,13 @@ class ProductPublicController {
         @RequestParam(required = false) @Nullable @Size(max = 100) String q,
         @RequestParam(required = false) @Nullable @Size(max = 50) List<ObjectId> ids,
         @RequestParam(defaultValue = ProductSort.NEWEST_FIRST) String sort,
-        @RequestParam(defaultValue = PageResponse.FIRST_OFFSET) @Min(0) int offset,
+        @RequestParam(required = false) @Nullable PageCursor cursor,
         @RequestParam(defaultValue = PageResponse.DEFAULT_LIMIT) @Min(1) @Max(PageResponse.MAX_LIMIT) int limit,
         Language language
     ) {
         ProductSearch search = new ProductSearch(q, ids == null ? List.of() : ids);
         return PageResponse
-            .of(service.searchCards(search, OffsetPageRequest.of(offset, limit, ProductSort.parse(sort)), language));
+            .of(service.searchCards(search, PageRequest.of(cursor, limit, ProductSort.parse(sort)), language));
     }
 
     @GetMapping("/{id}")

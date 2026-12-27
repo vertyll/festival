@@ -9,8 +9,6 @@ import org.bson.types.ObjectId;
 import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -28,6 +26,8 @@ import com.vertyll.festival.common.NotFoundException;
 import com.vertyll.festival.common.ObjectReference;
 import com.vertyll.festival.common.Reference;
 import com.vertyll.festival.common.SearchPatterns;
+import com.vertyll.festival.common.paging.CursorPage;
+import com.vertyll.festival.common.paging.PageRequest;
 import com.vertyll.festival.settings.ShopSettingsService;
 
 import lombok.RequiredArgsConstructor;
@@ -46,15 +46,15 @@ class ProductService {
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    Page<ProductCardResponse> searchCards(ProductSearch search, Pageable pageable, Language language) {
-        return MongoQueries.page(mongo, toQuery(search), pageable, ProductDocument.class)
+    CursorPage<ProductCardResponse> searchCards(ProductSearch search, PageRequest page, Language language) {
+        return MongoQueries.page(mongo, toQuery(search), page, ProductDocument.class)
             .map(product -> ProductCardResponse.of(product, language));
     }
 
     /** The panel shows no description, so a product is found by its name alone. */
-    Page<ProductAdminResponse> searchForAdmin(@Nullable String term, Pageable pageable, Language language) {
+    CursorPage<ProductAdminResponse> searchForAdmin(@Nullable String term, PageRequest page, Language language) {
         Query query = term == null ? new Query() : query(anyContains(term, LocalizedText.fieldPaths("name").stream()));
-        return MongoQueries.page(mongo, query, pageable, ProductDocument.class)
+        return MongoQueries.page(mongo, query, page, ProductDocument.class)
             .map(product -> ProductAdminResponse.of(product, language));
     }
 

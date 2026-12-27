@@ -6,7 +6,6 @@ import { DateTextPipe, PricePipe, SelectionPipe } from '@festival/shared/i18n/fo
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
 import { LoadFailure } from '@festival/shared/ui/load-failure';
-import { pageParams, stayWithinPages } from '@festival/shared/ui/page-number';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroArrowPath } from '@ng-icons/heroicons/outline';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -21,7 +20,7 @@ import { UiScrollArea } from '@vertyll/ui/scroll-area';
 import { UiTable, UiTableBar, UiTableCell } from '@vertyll/ui/table';
 import { UiTooltip } from '@vertyll/ui/tooltip';
 import { UiLink } from '@vertyll/ui/typography';
-import { pageQuery } from '../shared/page-query';
+import { cursorQuery } from '../shared/page-query';
 import { Paginator } from '../shared/paginator';
 import { RowsSkeleton } from '../shared/rows-skeleton';
 import { SearchField } from '../shared/search-field';
@@ -70,7 +69,7 @@ export class OrdersPage {
   protected readonly status = queryListSignal('status', {
     isValid: value => (ORDER_STATUSES as readonly string[]).includes(value),
   });
-  protected readonly paging = pageQuery();
+  protected readonly paging = cursorQuery(() => this.page());
   protected readonly statusOptions = computed(() =>
     ORDER_STATUSES.map(status => ({
       value: status as string,
@@ -81,17 +80,13 @@ export class OrdersPage {
   protected readonly orders = translatedResource<PageOf<Order>>(() => ({
     url: `${API}/admin/orders`,
     params: {
-      ...pageParams(this.paging, this.paging.size()),
+      ...this.paging.params(),
       ...(this.find().trim() && { q: this.find().trim() }),
       ...(this.status().length && { status: this.status().join(',') }),
     },
   }));
   protected readonly page = latest(this.orders);
   protected readonly narrowed = computed(() => !!this.find() || !!this.status().length);
-
-  constructor() {
-    stayWithinPages(this.paging, () => this.page()?.pagination);
-  }
 
   protected search(text: string): void {
     if (text !== this.find()) {

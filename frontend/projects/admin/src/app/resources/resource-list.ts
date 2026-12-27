@@ -1,12 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Pagination } from '@festival/shared/api/page-of';
+import { ListOf } from '@festival/shared/api/entries-of';
+import { PageOf } from '@festival/shared/api/page-of';
 import { ErrorMessages } from '@festival/shared/errors/error-messages';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
 import { LoadFailure } from '@festival/shared/ui/load-failure';
-import { pageParams, stayWithinPages } from '@festival/shared/ui/page-number';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroArrowPath, heroPencilSquare, heroPlus, heroTrash } from '@ng-icons/heroicons/outline';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -23,7 +23,7 @@ import { UiToasts } from '@vertyll/ui/toast';
 import { UiTooltip } from '@vertyll/ui/tooltip';
 import { UiLink } from '@vertyll/ui/typography';
 import { firstValueFrom } from 'rxjs';
-import { pageQuery } from '../shared/page-query';
+import { cursorQuery } from '../shared/page-query';
 import { contains, pageOf } from '../shared/paged';
 import { Paginator } from '../shared/paginator';
 import { RowsSkeleton } from '../shared/rows-skeleton';
@@ -36,12 +36,6 @@ export interface ResourceColumn<T> {
   readonly header: string;
   readonly text: (item: T) => string | null | undefined;
   readonly number?: boolean;
-}
-
-/** A list the back end sends whole, or a page of it. */
-interface ListOf<T> {
-  readonly items: readonly T[];
-  readonly pagination?: Pagination;
 }
 
 /** All the things of one kind, found by name, with the way to change, add and delete them. */
@@ -91,30 +85,31 @@ export class ResourceList<T extends Resource> {
   readonly paged = input(false);
 
   protected readonly find = querySignal('find', { replaceUrl: true });
-  protected readonly paging = pageQuery();
+  protected readonly paging = cursorQuery(() => this.page());
 
-  protected readonly items = translatedResource<ListOf<T>>(() => {
+  protected readonly items = translatedResource<ListOf<T> | PageOf<T>>(() => {
     const url = urlOf(this.kind());
     if (!this.paged()) {
       return url;
     }
     const term = this.find().trim();
-    return { url, params: { ...pageParams(this.paging, this.paging.size()), ...(term && { q: term }) } };
+    return { url, params: { ...this.paging.params(), ...(term && { q: term }) } };
   });
   private readonly list = latest(this.items);
-  private readonly found = computed(() => {
+
+  /** The page the back end gave; nothing for a kind it sends whole. */
+  private readonly page = computed(() => {
     const list = this.list();
-    return list?.pagination ? list.items : list?.items.filter(item => contains(this.nameOf()(item), this.find()));
+    return list && 'total' in list ? list : undefined;
   });
+  private readonly found = computed(() =>
+    this.list()?.items.filter(item => contains(this.nameOf()(item), this.find())),
+  );
   private readonly foundPage = pageOf(this.found, this.paging);
-  protected readonly rows = computed(() => (this.list()?.pagination ? this.list()?.items : this.foundPage()));
+  protected readonly rows = computed(() => this.page()?.items ?? this.foundPage());
 
   /** How many there are in all; nothing until they are loaded. */
-  protected readonly total = computed(() => this.list()?.pagination?.total ?? this.found()?.length);
-
-  constructor() {
-    stayWithinPages(this.paging, () => this.list()?.pagination);
-  }
+  protected readonly total = computed(() => this.page()?.total ?? this.found()?.length);
 
   protected search(text: string): void {
     if (text !== this.find()) {

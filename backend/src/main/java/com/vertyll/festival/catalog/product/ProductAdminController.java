@@ -9,7 +9,6 @@ import jakarta.validation.constraints.Size;
 
 import org.bson.types.ObjectId;
 import org.jspecify.annotations.Nullable;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -24,8 +23,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.vertyll.festival.common.Language;
-import com.vertyll.festival.common.OffsetPageRequest;
 import com.vertyll.festival.common.PageResponse;
+import com.vertyll.festival.common.paging.PageCursor;
+import com.vertyll.festival.common.paging.PageRequest;
 
 import lombok.RequiredArgsConstructor;
 
@@ -39,12 +39,12 @@ class ProductAdminController {
     @GetMapping
     PageResponse<ProductAdminResponse> search(
         @RequestParam(required = false) @Nullable @Size(max = 100) String q,
-        @RequestParam(defaultValue = PageResponse.FIRST_OFFSET) @Min(0) int offset,
+        @RequestParam(required = false) @Nullable PageCursor cursor,
         @RequestParam(defaultValue = PageResponse.DEFAULT_LIMIT) @Min(1) @Max(PageResponse.MAX_LIMIT) int limit,
         Language language
     ) {
-        Pageable pageable = OffsetPageRequest.of(offset, limit, ProductSort.parse(ProductSort.NEWEST_FIRST));
-        return PageResponse.of(service.searchForAdmin(q, pageable, language));
+        PageRequest page = PageRequest.of(cursor, limit, ProductSort.parse(ProductSort.NEWEST_FIRST));
+        return PageResponse.of(service.searchForAdmin(q, page, language));
     }
 
     @GetMapping("/{id}")
