@@ -212,6 +212,7 @@
   "common.pagination.page": "{page} of {pages}",
   "common.pagination.pageSize": "Per page",
   "common.pagination.previous": "Previous page",
+  "common.pagination.total": "{total} in all",
   "common.picture.drag": "Drag the picture",
   "common.picture.hold": "Hold to move the picture",
   "common.picture.larger": "Larger",

@@ -212,6 +212,7 @@
   "common.pagination.page": "{page} z {pages}",
   "common.pagination.pageSize": "Na stronie",
   "common.pagination.previous": "Poprzednia strona",
+  "common.pagination.total": "Łącznie {total}",
   "common.picture.drag": "Przeciągnij zdjęcie",
   "common.picture.hold": "Przytrzymaj, aby przesuwać zdjęcie",
   "common.picture.larger": "Powiększ",
