@@ -7,6 +7,15 @@
         <input uiInput [type]="field.type" [autocomplete]="$any(field.autocomplete)" [formControlName]="field.name" />
       </ui-field>
     }
+    <ui-field [label]="'page.shipping.country' | translate" [error]="errors().of('country_code')">
+      <ui-combobox
+        chosenFirst
+        formControlName="country_code"
+        [options]="countries()"
+        [placeholder]="'page.shipping.chooseCountry' | translate"
+        [emptyText]="'page.shipping.noCountry' | translate"
+      />
+    </ui-field>
     <ng-content />
   </form>
 } @else {

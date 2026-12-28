@@ -12,6 +12,7 @@ import { RichText } from '@festival/shared/i18n/rich-text';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { KeycloakPages } from '@festival/shared/keycloak';
 import { Session } from '@festival/shared/session/session';
+import { sumOf, times } from '@festival/shared/shop/money';
 import { selectionOf } from '@festival/shared/shop/selection';
 import { latest } from '@festival/shared/ui/latest';
 import { LoadFailure } from '@festival/shared/ui/load-failure';
@@ -85,13 +86,25 @@ export class CartPage {
     return items.flatMap(item => {
       const product = products?.find(({ id }) => id === item.productId);
       return product
-        ? [{ key: keyOf(item), item, product, selection: chosenOf(item, product), more: canIncrease(item) }]
+        ? [
+            {
+              key: keyOf(item),
+              item,
+              product,
+              price: times(product.price, item.quantity),
+              selection: chosenOf(item, product),
+              more: canIncrease(item),
+            },
+          ]
         : [];
     });
   });
-  protected readonly itemsTotal = computed(() =>
-    (this.lines() ?? []).reduce((sum, { item, product }) => sum + item.quantity * product.price, 0),
-  );
+
+  /** What the order comes to with its delivery; nothing until both are known. */
+  protected readonly total = computed(() => {
+    const [lines, settings] = [this.lines(), this.settings.current()];
+    return lines && settings && sumOf([settings.shipping_price, ...lines.map(({ price }) => price)]);
+  });
 
   protected readonly form = shippingForm();
   protected readonly errors = new FormErrors(this.form, 'shipping.');
@@ -104,7 +117,7 @@ export class CartPage {
   /** What there is to pay for the order just placed. */
   protected readonly toPay = computed(() => {
     const order = this.placed();
-    return order && this.formats.price(order.total, order.currency);
+    return order && this.formats.price(order.total);
   });
 
   constructor() {

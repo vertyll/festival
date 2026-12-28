@@ -62,7 +62,7 @@
                   <ng-icon name="heroPlus" size="16" />
                 </button>
               </div>
-              <app-price class="price" [amount]="line.item.quantity * line.product.price" />
+              <app-price class="price" [of]="line.price" />
             </li>
           }
         </ul>
@@ -70,12 +70,14 @@
           <dl>
             <div>
               <dt>{{ 'page.cart.shipping' | translate }}</dt>
-              <dd><app-price [amount]="settings.shipping_price" /></dd>
+              <dd><app-price [of]="settings.shipping_price" /></dd>
             </div>
-            <div class="total">
-              <dt>{{ 'page.cart.total' | translate }}</dt>
-              <dd><app-price [amount]="itemsTotal() + settings.shipping_price" /></dd>
-            </div>
+            @if (total(); as total) {
+              <div class="total">
+                <dt>{{ 'page.cart.total' | translate }}</dt>
+                <dd><app-price [of]="total" /></dd>
+              </div>
+            }
           </dl>
         }
       </div>

@@ -56,7 +56,7 @@ class SecurityRulesIT {
             mvc.perform(get("/settings"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.checkout_enabled").value(true))
-                .andExpect(jsonPath("$.currency").value("PLN"));
+                .andExpect(jsonPath("$.shipping_price.currency").value("PLN"));
         }
 
         @Test
@@ -222,11 +222,13 @@ class SecurityRulesIT {
                 put("/account/address").with(customer())
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("""
-                            {"name": "Jan", "email": "jan@example.com", "street_address": "Długa 1",
-                             "postal_code": "80-001", "city": "Gdańsk", "country": "Polska",
-                             "customer_id": "ktos-inny"}
-                            """)
+                    .content(
+                        """
+                                {"first_name": "Jan", "last_name": "Kowalski", "email": "jan@example.com", "street": "Długa 1",
+                                 "zip": "80-001", "city": "Gdańsk", "country_code": "PL",
+                                 "customer_id": "ktos-inny"}
+                                """
+                    )
             ).andExpect(status().isBadRequest());
         }
 
@@ -247,12 +249,12 @@ class SecurityRulesIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""
-                            {"name": "", "email": "nie-email", "street_address": "Długa 1",
-                             "postal_code": "80-001", "city": "Gdańsk", "country": "Polska"}
+                            {"first_name": "", "last_name": "Kowalski", "email": "nie-email", "street": "Długa 1",
+                             "zip": "80-001", "city": "Gdańsk", "country_code": "PL"}
                             """)
             )
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.name.code").value(MessageKeys.REQUIRED))
+                .andExpect(jsonPath("$.errors.first_name.code").value(MessageKeys.REQUIRED))
                 .andExpect(jsonPath("$.errors.email.code").value(MessageKeys.EMAIL_INVALID));
         }
     }

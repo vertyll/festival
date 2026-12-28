@@ -1,12 +1,12 @@
 import { Component, input } from '@angular/core';
 import { Order } from '@festival/shared/api/types';
-import { DateTextPipe, PricePipe, SelectionPipe } from '@festival/shared/i18n/formats';
+import { CountryPipe, DateTextPipe, PricePipe, SelectionPipe } from '@festival/shared/i18n/formats';
 import { TranslatePipe } from '@ngx-translate/core';
 
 /** One order: when it was placed, how it stands, where it goes and what is in it. */
 @Component({
   selector: 'app-order-summary',
-  imports: [DateTextPipe, PricePipe, SelectionPipe, TranslatePipe],
+  imports: [CountryPipe, DateTextPipe, PricePipe, SelectionPipe, TranslatePipe],
   templateUrl: './order-summary.html',
   styleUrl: './order-summary.css',
 })

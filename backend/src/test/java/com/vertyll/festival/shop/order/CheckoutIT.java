@@ -49,7 +49,7 @@ import static com.vertyll.festival.TestUsers.customer;
 class CheckoutIT {
 
     private static final ShippingDetailsRequest SHIPPING =
-            new ShippingDetailsRequest("Jan", "jan@example.com", "Długa 1", "80-001", "Gdańsk", "Polska");
+            new ShippingDetailsRequest("Jan", "Kowalski", "jan@example.com", "Długa 1", "80-001", "Gdańsk", "PL");
 
     @Autowired
     OrderService orders;
@@ -104,9 +104,10 @@ class CheckoutIT {
         assertThat(line.product().name()).isEqualTo("Koszulka (en)");
         assertThat(line.selection())
             .containsExactly(new OrderResponse.SelectedOption("Rozmiar (en)", "M (en)", Language.EN));
-        assertThat(line.unitPrice()).isEqualByComparingTo("49.99");
-        assertThat(line.lineTotal()).isEqualByComparingTo("99.98");
-        assertThat(order.total()).isEqualByComparingTo(order.itemsTotal().add(order.shippingPrice()));
+        assertThat(line.unitPrice().amount()).isEqualByComparingTo("49.99");
+        assertThat(line.lineTotal().amount()).isEqualByComparingTo("99.98");
+        assertThat(order.total().amount())
+            .isEqualByComparingTo(order.itemsTotal().amount().add(order.shippingPrice().amount()));
         assertThat(order.status()).isEqualTo(OrderStatus.AWAITING_PAYMENT);
     }
 
@@ -126,8 +127,8 @@ class CheckoutIT {
             .perform(post("/orders").with(customer()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
                     {
                       "shipping": {
-                        "name": " Jan ", "email": "jan@example.com", "street_address": "Długa 1",
-                        "postal_code": "80-001", "city": "Gdańsk", "country": "Polska"
+                        "first_name": " Jan ", "last_name": "Kowalski", "email": "jan@example.com", "street": "Długa 1",
+                        "zip": "80-001", "city": "Gdańsk", "country_code": "PL"
                       },
                       "items": [{"product": {"id": "%s"}, "selected_options": {"size": "m"}, "quantity": 2}]
                     }
@@ -149,18 +150,17 @@ class CheckoutIT {
                       "value": "M",
                       "language": "pl"
                     }],
-                    "unit_price": 49.99,
+                    "unit_price": {"amount": 49.99, "currency": "PLN"},
                     "quantity": 2,
-                    "line_total": 99.98
+                    "line_total": {"amount": 99.98, "currency": "PLN"}
                   }],
                   "shipping": {
-                    "name": "Jan", "email": "jan@example.com", "street_address": "Długa 1",
-                    "postal_code": "80-001", "city": "Gdańsk", "country": "Polska"
+                    "first_name": "Jan", "last_name": "Kowalski", "email": "jan@example.com", "street": "Długa 1",
+                    "zip": "80-001", "city": "Gdańsk", "country_code": "PL"
                   },
-                  "items_total": 99.98,
-                  "shipping_price": 15.00,
-                  "total": 114.98,
-                  "currency": "PLN",
+                  "items_total": {"amount": 99.98, "currency": "PLN"},
+                  "shipping_price": {"amount": 15.00, "currency": "PLN"},
+                  "total": {"amount": 114.98, "currency": "PLN"},
                   "created_at": "%s"
                 }
                 """.formatted(id, tShirt, createdAt));
@@ -175,15 +175,18 @@ class CheckoutIT {
                 .with(csrf())
                 .header(HttpHeaders.ACCEPT_LANGUAGE, "en")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                          "shipping": {
-                            "name": "Jan", "email": "jan@example.com", "street_address": "Długa 1",
-                            "postal_code": "80-001", "city": "Gdańsk", "country": "Polska"
-                          },
-                          "items": [{"product": {"id": "%s"}, "selected_options": {}, "quantity": 1}]
-                        }
-                        """.formatted(soldOut))
+                .content(
+                    """
+                            {
+                              "shipping": {
+                                "first_name": "Jan", "last_name": "Kowalski", "email": "jan@example.com", "street": "Długa 1",
+                                "zip": "80-001", "city": "Gdańsk", "country_code": "PL"
+                              },
+                              "items": [{"product": {"id": "%s"}, "selected_options": {}, "quantity": 1}]
+                            }
+                            """
+                        .formatted(soldOut)
+                )
         ).andExpect(status().isConflict()).andExpect(jsonPath("$.args.product").value("Plakat (en)"));
     }
 

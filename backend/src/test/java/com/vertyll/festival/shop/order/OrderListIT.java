@@ -47,7 +47,7 @@ class OrderListIT {
     void thePanelReadsOrdersByPagesFromTheNewest() throws Exception {
         String first = mvc.perform(get("/admin/orders?limit=3").with(admin()))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.items[*].shipping.name").value(contains("Anna", "Jan", "Janina")))
+            .andExpect(jsonPath("$.items[*].shipping.first_name").value(contains("Anna", "Jan", "Janina")))
             .andExpect(jsonPath("$.total").value(4))
             .andReturn()
             .getResponse()
@@ -56,7 +56,7 @@ class OrderListIT {
         String next = JsonPath.read(first, "$.next");
 
         mvc.perform(get(URI.create(next.substring("http://127.0.0.1:3001/api".length()))).with(admin()))
-            .andExpect(jsonPath("$.items[*].shipping.name").value(contains("Ewa")))
+            .andExpect(jsonPath("$.items[*].shipping.first_name").value(contains("Ewa")))
             .andExpect(jsonPath("$.next").doesNotExist())
             .andExpect(jsonPath("$.prev").exists());
     }
@@ -64,11 +64,13 @@ class OrderListIT {
     @Test
     void ordersAreNarrowedByTheBuyerAndTheStatus() throws Exception {
         mvc.perform(get("/admin/orders").with(admin()).param("q", "JAN"))
-            .andExpect(jsonPath("$.items[*].shipping.name").value(contains("Jan", "Janina")));
+            .andExpect(jsonPath("$.items[*].shipping.first_name").value(contains("Jan", "Janina")));
+        mvc.perform(get("/admin/orders").with(admin()).param("q", "nowak anna"))
+            .andExpect(jsonPath("$.items[*].shipping.first_name").value(contains("Anna")));
         mvc.perform(get("/admin/orders").with(admin()).param("q", "ewa@example").param("status", "PAID"))
-            .andExpect(jsonPath("$.items[*].shipping.name").value(contains("Ewa")));
+            .andExpect(jsonPath("$.items[*].shipping.first_name").value(contains("Ewa")));
         mvc.perform(get("/admin/orders").with(admin()).param("status", "PAID,CANCELLED"))
-            .andExpect(jsonPath("$.items[*].shipping.name").value(contains("Anna", "Janina", "Ewa")));
+            .andExpect(jsonPath("$.items[*].shipping.first_name").value(contains("Anna", "Janina", "Ewa")));
         mvc.perform(get("/admin/orders").with(admin()).param("status", "LOST")).andExpect(status().isBadRequest());
     }
 
@@ -78,13 +80,13 @@ class OrderListIT {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.items[*].days").value(contains(1, 7, 90)))
             .andExpect(jsonPath("$.items[*].count").value(contains(1, 2, 3)))
-            .andExpect(jsonPath("$.items[0].revenue").value(10.5))
-            .andExpect(jsonPath("$.items[1].revenue").value(30.5))
-            .andExpect(jsonPath("$.items[2].revenue").value(110.5));
+            .andExpect(jsonPath("$.items[0].revenue.amount").value(10.5))
+            .andExpect(jsonPath("$.items[1].revenue.amount").value(30.5))
+            .andExpect(jsonPath("$.items[2].revenue.amount").value(110.5));
         orders.deleteAll();
         mvc.perform(get("/admin/orders/statistics").with(admin()).param("days", "7"))
             .andExpect(jsonPath("$.items[0].count").value(0))
-            .andExpect(jsonPath("$.items[0].revenue").value(0));
+            .andExpect(jsonPath("$.items[0].revenue.amount").value(0));
         mvc.perform(get("/admin/orders/statistics").with(admin()).param("days", "0"))
             .andExpect(status().isBadRequest());
     }
@@ -103,7 +105,7 @@ class OrderListIT {
                 "customer",
                 status,
                 List.of(),
-                new ShippingDetails(name, name + "@example.com", "Długa 1", "80-001", "Gdańsk", "Polska"),
+                new ShippingDetails(name, "Nowak", name + "@example.com", "Długa 1", "80-001", "Gdańsk", "PL"),
                 price,
                 BigDecimal.ZERO,
                 price,

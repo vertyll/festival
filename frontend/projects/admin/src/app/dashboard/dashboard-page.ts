@@ -2,7 +2,7 @@ import { httpResource } from '@angular/common/http';
 import { Component, computed, inject } from '@angular/core';
 import { API } from '@festival/shared/api/api';
 import { entriesOf } from '@festival/shared/api/entries-of';
-import { OrderStatistics, ShopSettings } from '@festival/shared/api/types';
+import { OrderStatistics } from '@festival/shared/api/types';
 import { Formats } from '@festival/shared/i18n/formats';
 import { LoadFailure } from '@festival/shared/ui/load-failure';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -31,28 +31,22 @@ export class DashboardPage {
     () => ({ url: `${API}/admin/orders/statistics`, params: { days: PERIODS.map(({ days }) => days).join(',') } }),
     { parse: entriesOf },
   );
-  private readonly settings = httpResource<ShopSettings>(() => `${API}/admin/settings`);
 
   protected readonly periods = computed(() => {
-    if (!this.statistics.hasValue() || !this.settings.hasValue()) {
+    if (!this.statistics.hasValue()) {
       return undefined;
     }
-    const [statistics, { currency }] = [this.statistics.value(), this.settings.value()];
-    return PERIODS.map(({ key, days }) => {
-      const { count, revenue } = statistics.find(period => period.days === days) ?? { count: 0, revenue: 0 };
-      return {
-        key,
-        days,
-        count,
-        orders: this.formats.number(count),
-        revenue: this.formats.price(revenue, currency),
-      };
-    });
+    return this.statistics.value().map(({ days, count, revenue }) => ({
+      key: PERIODS.find(period => period.days === days)?.key,
+      days,
+      count,
+      orders: this.formats.number(count),
+      revenue: this.formats.price(revenue),
+    }));
   });
-  protected readonly error = computed(() => this.statistics.error() ?? this.settings.error());
+  protected readonly error = this.statistics.error;
 
   protected reload(): void {
     this.statistics.reload();
-    this.settings.reload();
   }
 }

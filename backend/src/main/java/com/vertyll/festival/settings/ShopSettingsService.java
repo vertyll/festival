@@ -37,7 +37,7 @@ public class ShopSettingsService implements SmartInitializingSingleton {
         repository.save(
             new ShopSettingsDocument(
                 ShopSettingsDocument.SINGLETON_ID,
-                request.shippingPrice(),
+                request.shippingPrice().amount(),
                 request.stockVisible(),
                 request.variantStockVisible(),
                 clock.instant()

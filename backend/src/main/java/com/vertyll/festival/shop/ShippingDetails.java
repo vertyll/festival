@@ -1,11 +1,12 @@
 package com.vertyll.festival.shop;
 
 public record ShippingDetails(
-    String name,
+    String firstName,
+    String lastName,
     String email,
-    String streetAddress,
-    String postalCode,
+    String street,
+    String zip,
     String city,
-    String country
+    String countryCode
 ) {
 }

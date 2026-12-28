@@ -27,6 +27,12 @@ export interface Reference {
   language: Language;
 }
 
+/** An amount and the currency it is in, by its code of ISO 4217. */
+export interface Money {
+  amount: number;
+  currency: string;
+}
+
 export interface SessionUser {
   email: string;
   name: string;
@@ -206,7 +212,7 @@ export interface ProductCard {
   id: string;
   name: string;
   language: Language;
-  price: number;
+  price: Money;
   images: string[];
   options: ProductOption[];
 }
@@ -222,7 +228,7 @@ export interface ProductDetails {
   name: string;
   description: string | null;
   language: Language;
-  price: number;
+  price: Money;
   images: string[];
   options: ProductOption[];
   variants: VariantAvailability[];
@@ -234,7 +240,7 @@ export interface AdminProduct {
   id: string;
   name: string;
   language: Language;
-  price: number;
+  price: Money;
   images: string[];
   total_stock: number;
 }
@@ -251,7 +257,7 @@ export interface ProductForm {
   description: string | null;
   language: Language;
   translations: ProductTranslation[];
-  price: number;
+  price: Money;
   category: ObjectReference | null;
   images: string[];
   options: ProductOptionForm[];
@@ -262,7 +268,7 @@ export interface ProductForm {
 
 export interface ProductRequest {
   translations: ProductTranslation[];
-  price: number;
+  price: Money;
   category: ObjectReference | null;
   images: string[];
   options: ProductOptionRequest[];
@@ -270,26 +276,27 @@ export interface ProductRequest {
 }
 
 export interface ShopSettings {
-  shipping_price: number;
+  shipping_price: Money;
   stock_visible: boolean;
   variant_stock_visible: boolean;
   checkout_enabled: boolean;
-  currency: string;
 }
 
 export interface ShopSettingsRequest {
-  shipping_price: number;
+  shipping_price: Money;
   stock_visible: boolean;
   variant_stock_visible: boolean;
 }
 
 export interface ShippingDetails {
-  name: string;
+  first_name: string;
+  last_name: string;
   email: string;
-  street_address: string;
-  postal_code: string;
+  street: string;
+  zip: string;
   city: string;
-  country: string;
+  /** Of ISO 3166-1, two letters. */
+  country_code: string;
 }
 
 export const ORDER_STATUSES = ['AWAITING_PAYMENT', 'PAID', 'CANCELLED'] as const;
@@ -304,7 +311,7 @@ export interface SelectedOption {
 export interface OrderStatistics {
   days: number;
   count: number;
-  revenue: number;
+  revenue: Money;
 }
 
 export interface OrderLine {
@@ -312,9 +319,9 @@ export interface OrderLine {
   product: Reference;
   value_codes: string[];
   selection: SelectedOption[];
-  unit_price: number;
+  unit_price: Money;
   quantity: number;
-  line_total: number;
+  line_total: Money;
 }
 
 export interface Order {
@@ -322,10 +329,9 @@ export interface Order {
   status: OrderStatus;
   lines: OrderLine[];
   shipping: ShippingDetails;
-  items_total: number;
-  shipping_price: number;
-  total: number;
-  currency: string;
+  items_total: Money;
+  shipping_price: Money;
+  total: Money;
   created_at: string;
 }
 

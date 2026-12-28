@@ -8,7 +8,7 @@
         <ui-field required [label]="'admin.settings.shippingPrice' | translate" [error]="errors.of('shipping_price')">
           <ui-input-group>
             <input uiInput type="text" inputmode="decimal" autocomplete="off" formControlName="shipping_price" />
-            <span>{{ settings.value().currency }}</span>
+            <span>{{ settings.value().shipping_price.currency }}</span>
           </ui-input-group>
         </ui-field>
       </ui-form-grid>

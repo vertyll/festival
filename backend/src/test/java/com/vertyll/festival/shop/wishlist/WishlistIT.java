@@ -54,10 +54,11 @@ class WishlistIT {
 
     @Test
     void customerKeepsTheirShippingAddress() throws Exception {
-        String address = """
-                {"name": "Jan", "email": "jan@example.com", "street_address": "Długa 1", "postal_code": "80-001",
-                 "city": "Gdańsk", "country": "Polska"}
-                """;
+        String address =
+                """
+                        {"first_name": "Jan", "last_name": "Kowalski", "email": "jan@example.com", "street": "Długa 1", "zip": "80-001",
+                         "city": "Gdańsk", "country_code": "PL"}
+                        """;
 
         mvc.perform(
             put("/account/address").with(customer())
@@ -75,12 +76,12 @@ class WishlistIT {
     void invalidShippingAddressIsRefusedWithMessageKeys() throws Exception {
         mvc.perform(
             put("/account/address").with(customer()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
-                    {"name": " ", "email": "jan", "street_address": "Długa 1", "postal_code": "80-001",
-                     "city": "Gdańsk", "country": "Polska"}
+                    {"first_name": " ", "last_name": "Kowalski", "email": "jan", "street": "Długa 1", "zip": "80-001",
+                     "city": "Gdańsk", "country_code": "PL"}
                     """)
         )
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.errors.name.code").value(MessageKeys.REQUIRED))
+            .andExpect(jsonPath("$.errors.first_name.code").value(MessageKeys.REQUIRED))
             .andExpect(jsonPath("$.errors.email.code").value(MessageKeys.EMAIL_INVALID));
     }
 
@@ -91,7 +92,7 @@ class WishlistIT {
                                       {"translations": [
                           {"language": "pl", "name": "Kubek", "description": null},
                           {"language": "en", "name": "Mug", "description": null}
-                        ], "price": 19.99, "category": null,
+                        ], "price": {"amount": 19.99, "currency": "PLN"}, "category": null,
                                        "images": [], "options": [], "variants": [{"value_codes": [], "stock": 5}]}
                                       """)
             );

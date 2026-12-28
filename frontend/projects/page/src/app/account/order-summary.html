@@ -1,13 +1,12 @@
-@let currency = order().currency;
 @let shipping = order().shipping;
 <div>
   <span>{{ order().created_at | dateText: 'time' }}</span>
   <p class="muted">{{ 'common.orderStatus.' + order().status | translate }}</p>
   <p class="muted">
-    {{ shipping.name }}<br />
+    {{ shipping.first_name }} {{ shipping.last_name }}<br />
     {{ shipping.email }}<br />
-    {{ shipping.street_address }}<br />
-    {{ shipping.postal_code }} {{ shipping.city }}, {{ shipping.country }}
+    {{ shipping.street }}<br />
+    {{ shipping.zip }} {{ shipping.city }}, {{ shipping.country_code | country }}
   </p>
 </div>
 <div class="lines">
@@ -19,7 +18,7 @@
             : {
                 quantity: line.quantity,
                 product: line.product.name,
-                total: line.line_total | price: currency,
+                total: line.line_total | price,
               }
       }}
       @if (line.selection.length) {
@@ -27,5 +26,5 @@
       }
     </div>
   }
-  <strong>{{ 'common.orderTotal' | translate: { total: order().total | price: currency } }}</strong>
+  <strong>{{ 'common.orderTotal' | translate: { total: order().total | price } }}</strong>
 </div>

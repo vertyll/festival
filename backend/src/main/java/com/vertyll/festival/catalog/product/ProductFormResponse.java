@@ -1,6 +1,5 @@
 package com.vertyll.festival.catalog.product;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
@@ -11,6 +10,7 @@ import org.jspecify.annotations.Nullable;
 import com.vertyll.festival.catalog.OptionValueFormResponse;
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.LocalizedText;
+import com.vertyll.festival.common.Money;
 import com.vertyll.festival.common.NameTranslation;
 import com.vertyll.festival.common.ObjectReference;
 
@@ -21,7 +21,7 @@ record ProductFormResponse(
     @Nullable String description,
     Language language,
     List<ProductTranslation> translations,
-    BigDecimal price,
+    Money price,
     @Nullable ObjectReference category,
     List<String> images,
     List<Option> options,
@@ -30,7 +30,7 @@ record ProductFormResponse(
     Instant updatedAt
 ) {
 
-    static ProductFormResponse of(ProductDocument product, Language language) {
+    static ProductFormResponse of(ProductDocument product, String currency, Language language) {
         LocalizedText description = product.description();
         return new ProductFormResponse(
             product.id(),
@@ -40,7 +40,7 @@ record ProductFormResponse(
             Arrays.stream(Language.values())
                 .map(each -> new ProductTranslation(each, product.name().in(each), textOf(description, each)))
                 .toList(),
-            product.price(),
+            new Money(product.price(), currency),
             ObjectReference.ofNullable(product.categoryId()),
             product.images(),
             product.options().stream().map(option -> Option.of(option, language)).toList(),

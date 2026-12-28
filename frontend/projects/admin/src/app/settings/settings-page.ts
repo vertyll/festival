@@ -66,13 +66,14 @@ export class SettingsPage {
   }
 
   protected save(): void {
-    if (!this.errors.begin()) {
+    if (!this.errors.begin() || !this.settings.hasValue()) {
       return;
     }
     const { shipping_price: amount, ...rest } = this.form.getRawValue();
+    const { currency } = this.settings.value().shipping_price;
     this.saving.set(true);
     this.http
-      .put<ShopSettings>(URL, { ...rest, shipping_price: decimalOf(amount) })
+      .put<ShopSettings>(URL, { ...rest, shipping_price: { amount: decimalOf(amount), currency } })
       .pipe(finalize(() => this.saving.set(false)))
       .subscribe({
         next: () => {
@@ -85,7 +86,11 @@ export class SettingsPage {
 
   private fill(): void {
     if (this.settings.hasValue()) {
-      const { shipping_price: amount, stock_visible, variant_stock_visible } = this.settings.value();
+      const {
+        shipping_price: { amount },
+        stock_visible,
+        variant_stock_visible,
+      } = this.settings.value();
       this.form.setValue({ shipping_price: amount.toFixed(2), stock_visible, variant_stock_visible });
     }
   }

@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
  * same keys under another name, one an earlier release created, then creates the declared one, which is a no-op when it
  * is already there. A database converges on what the code declares at every start, so nothing needs to be recorded.
  * The collections an earlier release named otherwise are renamed first, by {@link CollectionNames}, so their indexes
- * move with them.
+ * move with them, and {@link StoredAddresses} rewrites the addresses it stored in another form.
  */
 @Component
 class MongoIndexes implements SmartInitializingSingleton {
@@ -36,6 +36,7 @@ class MongoIndexes implements SmartInitializingSingleton {
         MappingContext<? extends MongoPersistentEntity<?>, MongoPersistentProperty> mappingContext =
                 mongo.getConverter().getMappingContext();
         new CollectionNames(mongo).converge();
+        new StoredAddresses(mongo).converge();
         MongoPersistentEntityIndexResolver resolver = new MongoPersistentEntityIndexResolver(mappingContext);
         for (MongoPersistentEntity<?> entity : mappingContext.getPersistentEntities()) {
             if (entity.isAnnotationPresent(Document.class)) {

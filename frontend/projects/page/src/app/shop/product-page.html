@@ -43,7 +43,7 @@
         />
       }
       <span class="price">
-        <app-rich-text [text]="'page.product.price' | translate" /> <app-price [amount]="product.price" />
+        <app-rich-text [text]="'page.product.price' | translate" /> <app-price [of]="product.price" />
       </span>
       @let chosenVariant = variant();
       <button uiButton class="add" type="button" [disabled]="!chosenVariant?.available" (click)="addToCart(product)">

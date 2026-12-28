@@ -1,22 +1,20 @@
 package com.vertyll.festival.settings;
 
-import java.math.BigDecimal;
+import com.vertyll.festival.common.Money;
 
 record ShopSettingsResponse(
-    BigDecimal shippingPrice,
+    Money shippingPrice,
     boolean stockVisible,
     boolean variantStockVisible,
-    boolean checkoutEnabled,
-    String currency
+    boolean checkoutEnabled
 ) {
 
     static ShopSettingsResponse of(ShopSettings settings, ShopProperties properties) {
         return new ShopSettingsResponse(
-            settings.shippingPrice(),
+            new Money(settings.shippingPrice(), properties.currency()),
             settings.stockVisible(),
             settings.variantStockVisible(),
-            properties.checkoutEnabled(),
-            properties.currency()
+            properties.checkoutEnabled()
         );
     }
 }

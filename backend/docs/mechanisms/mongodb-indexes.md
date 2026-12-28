@@ -29,6 +29,11 @@ declared one; creating an index that already exists is a no-op. Every start brin
 declares, so nothing is recorded, and a failure to create an index, such as a unique index over documents that break
 it, stops the start-up rather than leaving the collection without it.
 
+The addresses converge the same way, in `config/StoredAddresses`: one an earlier release stored, with a single name for
+the person and the country in words, is rewritten to a first and a last name and a country code. The last word of the
+name becomes the last name. A country the application cannot recognize gets the code `ZZ`, and its words stay in the
+document.
+
 ## The window of a rename
 
 MongoDB allows one index on the same keys, so the old one is dropped before its replacement is created. For that

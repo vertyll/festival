@@ -17,4 +17,4 @@
   </button>
 </div>
 <a class="name" [routerLink]="link">{{ product().name }}</a>
-<span>{{ 'page.productBox.price' | translate }} <app-price class="price" [amount]="product().price" /></span>
+<span>{{ 'page.productBox.price' | translate }} <app-price class="price" [of]="product().price" /></span>

@@ -1,6 +1,8 @@
+import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { API } from '@festival/shared/api/api';
 import { entriesOf } from '@festival/shared/api/entries-of';
 import {
   Attribute,
@@ -9,6 +11,7 @@ import {
   ProductOption,
   ProductOptionForm,
   ProductRequest,
+  ShopSettings,
 } from '@festival/shared/api/types';
 import {
   decimalOf,
@@ -24,7 +27,7 @@ import { Formats } from '@festival/shared/i18n/formats';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { selectionOf } from '@festival/shared/shop/selection';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { UiField, UiInput } from '@vertyll/ui/field';
+import { UiField, UiInput, UiInputGroup } from '@vertyll/ui/field';
 import { UiFormGrid, UiFormSection } from '@vertyll/ui/form-layout';
 import { UiSelect } from '@vertyll/ui/select';
 import { UiText } from '@vertyll/ui/typography';
@@ -49,6 +52,7 @@ import { optionsCheck, VariantGroup, variantGroup, variantGroupsFor, variantsOf 
     UiFormGrid,
     UiFormSection,
     UiInput,
+    UiInputGroup,
     UiSelect,
     UiText,
   ],
@@ -79,6 +83,12 @@ export class ProductPage {
     request: () => this.request(),
     clear: () => this.form.setControl('variants', new FormArray(variantGroupsFor([], []))),
   });
+
+  private readonly settings = httpResource<ShopSettings>(() => `${API}/admin/settings`);
+  /** The one every price is in; nothing until it is known, and the back end then refuses the price. */
+  protected readonly currency = computed(() =>
+    this.settings.hasValue() ? this.settings.value().shipping_price.currency : '',
+  );
 
   private readonly categories = translatedResource<Category[]>(() => urlOf('categories'), { parse: entriesOf });
   protected readonly categoryOptions = computed(() => [
@@ -121,7 +131,7 @@ export class ProductPage {
     this.form.setControl('variants', new FormArray(variantGroupsFor(options, this.form.controls.variants.controls)));
   }
 
-  private fill({ translations, category, price: amount, images, options, variants }: ProductForm): void {
+  private fill({ translations, category, price: { amount }, images, options, variants }: ProductForm): void {
     this.form.patchValue({
       name: textsOf(translations, ({ name }) => name),
       categoryId: category?.id ?? '',
@@ -138,7 +148,7 @@ export class ProductPage {
     const { name, description, categoryId, price: amount, images, options } = this.form.getRawValue();
     return {
       translations: translationsOf({ name, description }),
-      price: decimalOf(amount),
+      price: { amount: decimalOf(amount), currency: this.currency() },
       category: categoryId ? { id: categoryId } : null,
       images,
       options: options.map(({ code, translations, values }) => ({

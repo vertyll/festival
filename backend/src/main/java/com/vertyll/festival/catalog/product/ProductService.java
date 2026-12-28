@@ -28,6 +28,7 @@ import com.vertyll.festival.common.Reference;
 import com.vertyll.festival.common.SearchPatterns;
 import com.vertyll.festival.common.paging.CursorPage;
 import com.vertyll.festival.common.paging.PageRequest;
+import com.vertyll.festival.settings.ShopProperties;
 import com.vertyll.festival.settings.ShopSettingsService;
 
 import lombok.RequiredArgsConstructor;
@@ -43,44 +44,45 @@ class ProductService {
     private final MongoTemplate mongo;
     private final CategoryService categories;
     private final ShopSettingsService settings;
+    private final ShopProperties shop;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
     CursorPage<ProductCardResponse> searchCards(ProductSearch search, PageRequest page, Language language) {
         return MongoQueries.page(mongo, toQuery(search), page, ProductDocument.class)
-            .map(product -> ProductCardResponse.of(product, language));
+            .map(product -> ProductCardResponse.of(product, shop.currency(), language));
     }
 
     /** The panel shows no description, so a product is found by its name alone. */
     CursorPage<ProductAdminResponse> searchForAdmin(@Nullable String term, PageRequest page, Language language) {
         Query query = term == null ? new Query() : query(anyContains(term, LocalizedText.fieldPaths("name").stream()));
         return MongoQueries.page(mongo, query, page, ProductDocument.class)
-            .map(product -> ProductAdminResponse.of(product, language));
+            .map(product -> ProductAdminResponse.of(product, shop.currency(), language));
     }
 
     ProductFormResponse findForForm(ObjectId id, Language language) {
-        return ProductFormResponse.of(get(id), language);
+        return ProductFormResponse.of(get(id), shop.currency(), language);
     }
 
     ProductDetailsResponse details(ObjectId id, Language language) {
         ProductDocument product = get(id);
         ObjectId categoryId = product.categoryId();
         List<Reference> categoryPath = categoryId == null ? List.of() : categories.pathTo(categoryId, language);
-        return ProductDetailsResponse.of(product, settings.current(), categoryPath, language);
+        return ProductDetailsResponse.of(product, settings.current(), categoryPath, shop.currency(), language);
     }
 
     ProductFormResponse create(ProductRequest request, Language language) {
         requireCategoryExists(ObjectReference.idOf(request.category()));
         ProductDocument product =
                 ProductDocument.create(request, request.toOptions(), request.toVariants(), clock.instant());
-        return ProductFormResponse.of(repository.insert(product), language);
+        return ProductFormResponse.of(repository.insert(product), shop.currency(), language);
     }
 
     ProductFormResponse update(ObjectId id, ProductRequest request, Language language) {
         ProductDocument current = get(id);
         requireCategoryExists(ObjectReference.idOf(request.category()));
         ProductDocument product = current.update(request, request.toOptions(), request.toVariants(), clock.instant());
-        return ProductFormResponse.of(repository.save(product), language);
+        return ProductFormResponse.of(repository.save(product), shop.currency(), language);
     }
 
     void delete(ObjectId id) {

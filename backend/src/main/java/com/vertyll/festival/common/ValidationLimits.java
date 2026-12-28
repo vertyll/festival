@@ -12,8 +12,8 @@ public final class ValidationLimits {
     public static final int MAX_PRODUCT_OPTIONS = 5;
     public static final int MAX_OPTION_VALUES = 20;
     public static final int MAX_CART_LINES = 50;
-    public static final int STREET_ADDRESS_MAX_LENGTH = 100;
-    public static final int POSTAL_CODE_MAX_LENGTH = 20;
+    public static final int STREET_MAX_LENGTH = 100;
+    public static final int ZIP_MAX_LENGTH = 20;
     public static final int MAX_STOCK = 1_000_000;
     public static final String MAX_PRICE = "99999999.99";
     public static final String MAX_SHIPPING_PRICE = "999999.99";

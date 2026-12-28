@@ -57,10 +57,10 @@
                 <td>
                   @let to = order.shipping;
                   <address>
-                    <strong>{{ to.name }}</strong>
+                    <strong>{{ to.first_name }} {{ to.last_name }}</strong>
                     <a uiLink underline="hover" [href]="'mailto:' + to.email">{{ to.email }}</a>
-                    <span>{{ to.street_address }}</span>
-                    <span>{{ to.postal_code }} {{ to.city }}, {{ to.country }}</span>
+                    <span>{{ to.street }}</span>
+                    <span>{{ to.zip }} {{ to.city }}, {{ to.country_code | country }}</span>
                   </address>
                 </td>
                 <td>
@@ -73,7 +73,7 @@
                               : {
                                   quantity: line.quantity,
                                   product: line.product.name,
-                                  total: line.line_total | price: order.currency,
+                                  total: line.line_total | price,
                                 }
                         }}
                         @if (line.selection.length) {
@@ -83,7 +83,7 @@
                     }
                   </ul>
                 </td>
-                <td uiTableCell="number">{{ order.total | price: order.currency }}</td>
+                <td uiTableCell="number">{{ order.total | price }}</td>
               </tr>
             }
           </tbody>

@@ -45,6 +45,8 @@ endpoint is closed until it is listed there.
   first page and `next` on the last. The addresses begin with that of the panel for the lists under `/admin`, and with
   that of the page for the others. `?q=` searches a list, and the products take `?sort=-created_at` or `?sort=price`,
   `-` for descending.
+- An amount of money is `{ "amount": 49.99, "currency": "PLN" }`. A delivery address has `first_name`, `last_name`,
+  `email`, `street`, `zip`, `city` and `country_code`, a two-letter code of ISO 3166-1.
 - A page starts from a cursor, the `?cursor=` in those addresses, rather than from a number of entries to skip, so
   nothing repeats and nothing is left out while others change the list. `common/paging/CursorPage` reads the page, and
   `CursorSeal` encrypts the cursor with `CURSOR_KEY` and binds it to the path, the filters and the order: with others it

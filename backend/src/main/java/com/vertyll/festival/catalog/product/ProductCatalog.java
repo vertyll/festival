@@ -14,6 +14,7 @@ import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 
 import com.vertyll.festival.common.Language;
+import com.vertyll.festival.settings.ShopProperties;
 
 import lombok.RequiredArgsConstructor;
 
@@ -30,6 +31,7 @@ public class ProductCatalog {
 
     private final ProductRepository repository;
     private final MongoTemplate mongo;
+    private final ShopProperties shop;
 
     public boolean exists(ObjectId id) {
         return repository.existsById(id);
@@ -41,7 +43,7 @@ public class ProductCatalog {
         for (ObjectId id : ids) {
             ProductDocument product = byId.get(id);
             if (product != null) {
-                cards.add(ProductCardResponse.of(product, language));
+                cards.add(ProductCardResponse.of(product, shop.currency(), language));
             }
         }
         return List.copyOf(cards);

@@ -13,7 +13,10 @@
           <ui-select formControlName="categoryId" [options]="categoryOptions()" />
         </ui-field>
         <ui-field required [label]="'admin.products.price' | translate" [error]="editor.errors.of('price')">
-          <input uiInput type="text" inputmode="decimal" autocomplete="off" formControlName="price" />
+          <ui-input-group>
+            <input uiInput type="text" inputmode="decimal" autocomplete="off" formControlName="price" />
+            <span>{{ currency() }}</span>
+          </ui-input-group>
         </ui-field>
       </ui-form-grid>
       <app-localized-field

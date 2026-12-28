@@ -1,6 +1,7 @@
 import { inject, Injectable, Pipe, PipeTransform } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { SelectedOption, Translated } from '../api/types';
+import { Money, SelectedOption, Translated } from '../api/types';
+import { COUNTRY_CODES } from './country-codes';
 import { LanguageChoice } from './language-choice';
 
 /** Where the festival takes place, whose clock every time is told by. */
@@ -26,13 +27,19 @@ export class Formats {
     return translations.find(({ language }) => language === this.language.current());
   }
 
-  price(amount: number, currency: string): string {
+  price({ amount, currency }: Money): string {
     return new Intl.NumberFormat(this.language.locale(), { style: 'currency', currency }).format(amount);
   }
 
-  /** An amount alone, where its currency is known. */
-  amount(value: number): string {
-    return new Intl.NumberFormat(this.language.locale(), { minimumFractionDigits: 2 }).format(value);
+  /** The countries, each with its code, in the order of the reader's alphabet. */
+  countries(): { code: string; name: string }[] {
+    return COUNTRY_CODES.map(code => ({ code, name: this.country(code) })).sort((a, b) =>
+      a.name.localeCompare(b.name, this.language.locale()),
+    );
+  }
+
+  country(code: string): string {
+    return new Intl.DisplayNames(this.language.locale(), { type: 'region' }).of(code) ?? code;
   }
 
   number(value: number): string {
@@ -60,8 +67,18 @@ export class Formats {
 export class PricePipe implements PipeTransform {
   private readonly formats = inject(Formats);
 
-  transform(amount: number, currency: string): string {
-    return this.formats.price(amount, currency);
+  transform(money: Money): string {
+    return this.formats.price(money);
+  }
+}
+
+/** The name of a country by its code. */
+@Pipe({ name: 'country', pure: false })
+export class CountryPipe implements PipeTransform {
+  private readonly formats = inject(Formats);
+
+  transform(code: string): string {
+    return this.formats.country(code);
   }
 }
 

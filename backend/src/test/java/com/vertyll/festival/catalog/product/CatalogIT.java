@@ -49,7 +49,7 @@ class CatalogIT {
                       {"language": "pl", "name": "Koszulka festiwalowa", "description": null},
                       {"language": "en", "name": "Festival T-shirt", "description": null}
                     ],
-                        "price": 79.90,
+                        "price": {"amount": 79.90, "currency": "PLN"},
                         "category": {"id": "%s"},
                         "images": ["https://media.example.com/uploads/a.webp"],
                         "options": [{
@@ -72,7 +72,7 @@ class CatalogIT {
         mvc.perform(get("/products/" + product).header(HttpHeaders.ACCEPT_LANGUAGE, "en-GB,pl;q=0.5"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(product))
-            .andExpect(jsonPath("$.price").value(79.9))
+            .andExpect(jsonPath("$.price.amount").value(79.9))
             .andExpect(jsonPath("$.total_stock").value(3))
             .andExpect(jsonPath("$.name").value("Festival T-shirt"))
             .andExpect(jsonPath("$.language").value("en"))
@@ -92,7 +92,7 @@ class CatalogIT {
                 """
                         {
                           "translations": [{"language": "pl", "name": "Bluza", "description": "Ciepła"}, {"language": "en", "name": "Hoodie", "description": "Warm"}],
-                          "price": 129.00,
+                          "price": {"amount": 129.00, "currency": "PLN"},
                           "category": null,
                           "images": ["https://media.example.com/uploads/b.webp"],
                           "options": [{
@@ -133,7 +133,7 @@ class CatalogIT {
                     {"language": "pl", "name": "Bluza", "description": "Ciepła"},
                     {"language": "en", "name": "Hoodie", "description": "Warm"}
                   ],
-                  "price": 129.00,
+                  "price": {"amount": 129.00, "currency": "PLN"},
                   "category": null,
                   "images": ["https://media.example.com/uploads/b.webp"],
                   "options": [{
@@ -207,7 +207,7 @@ class CatalogIT {
                                 "translations": [
                           {"language": "pl", "name": "Czapka", "description": null},
                           {"language": "en", "name": "Cap", "description": null}
-                        ], "price": 10.00,
+                        ], "price": {"amount": 10.00, "currency": "PLN"},
                                 "category": null, "images": [],
                                 "options": [{
                                   "code": "color",
@@ -241,7 +241,7 @@ class CatalogIT {
                                 "translations": [
                           {"language": "pl", "name": "Czapka", "description": null},
                           {"language": "en", "name": "Cap", "description": null}
-                        ], "price": 10.00,
+                        ], "price": {"amount": 10.00, "currency": "PLN"},
                                 "category": null, "images": [],
                                 "options": [{
                                   "code": "color",
@@ -265,14 +265,14 @@ class CatalogIT {
                         "translations": [
                   {"language": "pl", "name": "Czapka", "description": null},
                   {"language": "en", "name": "Cap", "description": null}
-                ], "price": 100000000.00,
+                ], "price": {"amount": 100000000.00, "currency": "PLN"},
                         "category": null, "images": [], "options": [],
                         "variants": [{"value_codes": [], "stock": 1000001}]
                       }
                       """))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.errors.price.code").value(MessageKeys.TOO_LARGE))
-            .andExpect(jsonPath("$.errors.price.args.value").value("99999999.99"))
+            .andExpect(jsonPath("$.errors['price.amount'].code").value(MessageKeys.TOO_LARGE))
+            .andExpect(jsonPath("$.errors['price.amount'].args.value").value("99999999.99"))
             .andExpect(jsonPath("$.errors['variants[0].stock'].code").value(MessageKeys.TOO_LARGE))
             .andExpect(jsonPath("$.errors['variants[0].stock'].args.value").value(1_000_000));
     }
@@ -311,7 +311,7 @@ class CatalogIT {
                     {"language": "pl", "name": "Czapka", "description": "Ciepła"},
                     {"language": "en", "name": "Cap", "description": null}
                   ],
-                  "price": 10.00, "category": null, "images": [], "options": [],
+                  "price": {"amount": 10.00, "currency": "PLN"}, "category": null, "images": [], "options": [],
                   "variants": [{"value_codes": [], "stock": 1}]
                 }
                 """))
@@ -363,7 +363,7 @@ class CatalogIT {
                         {"language": "pl", "name": "%s", "description": "Opis"},
                         {"language": "en", "name": "%s", "description": "Description"}
                       ],
-                      "price": 5.00, "category": null, "images": [], "options": [],
+                      "price": {"amount": 5.00, "currency": "PLN"}, "category": null, "images": [], "options": [],
                       "variants": [{"value_codes": [], "stock": 1}]
                     }
                     """.formatted(name, name));

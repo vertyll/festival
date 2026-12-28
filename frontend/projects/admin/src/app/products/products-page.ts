@@ -20,7 +20,7 @@ export class ProductsPage {
   protected readonly nameOf = ({ name }: AdminProduct) => name;
   protected readonly pictureOf = ({ images }: AdminProduct) => images[0];
   protected readonly columns: readonly ResourceColumn<AdminProduct>[] = [
-    { header: 'admin.products.price', number: true, text: ({ price }) => this.formats.amount(price) },
+    { header: 'admin.products.price', number: true, text: ({ price }) => this.formats.price(price) },
     {
       header: 'admin.products.stock',
       number: true,

@@ -25,17 +25,13 @@ import com.vertyll.festival.common.NameTranslation;
 import com.vertyll.festival.common.ObjectReference;
 import com.vertyll.festival.common.ValidationLimits;
 import com.vertyll.festival.media.MediaUrl;
+import com.vertyll.festival.settings.ShopCurrency;
 
 record ProductRequest(
     @EveryLanguage @DescribedInEveryLanguage List<@Valid @NotNull(
         message = MessageKeys.REQUIRED
     ) ProductTranslation> translations,
-    @NotNull(
-        message = MessageKeys.PRICE_INVALID
-    ) @DecimalMin(value = "0.01", message = MessageKeys.PRICE_INVALID) @DecimalMax(
-        value = ValidationLimits.MAX_PRICE,
-        message = MessageKeys.TOO_LARGE
-    ) @Digits(integer = 12, fraction = 2, message = MessageKeys.PRICE_INVALID) BigDecimal price,
+    @NotNull(message = MessageKeys.PRICE_INVALID) @Valid Price price,
     @Nullable @Valid ObjectReference category,
     @Size(max = ValidationLimits.MAX_IMAGES, message = MessageKeys.TOO_MANY_IMAGES) List<@MediaUrl String> images,
     @Size(
@@ -73,6 +69,17 @@ record ProductRequest(
 
     List<ProductVariant> toVariants() {
         return variants.stream().map(Variant::toVariant).toList();
+    }
+
+    record Price(
+        @NotNull(
+            message = MessageKeys.PRICE_INVALID
+        ) @DecimalMin(value = "0.01", message = MessageKeys.PRICE_INVALID) @DecimalMax(
+            value = ValidationLimits.MAX_PRICE,
+            message = MessageKeys.TOO_LARGE
+        ) @Digits(integer = 12, fraction = 2, message = MessageKeys.PRICE_INVALID) BigDecimal amount,
+        @NotNull(message = MessageKeys.REQUIRED) @ShopCurrency String currency
+    ) {
     }
 
     record Option(

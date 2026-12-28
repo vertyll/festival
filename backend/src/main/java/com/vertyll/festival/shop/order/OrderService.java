@@ -5,6 +5,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +28,7 @@ import com.vertyll.festival.common.FeatureUnavailableException;
 import com.vertyll.festival.common.InvalidRequestException;
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.MessageKeys;
+import com.vertyll.festival.common.Money;
 import com.vertyll.festival.common.MongoQueries;
 import com.vertyll.festival.common.SearchPatterns;
 import com.vertyll.festival.common.paging.CursorPage;
@@ -119,23 +121,34 @@ class OrderService {
             Aggregation.group().count().as("count").sum("total").as("revenue")
         );
         Totals totals = mongo.aggregate(aggregation, OrderDocument.class, Totals.class).getUniqueMappedResult();
-        return totals == null ? new OrderStatisticsResponse(days, 0, BigDecimal.ZERO)
-                : new OrderStatisticsResponse(days, totals.count(), totals.revenue());
+        long count = totals == null ? 0 : totals.count();
+        BigDecimal revenue = totals == null ? BigDecimal.ZERO : totals.revenue();
+        return new OrderStatisticsResponse(days, count, new Money(revenue, properties.currency()));
     }
 
     private static Query toQuery(OrderSearch search) {
         Query query = new Query();
         String term = search.term();
         if (term != null) {
-            Pattern pattern = SearchPatterns.containsIgnoreCase(term);
             query.addCriteria(
-                new Criteria().orOperator(where("shipping.name").regex(pattern), where("shipping.email").regex(pattern))
+                new Criteria()
+                    .andOperator(Arrays.stream(term.strip().split("\\s+")).map(OrderService::ofBuyer).toList())
             );
         }
         if (!search.statuses().isEmpty()) {
             query.addCriteria(where(STATUS).in(search.statuses()));
         }
         return query;
+    }
+
+    /** The orders of the buyers with the word in their first name, last name or email. */
+    private static Criteria ofBuyer(String word) {
+        Pattern pattern = SearchPatterns.containsIgnoreCase(word);
+        return new Criteria().orOperator(
+            where("shipping.firstName").regex(pattern),
+            where("shipping.lastName").regex(pattern),
+            where("shipping.email").regex(pattern)
+        );
     }
 
     private static Map<CartKey, Integer> mergeItems(List<PlaceOrderRequest.Item> items) {
