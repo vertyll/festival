@@ -22,8 +22,8 @@ record TranslationResponse(String key, List<Translation> translations, boolean l
     /**
      * What a key says in one language.
      *
-     * @param customized - whether an administrator has worded it differently from the default
-     * @param overriddenDefault - the default it was written against, once there is another
+     * @param customized whether an administrator has worded it differently from the default
+     * @param overriddenDefault the default it was written against, once there is another
      */
     record Translation(
         Language language,

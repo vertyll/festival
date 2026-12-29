@@ -38,6 +38,8 @@ endpoint is closed until it is listed there.
   the prefix.
 - Fields and parameters are in `snake_case`, which Jackson makes of the names in the code
   (`spring.jackson.property-naming-strategy`), and the constants of an enumeration in `UPPER_SNAKE_CASE`.
+- A field the API does not know is refused with `400` rather than passed over
+  (`spring.jackson.deserialization.fail-on-unknown-properties`), so a misspelled name is found at once.
 - An identifier is a string in JSON; a path whose identifier is none answers `404`.
 - What `POST` creates is named in `Location`, relative to the request, so the prefix the proxy removed stays right.
 - A list that can grow comes by pages of `?limit=` entries, up to 100, with how many there are in all in `total` and the

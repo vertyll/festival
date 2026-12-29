@@ -10,9 +10,8 @@ settings an admin changes start from `application.shop.initial-settings`.
 ## An order sent again
 
 An answer can be lost on its way, and the browser then cannot tell whether the order was placed. The front-end sends
-`POST /orders` with an `Idempotency-Key`, a UUID it keeps until the order changes, is
-placed or the page is left. The key and a hash
-of the request are stored in the order itself:
+`POST /orders` with an `Idempotency-Key`, a UUID it keeps until the order changes, is placed or the
+page is left. The key and a hash of the request are stored in the order itself:
 
 - the same key with the same request is answered with the order placed the first time, again with `201`, and no stock
   is taken;

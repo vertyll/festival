@@ -12,7 +12,7 @@ const PAGE = 'common.notFound.title';
   selector: 'app-not-found',
   imports: [RouterLink, TranslatePipe, UiButton, UiEmptyState],
   template: `
-    <ui-empty-state [heading]="heading() | translate">
+    <ui-empty-state [level]="1" [heading]="heading() | translate">
       <p>{{ 'common.notFound.hint' | translate }}</p>
       <a uiButton routerLink="/">{{ 'common.notFound.home' | translate }}</a>
     </ui-empty-state>

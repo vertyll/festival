@@ -7,8 +7,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Another object, named by its id alone. A request or a response points at one with an object rather than a field such
- * as
- * {@code stageId}, so more can be said of it later without another field.
+ * as {@code stageId}, so more can be said of it later without another field.
  */
 public record ObjectReference(@NotNull(message = MessageKeys.REQUIRED) ObjectId id) {
 

@@ -1,8 +1,11 @@
 /*
  * The look of the festival, over the theme of the library: maize buttons, ink for what is chosen or focused, as maize
- * would not be seen on white, and round corners.
+ * would not be seen on white, and round corners. The page has no dark look, so the colors that come from the theme,
+ * such as those of an error, stay light whatever the system asks for.
  */
 :root {
+  color-scheme: light;
+
   --festival-ink: #0d0d0d;
   --festival-maize: #ffef5c;
   --festival-violet: #886bf2;

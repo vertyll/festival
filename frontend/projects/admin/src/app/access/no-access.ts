@@ -12,7 +12,7 @@ import { UiEmptyState } from '@vertyll/ui/empty-state';
   selector: 'app-no-access',
   imports: [RichText, TranslatePipe, UiButton, UiEmptyState],
   template: `
-    <ui-empty-state [heading]="'admin.access.title' | translate">
+    <ui-empty-state [level]="1" [heading]="'admin.access.title' | translate">
       @if (session.me(); as me) {
         <p><app-rich-text [text]="'admin.access.notAdministrator' | translate: { email: me.email }" /></p>
         <button uiButton type="button" (click)="signOut()">{{ 'admin.account.signOut' | translate }}</button>

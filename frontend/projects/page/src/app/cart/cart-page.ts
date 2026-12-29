@@ -1,3 +1,4 @@
+import { ViewportScroller } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -63,6 +64,7 @@ export class CartPage {
   private readonly dialogs = inject(UiDialogs);
   private readonly formats = inject(Formats);
   private readonly http = inject(HttpClient);
+  private readonly scroller = inject(ViewportScroller);
 
   protected readonly cart = inject(Cart);
   protected readonly pages = inject(KeycloakPages);
@@ -150,6 +152,7 @@ export class CartPage {
           this.orderKey.forget();
           this.cart.clear();
           this.placed.set(order);
+          this.scroller.scrollToPosition([0, 0]);
         },
         error: (error: unknown) => {
           this.errors.take(error);
