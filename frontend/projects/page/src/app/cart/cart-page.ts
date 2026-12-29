@@ -30,6 +30,7 @@ import { showPictures } from '../shared/picture-dialog';
 import { Price } from '../shop/price';
 import { ShopSettings } from '../shop/shop-settings';
 import { canIncrease, Cart, CartItem, keyOf } from './cart';
+import { IDEMPOTENCY_KEY, OrderKey } from './order-key';
 import { shippingForm, ShippingForm } from './shipping-form';
 
 /** As many different products as an order can have. */
@@ -112,6 +113,7 @@ export class CartPage {
   /** What is wrong with a product in the cart, as the back end says. */
   protected readonly itemFailure = signal<Message | undefined>(undefined);
   protected readonly placing = signal(false);
+  private readonly orderKey = new OrderKey();
   private readonly placed = signal<Order | undefined>(undefined);
 
   /** What there is to pay for the order just placed. */
@@ -141,10 +143,11 @@ export class CartPage {
     const request: PlaceOrderRequest = { shipping: this.form.getRawValue(), items };
     this.placing.set(true);
     this.http
-      .post<Order>(`${API}/orders`, request)
+      .post<Order>(`${API}/orders`, request, { headers: { [IDEMPOTENCY_KEY]: this.orderKey.of(request) } })
       .pipe(finalize(() => this.placing.set(false)))
       .subscribe({
         next: order => {
+          this.orderKey.forget();
           this.cart.clear();
           this.placed.set(order);
         },

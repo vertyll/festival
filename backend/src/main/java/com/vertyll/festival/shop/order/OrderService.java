@@ -9,12 +9,15 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.bson.types.ObjectId;
 import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.aggregation.Aggregation;
@@ -22,6 +25,7 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 
+import com.vertyll.festival.catalog.product.InsufficientStockException;
 import com.vertyll.festival.catalog.product.OrderableProduct;
 import com.vertyll.festival.catalog.product.ProductCatalog;
 import com.vertyll.festival.common.FeatureUnavailableException;
@@ -60,9 +64,51 @@ class OrderService {
     private final ShopSettingsService settings;
     private final ShopProperties properties;
     private final OrderMapper mapper;
+    private final RequestFingerprints fingerprints;
     private final Clock clock;
 
-    OrderResponse place(String customerId, PlaceOrderRequest request, Language language) {
+    /**
+     * Places an order. One sent again under its key is answered with the order it placed the first time, and takes no
+     * stock again.
+     */
+    OrderResponse place(
+        String customerId,
+        PlaceOrderRequest request,
+        @Nullable UUID idempotencyKey,
+        Language language
+    ) {
+        if (idempotencyKey == null) {
+            return mapper.toResponse(placeNew(customerId, request, null), language);
+        }
+        RepeatableRequest repeatable = new RepeatableRequest(idempotencyKey, fingerprints.of(request));
+        OrderDocument order =
+                placedBefore(customerId, repeatable).orElseGet(() -> placeOnce(customerId, request, repeatable));
+        return mapper.toResponse(order, language);
+    }
+
+    /** Of two requests sent at once, the one that comes second may be refused because the first has its order. */
+    private OrderDocument placeOnce(String customerId, PlaceOrderRequest request, RepeatableRequest repeatable) {
+        try {
+            return placeNew(customerId, request, repeatable);
+        } catch (DuplicateKeyException | InsufficientStockException refusal) {
+            return placedBefore(customerId, repeatable).orElseThrow(() -> refusal);
+        }
+    }
+
+    private Optional<OrderDocument> placedBefore(String customerId, RepeatableRequest repeatable) {
+        Optional<OrderDocument> order =
+                repository.findByCustomerIdAndIdempotencyKey(customerId, repeatable.key().toString());
+        if (order.isPresent() && !repeatable.fingerprint().equals(order.get().requestFingerprint())) {
+            throw new InvalidRequestException(MessageKeys.IDEMPOTENCY_KEY_REUSED);
+        }
+        return order;
+    }
+
+    private OrderDocument placeNew(
+        String customerId,
+        PlaceOrderRequest request,
+        @Nullable RepeatableRequest repeatable
+    ) {
         if (!properties.checkoutEnabled()) {
             throw new FeatureUnavailableException(MessageKeys.CHECKOUT_DISABLED);
         }
@@ -80,11 +126,13 @@ class OrderService {
                 mapper.toShipping(request.shipping()),
                 settings.current().shippingPrice(),
                 properties.currency(),
-                clock.instant()
+                // As MongoDB keeps it, so that an order sent again is answered with the same moment.
+                clock.instant().truncatedTo(ChronoUnit.MILLIS),
+                repeatable
             );
-            OrderResponse response = mapper.toResponse(repository.insert(order), language);
+            OrderDocument stored = repository.insert(order);
             placed = true;
-            return response;
+            return stored;
         } finally {
             if (!placed) {
                 releaseAll(reserved);

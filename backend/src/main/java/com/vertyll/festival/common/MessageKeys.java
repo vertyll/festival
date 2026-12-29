@@ -50,6 +50,7 @@ public final class MessageKeys {
     public static final String NEWS_NOT_FOUND = "errors.news.notFound";
     public static final String SPONSOR_NOT_FOUND = "errors.sponsor.notFound";
     public static final String CHECKOUT_DISABLED = "errors.checkout.disabled";
+    public static final String IDEMPOTENCY_KEY_REUSED = "errors.order.idempotencyKeyReused";
     public static final String CART_QUANTITY_TOO_LARGE = "errors.cart.quantityTooLarge";
     public static final String CART_PRODUCT_UNAVAILABLE = "errors.cart.productUnavailable";
     public static final String MEDIA_NO_FILES = "errors.media.noFiles";

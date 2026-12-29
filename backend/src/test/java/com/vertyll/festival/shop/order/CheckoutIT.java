@@ -4,14 +4,18 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.stream.IntStream;
 
 import org.bson.Document;
 import org.bson.types.Decimal128;
@@ -28,6 +32,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import com.vertyll.festival.IntegrationTest;
 import com.vertyll.festival.catalog.product.InsufficientStockException;
+import com.vertyll.festival.common.InvalidRequestException;
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.ObjectReference;
 import com.vertyll.festival.shop.ShippingDetailsRequest;
@@ -97,7 +102,7 @@ class CheckoutIT {
             List.of(variant(List.of("s"), 1), variant(List.of("m"), 2))
         );
 
-        OrderResponse order = orders.place("klient", orderOf(tShirt, Map.of("size", "m"), 2), Language.EN);
+        OrderResponse order = orders.place("klient", orderOf(tShirt, Map.of("size", "m"), 2), null, Language.EN);
 
         assertThat(stockOf(tShirt)).containsExactly(1, 0);
         OrderResponse.Line line = order.lines().getFirst();
@@ -204,7 +209,7 @@ class CheckoutIT {
             )
         );
 
-        assertThatThrownBy(() -> orders.place("klient", request, Language.PL))
+        assertThatThrownBy(() -> orders.place("klient", request, null, Language.PL))
             .isInstanceOf(InsufficientStockException.class);
         assertThat(stockOf(available)).containsExactly(3);
         assertThat(orderRepository.count()).isEqualTo(ordersBefore);
@@ -221,16 +226,98 @@ class CheckoutIT {
             )
         );
 
-        assertThatThrownBy(() -> orders.place("klient", request, Language.PL))
+        assertThatThrownBy(() -> orders.place("klient", request, null, Language.PL))
             .isInstanceOf(InsufficientStockException.class);
         assertThat(stockOf(badge)).containsExactly(3);
+    }
+
+    @Test
+    void anOrderSentAgainUnderItsKeyIsPlacedOnce() {
+        ObjectId mug = insertProduct("Kubek", "19.99", List.of(), List.of(variant(List.of(), 1)));
+        UUID key = UUID.randomUUID();
+
+        OrderResponse first = orders.place("klient", orderOf(mug, Map.of(), 1), key, Language.PL);
+        OrderResponse second = orders.place("klient", orderOf(mug, Map.of(), 1), key, Language.PL);
+
+        assertThat(second).isEqualTo(first);
+        assertThat(stockOf(mug)).containsExactly(0);
+    }
+
+    @Test
+    void anOrderSentManyTimesAtOnceIsPlacedOnce() throws InterruptedException, ExecutionException {
+        ObjectId mug = insertProduct("Kubek", "19.99", List.of(), List.of(variant(List.of(), 50)));
+        UUID key = UUID.randomUUID();
+        CountDownLatch start = new CountDownLatch(1);
+
+        Set<ObjectId> ids = new HashSet<>();
+        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            List<Future<OrderResponse>> answers = IntStream.range(0, 10).mapToObj(_ -> executor.submit(() -> {
+                start.await();
+                return orders.place("klient", orderOf(mug, Map.of(), 2), key, Language.PL);
+            })).toList();
+            start.countDown();
+            for (Future<OrderResponse> answer : answers) {
+                ids.add(answer.get().id());
+            }
+        }
+
+        assertThat(ids).hasSize(1);
+        assertThat(stockOf(mug)).containsExactly(48);
+    }
+
+    @Test
+    void aKeyIsRefusedForAnotherOrderAndIsEachCustomersOwn() {
+        ObjectId mug = insertProduct("Kubek", "19.99", List.of(), List.of(variant(List.of(), 9)));
+        UUID key = UUID.randomUUID();
+        orders.place("klient", orderOf(mug, Map.of(), 1), key, Language.PL);
+        PlaceOrderRequest other = orderOf(mug, Map.of(), 2);
+
+        assertThatThrownBy(() -> orders.place("klient", other, key, Language.PL))
+            .isInstanceOf(InvalidRequestException.class);
+        orders.place("inny klient", other, key, Language.PL);
+
+        assertThat(stockOf(mug)).containsExactly(6);
+    }
+
+    @Test
+    void theKeyIsReadFromItsHeader() {
+        ObjectId mug = insertProduct("Kubek", "19.99", List.of(), List.of(variant(List.of(), 5)));
+        String key = UUID.randomUUID().toString();
+
+        assertThat(send(mug, 1, key)).hasStatus(HttpStatus.CREATED);
+        assertThat(send(mug, 1, key)).hasStatus(HttpStatus.CREATED);
+        assertThat(send(mug, 2, key)).hasStatus(HttpStatus.BAD_REQUEST)
+            .bodyJson()
+            .extractingPath("$.code")
+            .isEqualTo("errors.order.idempotencyKeyReused");
+        assertThat(send(mug, 1, "not a UUID")).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(stockOf(mug)).containsExactly(4);
+    }
+
+    private MvcTestResult send(ObjectId productId, int quantity, String key) {
+        return MockMvcTester.create(mvc)
+            .perform(
+                post("/orders").with(customer())
+                    .with(csrf())
+                    .header("Idempotency-Key", key)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""
+                            {
+                              "shipping": {
+                                "first_name": "Jan", "last_name": "Kowalski", "email": "jan@example.com",
+                                "street": "Długa 1", "zip": "80-001", "city": "Gdańsk", "country_code": "PL"
+                              },
+                              "items": [{"product": {"id": "%s"}, "selected_options": {}, "quantity": %d}]
+                            }
+                            """.formatted(productId, quantity))
+            );
     }
 
     private Callable<Boolean> attemptToOrder(CountDownLatch start, String customerId, ObjectId productId) {
         return () -> {
             start.await();
             try {
-                orders.place(customerId, orderOf(productId, Map.of(), 1), Language.PL);
+                orders.place(customerId, orderOf(productId, Map.of(), 1), null, Language.PL);
                 return true;
             } catch (InsufficientStockException _) {
                 return false;

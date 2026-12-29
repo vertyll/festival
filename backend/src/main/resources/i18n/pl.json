@@ -233,6 +233,7 @@
   "errors.category.notFound": "Nie znaleziono kategorii.",
   "errors.category.parentNotFound": "Wybrana kategoria nadrzędna nie istnieje.",
   "errors.checkout.disabled": "Aplikacja pokazowa - składanie zamówień jest wyłączone.",
+  "errors.order.idempotencyKeyReused": "To zamówienie zostało już wysłane z inną zawartością. Odśwież stronę i spróbuj ponownie.",
   "errors.duplicateEntry": "Taki wpis już istnieje.",
   "errors.invalidForm": "Formularz zawiera błędy.",
   "errors.language.notFound": "Nieobsługiwany język.",

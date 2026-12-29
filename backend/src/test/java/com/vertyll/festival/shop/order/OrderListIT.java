@@ -110,7 +110,9 @@ class OrderListIT {
                 BigDecimal.ZERO,
                 price,
                 "PLN",
-                Instant.now().minus(ago)
+                Instant.now().minus(ago),
+                null,
+                null
             )
         );
     }

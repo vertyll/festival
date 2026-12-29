@@ -1,5 +1,7 @@
 package com.vertyll.festival.shop.order;
 
+import java.util.UUID;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -9,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -24,12 +27,19 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 class CustomerOrderController {
 
+    private static final String IDEMPOTENCY_KEY = "Idempotency-Key";
+
     private final OrderService service;
 
     @PostMapping("/orders")
     @ResponseStatus(HttpStatus.CREATED)
-    OrderResponse place(@Valid @RequestBody PlaceOrderRequest request, UserIdentity user, Language language) {
-        return service.place(user.id(), request, language);
+    OrderResponse place(
+        @Valid @RequestBody PlaceOrderRequest request,
+        @RequestHeader(name = IDEMPOTENCY_KEY, required = false) @Nullable UUID idempotencyKey,
+        UserIdentity user,
+        Language language
+    ) {
+        return service.place(user.id(), request, idempotencyKey, language);
     }
 
     @GetMapping("/account/orders")
