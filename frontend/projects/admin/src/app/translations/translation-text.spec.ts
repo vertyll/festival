@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Translation } from '@festival/shared/api/types';
+import { Translation } from '@festival/shared/api/translation';
 import { LOGIN_CLIENT } from '@festival/shared/keycloak';
 import { provideTranslateService, TranslateLoader, TranslateService } from '@ngx-translate/core';
 import { NEVER } from 'rxjs';

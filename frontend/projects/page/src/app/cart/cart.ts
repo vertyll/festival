@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { computed, inject, Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { SelectedOptions } from '@festival/shared/api/types';
+import { SelectedOptions } from '@festival/shared/api/order';
 import { Message } from '@festival/shared/errors/api-error';
 import { LIMITS } from '@festival/shared/forms/limits';
 import { storedSignal } from '@vertyll/ui/utilities';

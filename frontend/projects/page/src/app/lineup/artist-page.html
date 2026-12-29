@@ -17,5 +17,5 @@
 } @else if (artist.error(); as error) {
   <app-load-failure missingHeading="errors.artist.notFound" [error]="error" (retry)="artist.reload()" />
 } @else {
-  <app-busy />
+  <app-busy page />
 }

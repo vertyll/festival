@@ -2,7 +2,7 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { Component, effect, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { API } from '@festival/shared/api/api';
-import { ShopSettings } from '@festival/shared/api/types';
+import { ShopSettings } from '@festival/shared/api/shop-settings';
 import { decimalOf, shippingPrice, textControl } from '@festival/shared/forms/checks';
 import { Failure } from '@festival/shared/forms/failure';
 import { FormErrors } from '@festival/shared/forms/form-errors';

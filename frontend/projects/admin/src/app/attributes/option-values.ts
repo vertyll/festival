@@ -1,5 +1,6 @@
 import { AbstractControl, FormArray, FormControl, FormGroup, ValidationErrors } from '@angular/forms';
-import { Language, LANGUAGES, OptionValueRequest } from '@festival/shared/api/types';
+import { OptionValueRequest } from '@festival/shared/api/attribute';
+import { Language, LANGUAGES } from '@festival/shared/api/language';
 import { LocalizedGroup, localizedGroup } from '@festival/shared/forms/checks';
 import { LIMITS } from '@festival/shared/forms/limits';
 import { LocalizedText, textsOf, translationsOf } from '@festival/shared/forms/translations';

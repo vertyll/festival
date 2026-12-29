@@ -1,7 +1,7 @@
 import { Component, computed, effect, linkedSignal, untracked } from '@angular/core';
 import { API } from '@festival/shared/api/api';
 import { PageOf } from '@festival/shared/api/page-of';
-import { ProductCard } from '@festival/shared/api/types';
+import { ProductCard } from '@festival/shared/api/product';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
 import { LoadFailure } from '@festival/shared/ui/load-failure';

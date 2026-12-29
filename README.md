@@ -35,6 +35,7 @@ Music festival website with a shop, and an admin panel to run both.
 - Spring Security.
 - Spring Data MongoDB.
 - Spring Web.
+- OpenAPI (Swagger).
 - Spring Mail.
 
 ### Front-end
@@ -78,6 +79,7 @@ Music festival website with a shop, and an admin panel to run both.
 
 - Docker for development environment.
 - PMD for static code analysis.
+- Spectral for linting the OpenAPI description.
 - SpotBugs for static code analysis.
 - JSpecify for null-safety annotations.
 - NullAway for null-safety checks.
@@ -95,17 +97,42 @@ Music festival website with a shop, and an admin panel to run both.
 
 ### Festival page
 
-![Project View](docs/screenshots/page/1.png)
-![Project View](docs/screenshots/page/2.png)
-![Project View](docs/screenshots/page/3.png)
-![Project View](docs/screenshots/page/4.png)
-![Project View](docs/screenshots/page/5.png)
-![Project View](docs/screenshots/page/6.png)
+#### Web view
+
+<img src="docs/screenshots/page/web/home.png" alt="The home page" width="800">
+
+<img src="docs/screenshots/page/web/line-up.png" alt="The line-up" width="800">
+
+<img src="docs/screenshots/page/web/shop.png" alt="The shop" width="800">
+
+<img src="docs/screenshots/page/web/product.png" alt="A product" width="800">
+
+<img src="docs/screenshots/page/web/cart.png" alt="The cart, with the shipping form" width="800">
+
+<img src="docs/screenshots/page/web/account.png" alt="The account, with the orders" width="800">
+
+#### Mobile view
+
+| Home                                                                                | Line-up                                                                                   | Product                                                                                   | Cart                                                                                |
+|-------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
+| <img src="docs/screenshots/page/mobile/home.png" alt="Home on a phone" width="170"> | <img src="docs/screenshots/page/mobile/line-up.png" alt="Line-up on a phone" width="170"> | <img src="docs/screenshots/page/mobile/product.png" alt="Product on a phone" width="170"> | <img src="docs/screenshots/page/mobile/cart.png" alt="Cart on a phone" width="170"> |
 
 ### Admin panel
 
-![Project View](docs/screenshots/admin/1.png)
-![Project View](docs/screenshots/admin/2.png)
-![Project View](docs/screenshots/admin/3.png)
-![Project View](docs/screenshots/admin/4.png)
-![Project View](docs/screenshots/admin/5.png)
+#### Web view
+
+<img src="docs/screenshots/admin/web/dashboard.png" alt="The statistics of orders and revenue" width="800">
+
+<img src="docs/screenshots/admin/web/artists.png" alt="The list of artists" width="800">
+
+<img src="docs/screenshots/admin/web/orders.png" alt="The orders" width="800">
+
+<img src="docs/screenshots/admin/web/product.png" alt="The form of a product" width="800">
+
+<img src="docs/screenshots/admin/web/translations.png" alt="The translations" width="800">
+
+#### Mobile view
+
+| Dashboard                                                                                      | Artists                                                                                    | Orders                                                                                   | Product                                                                                    |
+|------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| <img src="docs/screenshots/admin/mobile/dashboard.png" alt="Dashboard on a phone" width="170"> | <img src="docs/screenshots/admin/mobile/artists.png" alt="Artists on a phone" width="170"> | <img src="docs/screenshots/admin/mobile/orders.png" alt="Orders on a phone" width="170"> | <img src="docs/screenshots/admin/mobile/product.png" alt="Product on a phone" width="170"> |

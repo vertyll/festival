@@ -2,7 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Language } from '../api/types';
+import { Language } from '../api/language';
 import { LanguageChoice } from './language-choice';
 import { languageInterceptor } from './language-interceptor';
 import { translatedResource } from './translated-resource';

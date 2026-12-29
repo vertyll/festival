@@ -1,7 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { computed, Injectable } from '@angular/core';
 import { API } from '@festival/shared/api/api';
-import { ShopSettings as Settings } from '@festival/shared/api/types';
+import { ShopSettings as Settings } from '@festival/shared/api/shop-settings';
 
 /** How the shop works, as the festival set it: the price of delivery, whether orders are taken. */
 @Injectable({ providedIn: 'root' })

@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { map, Observable, tap } from 'rxjs';
 import { API } from '../api/api';
-import { SessionUser } from '../api/types';
+import { SessionUser } from '../api/session';
 import { KeycloakPages } from '../keycloak';
 
 /** Who is signed in. The session itself is the back end's; the browser holds only its cookie. */

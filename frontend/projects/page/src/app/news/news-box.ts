@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { News } from '@festival/shared/api/types';
+import { News } from '@festival/shared/api/news';
 import { DateTextPipe } from '@festival/shared/i18n/formats';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroArrowRight } from '@ng-icons/heroicons/outline';

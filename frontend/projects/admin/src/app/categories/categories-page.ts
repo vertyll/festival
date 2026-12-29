@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Category } from '@festival/shared/api/types';
+import { Category } from '@festival/shared/api/category';
 import { ResourceColumn, ResourceList } from '../resources/resource-list';
 
 @Component({

@@ -1,4 +1,4 @@
-import { Language, LANGUAGES, Translated } from '../api/types';
+import { Language, LANGUAGES, Translated } from '../api/language';
 
 /** A text as a form holds it: a field for each language. */
 export type LocalizedText = Readonly<Record<Language, string>>;

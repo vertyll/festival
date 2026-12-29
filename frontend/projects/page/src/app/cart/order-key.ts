@@ -1,4 +1,4 @@
-import { PlaceOrderRequest } from '@festival/shared/api/types';
+import { PlaceOrderRequest } from '@festival/shared/api/order';
 
 /** The header the back end reads the key of an order from. */
 export const IDEMPOTENCY_KEY = 'Idempotency-Key';

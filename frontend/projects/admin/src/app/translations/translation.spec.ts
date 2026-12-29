@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { KeyTranslation, Language, Translation } from '@festival/shared/api/types';
+import { Language } from '@festival/shared/api/language';
+import { KeyTranslation, Translation } from '@festival/shared/api/translation';
 import { matching, rejectionsOf } from './translation';
 
 const textIn = (language: Language, text: string, customized: Language[]): KeyTranslation => ({

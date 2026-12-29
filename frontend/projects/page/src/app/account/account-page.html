@@ -11,7 +11,7 @@
       </button>
       @if (secondFactor(); as factor) {
         <button uiButton type="button" (click)="account.toggleSecondFactor(factor)">
-          {{ (factor.credential_id ? 'page.account.twoFactorOff' : 'page.account.twoFactorOn') | translate }}
+          {{ (factor.credential ? 'page.account.twoFactorOff' : 'page.account.twoFactorOn') | translate }}
         </button>
       }
       <button uiButton type="button" (click)="signOut()">{{ 'page.account.logout' | translate }}</button>
@@ -67,5 +67,5 @@
     </ui-tabs>
   </ui-card>
 } @else {
-  <app-busy />
+  <app-busy page />
 }

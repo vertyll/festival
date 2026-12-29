@@ -12,5 +12,5 @@
 } @else if (news.error(); as error) {
   <app-load-failure missingHeading="errors.news.notFound" [error]="error" (retry)="news.reload()" />
 } @else {
-  <app-busy />
+  <app-busy page />
 }

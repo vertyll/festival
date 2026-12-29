@@ -15,7 +15,8 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Language, Translation } from '@festival/shared/api/types';
+import { Language } from '@festival/shared/api/language';
+import { Translation } from '@festival/shared/api/translation';
 import { Message } from '@festival/shared/errors/api-error';
 import { Messages } from '@festival/shared/errors/messages';
 import { Failure } from '@festival/shared/forms/failure';

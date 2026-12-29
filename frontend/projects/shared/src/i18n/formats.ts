@@ -1,6 +1,8 @@
 import { inject, Injectable, Pipe, PipeTransform } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { Money, SelectedOption, Translated } from '../api/types';
+import { Translated } from '../api/language';
+import { Money } from '../api/money';
+import { SelectedOption } from '../api/order';
 import { COUNTRY_CODES } from './country-codes';
 import { LanguageChoice } from './language-choice';
 

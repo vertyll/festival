@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductCard } from '@festival/shared/api/types';
+import { ProductCard } from '@festival/shared/api/product';
 import { KeycloakPages } from '@festival/shared/keycloak';
 import { Session } from '@festival/shared/session/session';
 import { NgIcon, provideIcons } from '@ng-icons/core';

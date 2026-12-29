@@ -1,5 +1,6 @@
 import { API } from '@festival/shared/api/api';
-import { Language, RejectedTranslation, Translation } from '@festival/shared/api/types';
+import { Language } from '@festival/shared/api/language';
+import { RejectedTranslation, Translation } from '@festival/shared/api/translation';
 import { messageOf } from '@festival/shared/errors/api-error';
 
 export const CHANGED = 'changed';

@@ -18,7 +18,7 @@ import { UiPageHeader } from '@vertyll/ui/layout';
 import { UiLoading } from '@vertyll/ui/loading';
 import { querySignal } from '@vertyll/ui/router';
 import { UiScrollArea } from '@vertyll/ui/scroll-area';
-import { UiTable, UiTableActions, UiTableBar, UiTableCell, UiTableSticky } from '@vertyll/ui/table';
+import { UiTable, UiTableActions, UiTableBar, UiTableCell, UiTableCellKind, UiTableSticky } from '@vertyll/ui/table';
 import { UiToasts } from '@vertyll/ui/toast';
 import { UiTooltip } from '@vertyll/ui/tooltip';
 import { UiLink } from '@vertyll/ui/typography';
@@ -36,6 +36,8 @@ export interface ResourceColumn<T> {
   readonly header: string;
   readonly text: (item: T) => string | null | undefined;
   readonly number?: boolean;
+  /** A text that may be long, which goes on to more lines; anything else stays on one. */
+  readonly long?: boolean;
 }
 
 /** All the things of one kind, found by name, with the way to change, add and delete them. */
@@ -110,6 +112,14 @@ export class ResourceList<T extends Resource> {
 
   /** How many there are in all; nothing until they are loaded. */
   protected readonly total = computed(() => this.page()?.total ?? this.found()?.length);
+
+  /** What its cells are to the table, when they are not one short line. */
+  protected kindOf({ number, long }: ResourceColumn<T>): UiTableCellKind | undefined {
+    if (number) {
+      return 'number';
+    }
+    return long ? 'text' : undefined;
+  }
 
   protected search(text: string): void {
     if (text !== this.find()) {

@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { Language, LANGUAGES } from '@festival/shared/api/types';
+import { Language, LANGUAGES } from '@festival/shared/api/language';
 import { ErrorMessages } from '@festival/shared/errors/error-messages';
 import { LanguageChoice } from '@festival/shared/i18n/language-choice';
 import { NgIcon, provideIcons } from '@ng-icons/core';

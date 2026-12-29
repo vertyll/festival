@@ -1,6 +1,6 @@
 import { booleanAttribute, Component, input } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { LANGUAGES } from '@festival/shared/api/types';
+import { LANGUAGES } from '@festival/shared/api/language';
 import { LocalizedGroup } from '@festival/shared/forms/checks';
 import { FormErrors } from '@festival/shared/forms/form-errors';
 import { TranslatePipe } from '@ngx-translate/core';

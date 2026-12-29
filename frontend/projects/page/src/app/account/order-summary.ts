@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { Order } from '@festival/shared/api/types';
+import { Order } from '@festival/shared/api/order';
 import { CountryPipe, DateTextPipe, PricePipe, SelectionPipe } from '@festival/shared/i18n/formats';
 import { TranslatePipe } from '@ngx-translate/core';
 

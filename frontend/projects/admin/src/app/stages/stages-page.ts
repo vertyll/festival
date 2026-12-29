@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Stage } from '@festival/shared/api/types';
+import { Stage } from '@festival/shared/api/stage';
 import { ResourceList } from '../resources/resource-list';
 
 @Component({

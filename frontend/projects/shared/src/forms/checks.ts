@@ -1,5 +1,5 @@
 import { AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn } from '@angular/forms';
-import { Language, LANGUAGES } from '../api/types';
+import { Language, LANGUAGES } from '../api/language';
 import { Message } from '../errors/api-error';
 import { LIMITS } from './limits';
 import { LocalizedText } from './translations';

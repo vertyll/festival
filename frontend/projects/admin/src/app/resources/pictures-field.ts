@@ -17,6 +17,7 @@ import {
   UiSortPlace,
 } from '@vertyll/ui/sortable';
 import { UiSpinner } from '@vertyll/ui/spinner';
+import { UiTooltip } from '@vertyll/ui/tooltip';
 import { UiText } from '@vertyll/ui/typography';
 import { finalize } from 'rxjs';
 
@@ -33,6 +34,7 @@ import { finalize } from 'rxjs';
     UiSortableItem,
     UiSpinner,
     UiText,
+    UiTooltip,
   ],
   viewProviders: [provideIcons({ heroXMark })],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => PicturesField), multi: true }],

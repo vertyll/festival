@@ -1,8 +1,8 @@
-import { Component } from '@angular/core';
+import { booleanAttribute, Component, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UiSpinner } from '@vertyll/ui/spinner';
 
-/** In place of what is still loading. */
+/** In place of what is still loading: in the middle of the window when it is the whole page, of its part otherwise. */
 @Component({
   selector: 'app-busy',
   imports: [TranslatePipe, UiSpinner],
@@ -11,8 +11,17 @@ import { UiSpinner } from '@vertyll/ui/spinner';
     :host {
       display: grid;
       place-items: center;
-      padding: 4rem 0;
+      min-height: 22rem;
+    }
+
+    :host(.page) {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
     }
   `,
+  host: { '[class.page]': 'page()' },
 })
-export class Busy {}
+export class Busy {
+  readonly page = input(false, { transform: booleanAttribute });
+}

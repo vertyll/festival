@@ -2,7 +2,7 @@ import { httpResource } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { API } from '@festival/shared/api/api';
 import { entriesOf } from '@festival/shared/api/entries-of';
-import { Sponsor } from '@festival/shared/api/types';
+import { Sponsor } from '@festival/shared/api/sponsor';
 import { latest } from '@festival/shared/ui/latest';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroArrowRight } from '@ng-icons/heroicons/outline';

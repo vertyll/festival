@@ -1,8 +1,8 @@
 import { httpResource } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { API } from '@festival/shared/api/api';
+import { Artist } from '@festival/shared/api/artist';
 import { entriesOf } from '@festival/shared/api/entries-of';
-import { Artist } from '@festival/shared/api/types';
 import { latest } from '@festival/shared/ui/latest';
 import { Grid } from '../shared/grid';
 import { ListingPage } from '../shared/listing-page';

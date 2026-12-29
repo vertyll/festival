@@ -1,31 +1,38 @@
 <ui-page-header [heading]="'admin.dashboard.title' | translate" />
 @if (error(); as error) {
   <app-load-failure [error]="error" (retry)="reload()" />
-} @else if (periods(); as periods) {
+} @else {
   <section>
     <h2 uiHeading size="small">{{ 'admin.dashboard.orders' | translate }}</h2>
     <div class="stats">
-      @for (period of periods; track period.key) {
-        <ui-stat [label]="'admin.dashboard.periods.' + period.key | translate" [value]="period.orders">
-          {{ 'admin.dashboard.lastDays' | translate: { days: period.days } }}
-        </ui-stat>
+      @for (period of periods(); track period.key) {
+        <ui-card>
+          <ui-stat [label]="'admin.dashboard.periods.' + period.key | translate" [value]="period.orders">
+            {{ 'admin.dashboard.lastDays' | translate: { days: period.days } }}
+          </ui-stat>
+        </ui-card>
+      } @empty {
+        <ng-container [ngTemplateOutlet]="waiting" />
       }
     </div>
   </section>
   <section>
     <h2 uiHeading size="small">{{ 'admin.dashboard.revenue' | translate }}</h2>
     <div class="stats">
-      @for (period of periods; track period.key) {
-        <ui-stat [label]="'admin.dashboard.periods.' + period.key | translate" [value]="period.revenue">
-          {{ 'admin.dashboard.orderCount' | translate: { count: period.count } }}
-        </ui-stat>
+      @for (period of periods(); track period.key) {
+        <ui-card>
+          <ui-stat [label]="'admin.dashboard.periods.' + period.key | translate" [value]="period.revenue">
+            {{ 'admin.dashboard.orderCount' | translate: { count: period.count } }}
+          </ui-stat>
+        </ui-card>
+      } @empty {
+        <ng-container [ngTemplateOutlet]="waiting" />
       }
     </div>
   </section>
-} @else {
-  <div class="stats" role="status" [attr.aria-label]="'common.loading' | translate">
-    @for (place of [1, 2, 3]; track place) {
-      <ui-skeleton />
-    }
-  </div>
 }
+<ng-template #waiting>
+  @for (place of [1, 2, 3]; track place) {
+    <ui-card role="status" [attr.aria-label]="'common.loading' | translate"><ui-skeleton /></ui-card>
+  }
+</ng-template>

@@ -1,7 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Category, CategoryForm, CategoryRequest } from '@festival/shared/api/category';
 import { entriesOf } from '@festival/shared/api/entries-of';
-import { Category, CategoryForm, CategoryRequest } from '@festival/shared/api/types';
 import { localizedGroup } from '@festival/shared/forms/checks';
 import { LIMITS } from '@festival/shared/forms/limits';
 import { textsOf, translationsOf } from '@festival/shared/forms/translations';

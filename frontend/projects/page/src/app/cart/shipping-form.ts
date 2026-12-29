@@ -2,7 +2,7 @@ import { httpResource } from '@angular/common/http';
 import { Component, computed, effect, inject, input, output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { API } from '@festival/shared/api/api';
-import { ShippingDetails } from '@festival/shared/api/types';
+import { ShippingDetails } from '@festival/shared/api/order';
 import { atMost, email, required, textControl } from '@festival/shared/forms/checks';
 import { FormErrors } from '@festival/shared/forms/form-errors';
 import { LIMITS } from '@festival/shared/forms/limits';

@@ -1,4 +1,4 @@
-import { ProductDetails } from '@festival/shared/api/types';
+import { ProductDetails } from '@festival/shared/api/product';
 import { isSelectable, selectedVariant, toggled } from './variants';
 
 const option = (code: string, ...values: string[]) => ({

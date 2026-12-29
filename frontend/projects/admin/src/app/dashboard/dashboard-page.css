@@ -13,6 +13,7 @@ h2 {
   gap: 1rem;
 }
 
+/* As high as the number that comes in its place, with the lines around it. */
 ui-skeleton {
-  --ui-skeleton-height: 7rem;
+  height: 5.25rem;
 }

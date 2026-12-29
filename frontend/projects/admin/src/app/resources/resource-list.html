@@ -38,7 +38,11 @@
             <tr>
               <th scope="col">{{ texts + '.name' | translate }}</th>
               @for (column of columns(); track column.header) {
-                <th scope="col" [uiTableCell]="column.number ? 'number' : 'text'">{{ column.header | translate }}</th>
+                @if (kindOf(column); as kind) {
+                  <th scope="col" [uiTableCell]="kind">{{ column.header | translate }}</th>
+                } @else {
+                  <th scope="col">{{ column.header | translate }}</th>
+                }
               }
               <th scope="col" uiTableCell="actions" uiTableSticky="end">{{ 'admin.actions.header' | translate }}</th>
             </tr>
@@ -60,7 +64,11 @@
                   </a>
                 </th>
                 @for (column of columns(); track column.header) {
-                  <td [uiTableCell]="column.number ? 'number' : 'text'">{{ column.text(item) || '-' }}</td>
+                  @if (kindOf(column); as kind) {
+                    <td [uiTableCell]="kind">{{ column.text(item) || '-' }}</td>
+                  } @else {
+                    <td>{{ column.text(item) || '-' }}</td>
+                  }
                 }
                 <td uiTableCell="actions" uiTableSticky="end">
                   <ui-table-actions>

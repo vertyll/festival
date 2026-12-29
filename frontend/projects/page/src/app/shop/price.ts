@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { Money } from '@festival/shared/api/types';
+import { Money } from '@festival/shared/api/money';
 import { PricePipe } from '@festival/shared/i18n/formats';
 
 /** An amount with its currency, never broken between lines. */

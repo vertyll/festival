@@ -1,6 +1,6 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject } from '@angular/core';
-import { RejectedTranslation } from '@festival/shared/api/types';
+import { RejectedTranslation } from '@festival/shared/api/translation';
 import { MessagePipe } from '@festival/shared/errors/messages';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UiButton } from '@vertyll/ui/button';

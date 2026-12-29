@@ -1,6 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { API } from '@festival/shared/api/api';
-import { News } from '@festival/shared/api/types';
+import { News } from '@festival/shared/api/news';
 import { Formats } from '@festival/shared/i18n/formats';
 import { RichText } from '@festival/shared/i18n/rich-text';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';

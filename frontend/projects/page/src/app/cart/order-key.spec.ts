@@ -1,4 +1,4 @@
-import { PlaceOrderRequest } from '@festival/shared/api/types';
+import { PlaceOrderRequest } from '@festival/shared/api/order';
 import { OrderKey } from './order-key';
 
 const orderOf = (quantity: number): PlaceOrderRequest => ({

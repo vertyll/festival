@@ -1,5 +1,6 @@
 import { AbstractControl, FormControl, FormGroup, ValidationErrors } from '@angular/forms';
-import { AttributeForm, OptionValueForm, ProductOptionForm, ProductVariant } from '@festival/shared/api/types';
+import { AttributeForm, OptionValueForm } from '@festival/shared/api/attribute';
+import { ProductOptionForm, ProductVariant } from '@festival/shared/api/product';
 import { stock, textControl } from '@festival/shared/forms/checks';
 import { LIMITS } from '@festival/shared/forms/limits';
 

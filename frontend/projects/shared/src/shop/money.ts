@@ -1,4 +1,4 @@
-import { Money } from '../api/types';
+import { Money } from '../api/money';
 
 // Counted in hundredths, as whole numbers: a sum of fractions would drift, such as 0.1 + 0.2.
 

@@ -1,4 +1,5 @@
-import { ProductDetails, SelectedOptions, VariantAvailability } from '@festival/shared/api/types';
+import { SelectedOptions } from '@festival/shared/api/order';
+import { ProductDetails, VariantAvailability } from '@festival/shared/api/product';
 
 type Choosable = Pick<ProductDetails, 'options' | 'variants'>;
 

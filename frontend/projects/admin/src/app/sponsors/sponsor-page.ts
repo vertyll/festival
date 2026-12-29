@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Sponsor } from '@festival/shared/api/types';
+import { Sponsor } from '@festival/shared/api/sponsor';
 import { atMost, picturesCheck, required, textControl, webAddress } from '@festival/shared/forms/checks';
 import { LIMITS } from '@festival/shared/forms/limits';
 import { TranslatePipe } from '@ngx-translate/core';

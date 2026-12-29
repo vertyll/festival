@@ -3,16 +3,11 @@ import { Component, computed, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { API } from '@festival/shared/api/api';
+import { Attribute } from '@festival/shared/api/attribute';
+import { Category } from '@festival/shared/api/category';
 import { entriesOf } from '@festival/shared/api/entries-of';
-import {
-  Attribute,
-  Category,
-  ProductForm,
-  ProductOption,
-  ProductOptionForm,
-  ProductRequest,
-  ShopSettings,
-} from '@festival/shared/api/types';
+import { ProductForm, ProductOption, ProductOptionForm, ProductRequest } from '@festival/shared/api/product';
+import { ShopSettings } from '@festival/shared/api/shop-settings';
 import {
   decimalOf,
   localizedGroup,

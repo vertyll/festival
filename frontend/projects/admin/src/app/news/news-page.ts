@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { News } from '@festival/shared/api/types';
+import { News } from '@festival/shared/api/news';
 import { Formats } from '@festival/shared/i18n/formats';
 import { ResourceColumn, ResourceList } from '../resources/resource-list';
 

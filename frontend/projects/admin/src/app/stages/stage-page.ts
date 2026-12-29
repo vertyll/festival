@@ -1,6 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { StageForm, StageRequest } from '@festival/shared/api/types';
+import { StageForm, StageRequest } from '@festival/shared/api/stage';
 import { localizedGroup } from '@festival/shared/forms/checks';
 import { LIMITS } from '@festival/shared/forms/limits';
 import { textsOf, translationsOf } from '@festival/shared/forms/translations';

@@ -1,6 +1,7 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, computed, inject, signal } from '@angular/core';
-import { Language, LANGUAGES, Translation } from '@festival/shared/api/types';
+import { Language, LANGUAGES } from '@festival/shared/api/language';
+import { Translation } from '@festival/shared/api/translation';
 import { LanguageChoice } from '@festival/shared/i18n/language-choice';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroPlus } from '@ng-icons/heroicons/outline';

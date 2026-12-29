@@ -15,6 +15,7 @@
           type="button"
           appearance="text"
           [attr.aria-label]="'admin.pictures.remove' | translate: { number: index + 1 }"
+          [uiTooltip]="'admin.pictures.remove' | translate: { number: index + 1 }"
           (click)="remove(picture)"
         >
           <ng-icon name="heroXMark" size="18" />

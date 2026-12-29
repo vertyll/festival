@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { API } from '@festival/shared/api/api';
+import { Order, ORDER_STATUSES, OrderStatus } from '@festival/shared/api/order';
 import { PageOf } from '@festival/shared/api/page-of';
-import { Order, ORDER_STATUSES, OrderStatus } from '@festival/shared/api/types';
 import { CountryPipe, DateTextPipe, PricePipe, SelectionPipe } from '@festival/shared/i18n/formats';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';

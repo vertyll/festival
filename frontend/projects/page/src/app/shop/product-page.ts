@@ -1,7 +1,8 @@
 import { Component, computed, effect, inject, input, linkedSignal } from '@angular/core';
 import { Router } from '@angular/router';
 import { API } from '@festival/shared/api/api';
-import { ProductDetails, SelectedOptions } from '@festival/shared/api/types';
+import { SelectedOptions } from '@festival/shared/api/order';
+import { ProductDetails } from '@festival/shared/api/product';
 import { Messages } from '@festival/shared/errors/messages';
 import { Formats } from '@festival/shared/i18n/formats';
 import { RichText } from '@festival/shared/i18n/rich-text';

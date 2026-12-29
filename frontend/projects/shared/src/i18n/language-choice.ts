@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { TranslateLoader, TranslateService } from '@ngx-translate/core';
 import { map, Observable, tap } from 'rxjs';
-import { Language, LANGUAGES } from '../api/types';
+import { Language, LANGUAGES } from '../api/language';
 import { readCookie, writeCookie } from '../cookies';
 import { KeycloakAccount, KeycloakPreferences } from '../keycloak';
 import { Session } from '../session/session';

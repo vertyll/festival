@@ -1,4 +1,5 @@
-import { AttributeForm, ProductOptionForm } from '@festival/shared/api/types';
+import { AttributeForm } from '@festival/shared/api/attribute';
+import { ProductOptionForm } from '@festival/shared/api/product';
 import { choicesOf, toggled, variantGroup, variantGroupsFor, variantsOf } from './variants';
 
 const option = (code: string, ...values: string[]): ProductOptionForm => ({

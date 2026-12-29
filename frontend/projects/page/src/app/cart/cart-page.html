@@ -109,5 +109,5 @@
 } @else if (source.error(); as error) {
   <app-load-failure class="alone" [error]="error" (retry)="source.reload()" />
 } @else {
-  <app-busy class="alone" />
+  <app-busy page />
 }

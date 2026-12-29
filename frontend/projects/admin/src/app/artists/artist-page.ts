@@ -1,7 +1,8 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ArtistForm, ArtistRequest } from '@festival/shared/api/artist';
 import { entriesOf } from '@festival/shared/api/entries-of';
-import { ArtistForm, ArtistRequest, Stage } from '@festival/shared/api/types';
+import { Stage } from '@festival/shared/api/stage';
 import {
   atMost,
   isBlank,

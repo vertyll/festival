@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { API } from '@festival/shared/api/api';
 import { entriesOf } from '@festival/shared/api/entries-of';
-import { News } from '@festival/shared/api/types';
+import { News } from '@festival/shared/api/news';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
 import { Grid } from '../shared/grid';

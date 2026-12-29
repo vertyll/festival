@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Attribute } from '@festival/shared/api/types';
+import { Attribute } from '@festival/shared/api/attribute';
 import { ResourceColumn, ResourceList } from '../resources/resource-list';
 
 @Component({
@@ -13,6 +13,7 @@ export class AttributesPage {
   protected readonly columns: readonly ResourceColumn<Attribute>[] = [
     {
       header: 'admin.attributes.values',
+      long: true,
       text: ({ values }) => values.map(({ label }) => label).join(', '),
     },
   ];

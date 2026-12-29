@@ -1,5 +1,5 @@
 import { Component, inject, linkedSignal } from '@angular/core';
-import { Language, LANGUAGES } from '@festival/shared/api/types';
+import { Language, LANGUAGES } from '@festival/shared/api/language';
 import { ErrorMessages } from '@festival/shared/errors/error-messages';
 import { LanguageChoice } from '@festival/shared/i18n/language-choice';
 import { TranslatePipe } from '@ngx-translate/core';

@@ -1,4 +1,5 @@
-import { ProductOption, SelectedOption } from '../api/types';
+import { SelectedOption } from '../api/order';
+import { ProductOption } from '../api/product';
 
 /** The names of what is chosen of each option, by the codes of its values in the order of the options. */
 export function selectionOf(
