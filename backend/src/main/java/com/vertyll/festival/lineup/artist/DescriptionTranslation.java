@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Size;
 
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.MessageKeys;
+import com.vertyll.festival.common.Texts;
 import com.vertyll.festival.common.Translated;
 import com.vertyll.festival.common.ValidationLimits;
 
@@ -18,6 +19,6 @@ record DescriptionTranslation(
 ) implements Translated {
 
     DescriptionTranslation {
-        description = description.strip();
+        description = Texts.stripped(description);
     }
 }

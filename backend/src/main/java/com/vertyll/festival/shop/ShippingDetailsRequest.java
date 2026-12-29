@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Size;
 
 import com.vertyll.festival.common.CountryCode;
 import com.vertyll.festival.common.MessageKeys;
+import com.vertyll.festival.common.Texts;
 import com.vertyll.festival.common.ValidationLimits;
 
 public record ShippingDetailsRequest(
@@ -31,11 +32,11 @@ public record ShippingDetailsRequest(
 ) {
 
     public ShippingDetailsRequest {
-        firstName = firstName.strip();
-        lastName = lastName.strip();
-        email = email.strip();
-        street = street.strip();
-        zip = zip.strip();
-        city = city.strip();
+        firstName = Texts.stripped(firstName);
+        lastName = Texts.stripped(lastName);
+        email = Texts.stripped(email);
+        street = Texts.stripped(street);
+        zip = Texts.stripped(zip);
+        city = Texts.stripped(city);
     }
 }

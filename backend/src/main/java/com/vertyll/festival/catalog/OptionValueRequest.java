@@ -15,12 +15,10 @@ public record OptionValueRequest(
     @NotNull(
         message = MessageKeys.REQUIRED
     ) @Pattern(regexp = ValidationLimits.CODE_PATTERN, message = MessageKeys.CODE_INVALID) String code,
-    @EveryLanguage List<@Valid @NotNull(message = MessageKeys.REQUIRED) LabelTranslation> translations
+    @NotNull(
+        message = MessageKeys.REQUIRED
+    ) @EveryLanguage List<@Valid @NotNull(message = MessageKeys.REQUIRED) LabelTranslation> translations
 ) {
-
-    public OptionValueRequest {
-        translations = List.copyOf(translations);
-    }
 
     public OptionValue toValue() {
         return new OptionValue(code, LocalizedText.of(translations, LabelTranslation::label));

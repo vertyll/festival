@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Size;
 
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.MessageKeys;
+import com.vertyll.festival.common.Texts;
 import com.vertyll.festival.common.Translated;
 import com.vertyll.festival.common.ValidationLimits;
 
@@ -17,6 +18,6 @@ public record LabelTranslation(
 ) implements Translated {
 
     public LabelTranslation {
-        label = label.strip();
+        label = Texts.stripped(label);
     }
 }

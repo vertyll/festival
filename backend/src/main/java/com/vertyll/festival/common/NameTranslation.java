@@ -12,6 +12,6 @@ public record NameTranslation(
 ) implements Translated {
 
     public NameTranslation {
-        name = name.strip();
+        name = Texts.stripped(name);
     }
 }

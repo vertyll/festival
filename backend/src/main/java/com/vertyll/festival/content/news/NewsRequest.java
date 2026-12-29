@@ -13,14 +13,14 @@ import com.vertyll.festival.common.ValidationLimits;
 import com.vertyll.festival.media.MediaUrl;
 
 record NewsRequest(
-    @EveryLanguage List<@Valid @NotNull(message = MessageKeys.REQUIRED) NewsTranslation> translations,
-    @Size(max = ValidationLimits.MAX_IMAGES, message = MessageKeys.TOO_MANY_IMAGES) List<@MediaUrl String> images
+    @NotNull(
+        message = MessageKeys.REQUIRED
+    ) @EveryLanguage List<@Valid @NotNull(message = MessageKeys.REQUIRED) NewsTranslation> translations,
+    @NotNull(message = MessageKeys.REQUIRED) @Size(
+        max = ValidationLimits.MAX_IMAGES,
+        message = MessageKeys.TOO_MANY_IMAGES
+    ) List<@NotNull(message = MessageKeys.REQUIRED) @MediaUrl String> images
 ) {
-
-    NewsRequest {
-        translations = List.copyOf(translations);
-        images = List.copyOf(images);
-    }
 
     LocalizedText name() {
         return LocalizedText.of(translations, NewsTranslation::name);

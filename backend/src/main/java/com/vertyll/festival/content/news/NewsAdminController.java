@@ -5,6 +5,7 @@ import java.net.URI;
 import jakarta.validation.Valid;
 
 import org.bson.types.ObjectId;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,9 +21,14 @@ import org.springframework.web.bind.annotation.RestController;
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.ListResponse;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.headers.Header;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 @RestController
+@Tag(name = "News administration", description = "Writing, changing and removing news")
 @RequestMapping("/admin/news")
 @RequiredArgsConstructor
 class NewsAdminController {
@@ -30,27 +36,40 @@ class NewsAdminController {
     private final NewsService service;
 
     @GetMapping
+    @Operation(summary = "Get the news to change them")
     ListResponse<NewsResponse> list(Language language) {
         return new ListResponse<>(service.findNewest(null, language));
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Get a piece of news to change it")
     NewsFormResponse get(@PathVariable ObjectId id, Language language) {
         return service.findForForm(id, language);
     }
 
     @PostMapping
+    @Operation(summary = "Add a piece of news")
+    @ApiResponse(
+        responseCode = "201",
+        description = "Created",
+        useReturnTypeSchema = true,
+        headers = {
+            @Header(name = HttpHeaders.LOCATION, ref = "#/components/headers/Location")
+        }
+    )
     ResponseEntity<NewsFormResponse> create(@Valid @RequestBody NewsRequest request, Language language) {
         NewsFormResponse created = service.create(request, language);
         return ResponseEntity.created(URI.create("news/" + created.id())).body(created);
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Replace a piece of news")
     NewsFormResponse update(@PathVariable ObjectId id, @Valid @RequestBody NewsRequest request, Language language) {
         return service.update(id, request, language);
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Delete a piece of news")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void delete(@PathVariable ObjectId id) {
         service.delete(id);

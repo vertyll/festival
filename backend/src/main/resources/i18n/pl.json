@@ -176,7 +176,7 @@
   "admin.translations.spreadsheet.rejected": "Nic nie zaimportowano",
   "admin.translations.spreadsheet.rejectedHint": "Popraw plik i zaimportuj go jeszcze raz. Do tego czasu wszystkie teksty zostają bez zmian.",
   "admin.translations.spreadsheet.summary": "Zmienione: {updated, number}, bez zmian: {unchanged, number}.",
-  "admin.translations.status": "Stan",
+  "admin.translations.status": "Status",
   "admin.translations.title": "Tłumaczenia",
   "common.breadcrumb": "Ścieżka do strony",
   "common.close": "Zamknij",

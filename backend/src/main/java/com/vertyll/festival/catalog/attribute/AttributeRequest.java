@@ -16,17 +16,14 @@ import com.vertyll.festival.common.NameTranslation;
 import com.vertyll.festival.common.ValidationLimits;
 
 record AttributeRequest(
-    @EveryLanguage List<@Valid @NotNull(message = MessageKeys.REQUIRED) NameTranslation> translations,
+    @NotNull(
+        message = MessageKeys.REQUIRED
+    ) @EveryLanguage List<@Valid @NotNull(message = MessageKeys.REQUIRED) NameTranslation> translations,
     @NotEmpty(message = MessageKeys.OPTION_VALUES_REQUIRED) @Size(
         max = ValidationLimits.MAX_ATTRIBUTE_VALUES,
         message = MessageKeys.TOO_MANY_ATTRIBUTE_VALUES
     ) List<@Valid @NotNull(message = MessageKeys.REQUIRED) OptionValueRequest> values
 ) {
-
-    AttributeRequest {
-        translations = List.copyOf(translations);
-        values = List.copyOf(values);
-    }
 
     LocalizedText name() {
         return LocalizedText.of(translations, NameTranslation::name);

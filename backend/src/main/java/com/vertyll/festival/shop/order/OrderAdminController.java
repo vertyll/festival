@@ -17,9 +17,12 @@ import com.vertyll.festival.common.ListResponse;
 import com.vertyll.festival.common.PageResponse;
 import com.vertyll.festival.common.paging.PageCursor;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 @RestController
+@Tag(name = "Order administration", description = "Every order of the shop")
 @RequestMapping("/admin/orders")
 @RequiredArgsConstructor
 class OrderAdminController {
@@ -27,6 +30,7 @@ class OrderAdminController {
     private final OrderService service;
 
     @GetMapping
+    @Operation(summary = "Search the orders")
     PageResponse<OrderResponse> search(
         @RequestParam(required = false) @Nullable @Size(max = 100) String q,
         @RequestParam(required = false) @Nullable List<OrderStatus> status,
@@ -39,6 +43,7 @@ class OrderAdminController {
     }
 
     @GetMapping("/statistics")
+    @Operation(summary = "Get the numbers of orders and what they brought in the last days")
     ListResponse<OrderStatisticsResponse> statistics(
         @RequestParam @Size(min = 1, max = 10) List<@Min(1) @Max(366) Integer> days
     ) {

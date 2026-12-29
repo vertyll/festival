@@ -176,7 +176,7 @@
   "admin.translations.spreadsheet.rejected": "Nothing was imported",
   "admin.translations.spreadsheet.rejectedHint": "Correct the file and import it again. Until then every text stays as it was.",
   "admin.translations.spreadsheet.summary": "Changed: {updated, number}, unchanged: {unchanged, number}.",
-  "admin.translations.status": "State",
+  "admin.translations.status": "Status",
   "admin.translations.title": "Translations",
   "common.breadcrumb": "Path to the page",
   "common.close": "Close",

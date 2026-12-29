@@ -19,9 +19,12 @@ import com.vertyll.festival.common.PageResponse;
 import com.vertyll.festival.common.paging.PageCursor;
 import com.vertyll.festival.common.paging.PageRequest;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 @RestController
+@Tag(name = "Products", description = "The products of the shop")
 @RequestMapping("/products")
 @RequiredArgsConstructor
 class ProductPublicController {
@@ -29,6 +32,7 @@ class ProductPublicController {
     private final ProductService service;
 
     @GetMapping
+    @Operation(summary = "Search the products")
     PageResponse<ProductCardResponse> search(
         @RequestParam(required = false) @Nullable @Size(max = 100) String q,
         @RequestParam(required = false) @Nullable @Size(max = 50) List<ObjectId> ids,
@@ -43,6 +47,7 @@ class ProductPublicController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Get a product")
     ProductDetailsResponse details(@PathVariable ObjectId id, Language language) {
         return service.details(id, language);
     }

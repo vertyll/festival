@@ -15,6 +15,7 @@ import com.vertyll.festival.common.EveryLanguage;
 import com.vertyll.festival.common.LocalizedText;
 import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.ObjectReference;
+import com.vertyll.festival.common.Texts;
 import com.vertyll.festival.common.ValidationLimits;
 import com.vertyll.festival.media.MediaUrl;
 
@@ -24,17 +25,18 @@ record ArtistRequest(
     @NotBlank(
         message = MessageKeys.REQUIRED
     ) @Size(max = ValidationLimits.NAME_MAX_LENGTH, message = MessageKeys.TOO_LONG) String name,
-    @EveryLanguage(
+    @NotNull(message = MessageKeys.REQUIRED) @EveryLanguage(
         orNone = true
     ) List<@Valid @NotNull(message = MessageKeys.REQUIRED) DescriptionTranslation> translations,
-    @Size(max = ValidationLimits.MAX_IMAGES, message = MessageKeys.TOO_MANY_IMAGES) List<@MediaUrl String> images,
-    @Valid Concert concert
+    @NotNull(message = MessageKeys.REQUIRED) @Size(
+        max = ValidationLimits.MAX_IMAGES,
+        message = MessageKeys.TOO_MANY_IMAGES
+    ) List<@NotNull(message = MessageKeys.REQUIRED) @MediaUrl String> images,
+    @NotNull(message = MessageKeys.REQUIRED) @Valid Concert concert
 ) {
 
     ArtistRequest {
-        name = name.strip();
-        translations = List.copyOf(translations);
-        images = List.copyOf(images);
+        name = Texts.stripped(name);
     }
 
     @Nullable

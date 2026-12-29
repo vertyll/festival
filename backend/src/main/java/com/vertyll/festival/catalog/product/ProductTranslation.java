@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.MessageKeys;
+import com.vertyll.festival.common.Texts;
 import com.vertyll.festival.common.Translated;
 import com.vertyll.festival.common.ValidationLimits;
 
@@ -20,7 +21,7 @@ record ProductTranslation(
 ) implements Translated {
 
     ProductTranslation {
-        name = name.strip();
+        name = Texts.stripped(name);
         description = description == null || description.isBlank() ? null : description.strip();
     }
 }

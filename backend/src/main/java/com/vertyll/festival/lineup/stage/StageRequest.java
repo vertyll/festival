@@ -10,11 +10,11 @@ import com.vertyll.festival.common.LocalizedText;
 import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.NameTranslation;
 
-record StageRequest(@EveryLanguage List<@Valid @NotNull(message = MessageKeys.REQUIRED) NameTranslation> translations) {
-
-    StageRequest {
-        translations = List.copyOf(translations);
-    }
+record StageRequest(
+    @NotNull(
+        message = MessageKeys.REQUIRED
+    ) @EveryLanguage List<@Valid @NotNull(message = MessageKeys.REQUIRED) NameTranslation> translations
+) {
 
     LocalizedText name() {
         return LocalizedText.of(translations, NameTranslation::name);

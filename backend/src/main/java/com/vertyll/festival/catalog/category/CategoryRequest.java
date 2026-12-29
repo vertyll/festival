@@ -14,13 +14,11 @@ import com.vertyll.festival.common.NameTranslation;
 import com.vertyll.festival.common.ObjectReference;
 
 record CategoryRequest(
-    @EveryLanguage List<@Valid @NotNull(message = MessageKeys.REQUIRED) NameTranslation> translations,
+    @NotNull(
+        message = MessageKeys.REQUIRED
+    ) @EveryLanguage List<@Valid @NotNull(message = MessageKeys.REQUIRED) NameTranslation> translations,
     @Nullable @Valid ObjectReference parent
 ) {
-
-    CategoryRequest {
-        translations = List.copyOf(translations);
-    }
 
     LocalizedText name() {
         return LocalizedText.of(translations, NameTranslation::name);

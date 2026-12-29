@@ -4,6 +4,8 @@ import java.nio.charset.StandardCharsets;
 
 import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -55,6 +57,36 @@ class LineupIT {
             .andExpect(jsonPath("$.concert.stage").isEmpty())
             .andExpect(jsonPath("$.concert.time").value("21:00"));
         mvc.perform(get("/artists/" + artist)).andExpect(status().isOk());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "{\"translations\": []}",
+            "{\"name\": null, \"translations\": [], \"images\": null, \"concert\": null}"
+        }
+    )
+    void aRequiredFieldLeftOutOrNullIsNamed(String body) throws Exception {
+        mvc.perform(asAdmin(post("/admin/artists")).content(body))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors.name.code").value(MessageKeys.REQUIRED))
+            .andExpect(jsonPath("$.errors.images.code").value(MessageKeys.REQUIRED))
+            .andExpect(jsonPath("$.errors.concert.code").value(MessageKeys.REQUIRED));
+    }
+
+    @Test
+    void anOptionalFieldMayBeLeftOutAsItMayBeNull() throws Exception {
+        mvc.perform(
+            asAdmin(post("/admin/artists"))
+                .content("{\"name\": \"Artysta\", \"translations\": [], \"images\": [], \"concert\": {}}")
+        ).andExpect(status().isCreated());
+    }
+
+    @Test
+    void anEmptyEntryOfAListIsRefusedByItsPlace() throws Exception {
+        mvc.perform(asAdmin(post("/admin/stages")).content("{\"translations\": [null]}"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors['translations[0]'].code").value(MessageKeys.REQUIRED));
     }
 
     private String createdId(MockHttpServletRequestBuilder request, String body) {

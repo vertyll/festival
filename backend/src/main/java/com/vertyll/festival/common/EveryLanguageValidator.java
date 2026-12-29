@@ -2,6 +2,7 @@ package com.vertyll.festival.common;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
@@ -19,7 +20,8 @@ final class EveryLanguageValidator implements ConstraintValidator<EveryLanguage,
 
     @Override
     public boolean isValid(@Nullable List<? extends Translated> translations, ConstraintValidatorContext context) {
-        if (translations == null || orNone && translations.isEmpty()) {
+        if (translations == null || translations.stream().anyMatch(Objects::isNull)
+                || orNone && translations.isEmpty()) {
             return true;
         }
         List<Language> languages = Arrays.asList(Language.values());

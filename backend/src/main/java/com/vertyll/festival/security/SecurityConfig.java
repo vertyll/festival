@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.converter.FormHttpMessageConverter;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -79,19 +79,6 @@ class SecurityConfig {
 
     private static final String HOST_PREFIX = "__Host-";
 
-    private static final String[] PUBLIC_READ_ENDPOINTS = {
-        "/me",
-        "/settings",
-        "/products",
-        "/products/*",
-        "/artists",
-        "/artists/*",
-        "/news",
-        "/news/*",
-        "/sponsors",
-        "/translations/*"
-    };
-
     // The one place that assembles the filter chain takes every collaborator a filter in it needs.
     @SuppressWarnings("PMD.ExcessiveParameterList")
     @Bean
@@ -109,15 +96,15 @@ class SecurityConfig {
         ObjectMapper objectMapper
     ) {
         http.authorizeHttpRequests(
-            authorize -> authorize.requestMatchers(HttpMethod.GET, PUBLIC_READ_ENDPOINTS)
+            authorize -> authorize.requestMatchers(HttpMethod.GET, EndpointPermissions.PUBLIC_READ)
                 .permitAll()
-                .requestMatchers("/admin/**")
+                .requestMatchers(EndpointPermissions.ADMIN)
                 .hasRole(Roles.ADMIN)
                 .requestMatchers("/account/**")
                 .authenticated()
                 .requestMatchers(HttpMethod.POST, "/orders")
                 .authenticated()
-                .requestMatchers("/actuator/health", "/actuator/health/**", "/error")
+                .requestMatchers(EndpointPermissions.UNPROTECTED)
                 .permitAll()
                 .anyRequest()
                 .denyAll()
@@ -284,7 +271,7 @@ class SecurityConfig {
      * The token endpoint's client as Spring Security's own default builds it, its form and token-response converters
      * and its OAuth2 error handler, on Keycloak's timed requests.
      */
-    private static RestClient tokenEndpointClient(JdkClientHttpRequestFactory requests) {
+    private static RestClient tokenEndpointClient(ClientHttpRequestFactory requests) {
         OAuth2ErrorResponseErrorHandler oauth2Errors = new OAuth2ErrorResponseErrorHandler();
         return RestClient.builder()
             .requestFactory(requests)

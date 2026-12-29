@@ -13,8 +13,8 @@ import com.vertyll.festival.common.ValidationLimits;
 
 record ShopSettingsRequest(
     @NotNull(message = MessageKeys.SHIPPING_PRICE_INVALID) @Valid ShippingPrice shippingPrice,
-    boolean stockVisible,
-    boolean variantStockVisible
+    @NotNull(message = MessageKeys.REQUIRED) Boolean stockVisible,
+    @NotNull(message = MessageKeys.REQUIRED) Boolean variantStockVisible
 ) {
 
     record ShippingPrice(

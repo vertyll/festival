@@ -7,6 +7,7 @@ import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.CacheControl;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,10 +19,17 @@ import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.NotFoundException;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.headers.Header;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import tools.jackson.databind.ObjectMapper;
 
 @RestController
+@Tag(name = "Translations", description = "The texts of the interface")
 @RequestMapping("/translations")
 @RequiredArgsConstructor
 class TranslationPublicController {
@@ -35,6 +43,31 @@ class TranslationPublicController {
      * @param part the application that asks, which gets its own texts and the shared ones; without it, every text
      */
     @GetMapping("/{language}")
+    @Operation(summary = "Get every text in one language")
+    @ApiResponse(
+        responseCode = "200",
+        description = "The texts of the language.",
+        useReturnTypeSchema = true,
+        headers = {
+            @Header(
+                name = HttpHeaders.ETAG,
+                description = "Changes with the texts.",
+                schema = @Schema(type = "string")
+            ),
+            @Header(
+                name = HttpHeaders.CACHE_CONTROL,
+                description = "Always no-cache: ask each time, with If-None-Match.",
+                schema = @Schema(type = "string")
+            )
+        }
+    )
+    @ApiResponse(
+        responseCode = "304",
+        description = "The texts are as the client has them.",
+        content = {
+            @Content
+        }
+    )
     ResponseEntity<CatalogResponse> catalog(
         @PathVariable String language,
         @RequestParam(required = false) @Nullable CatalogPart part

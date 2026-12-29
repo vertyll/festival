@@ -26,26 +26,19 @@ record PlaceOrderRequest(
 
     static final int MAX_QUANTITY = 99;
 
-    PlaceOrderRequest {
-        items = List.copyOf(items);
-    }
-
     record Item(
         @NotNull(message = MessageKeys.REQUIRED) @Valid ObjectReference product,
-        @Size(
+        @NotNull(message = MessageKeys.REQUIRED) @Size(
             max = ValidationLimits.MAX_PRODUCT_OPTIONS,
             message = MessageKeys.TOO_MANY_PRODUCT_OPTIONS
         ) Map<@Pattern(regexp = ValidationLimits.CODE_PATTERN, message = MessageKeys.CODE_INVALID) String, @NotNull(
             message = MessageKeys.REQUIRED
         ) @Pattern(regexp = ValidationLimits.CODE_PATTERN, message = MessageKeys.CODE_INVALID) String> selectedOptions,
-        @Min(value = 1, message = MessageKeys.QUANTITY_TOO_SMALL) @Max(
+        @NotNull(message = MessageKeys.REQUIRED) @Min(value = 1, message = MessageKeys.QUANTITY_TOO_SMALL) @Max(
             value = MAX_QUANTITY,
             message = MessageKeys.QUANTITY_TOO_LARGE
-        ) int quantity
+        ) Integer quantity
     ) {
 
-        Item {
-            selectedOptions = Map.copyOf(selectedOptions);
-        }
     }
 }

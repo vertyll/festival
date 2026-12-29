@@ -1,6 +1,7 @@
 package com.vertyll.festival.catalog.product;
 
 import java.util.List;
+import java.util.Objects;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
@@ -13,7 +14,8 @@ final class DescribedInEveryLanguageValidator
 
     @Override
     public boolean isValid(@Nullable List<ProductTranslation> translations, ConstraintValidatorContext context) {
-        if (translations == null || translations.stream().allMatch(translation -> translation.description() == null)) {
+        if (translations == null || translations.stream().anyMatch(Objects::isNull)
+                || translations.stream().allMatch(translation -> translation.description() == null)) {
             return true;
         }
         context.disableDefaultConstraintViolation();

@@ -14,6 +14,8 @@ import com.vertyll.festival.common.InvalidRequestException;
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.MessageKeys;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -21,6 +23,7 @@ import lombok.RequiredArgsConstructor;
  * signed-in person in, so they open in the application's language however the person reaches them.
  */
 @RestController
+@Tag(name = "Account language", description = "The language of the pages of the sign-in")
 @RequestMapping("/account/language")
 @RequiredArgsConstructor
 class AccountLanguageController {
@@ -28,6 +31,7 @@ class AccountLanguageController {
     private final KeycloakAccount account;
 
     @PutMapping
+    @Operation(summary = "Keep the language of the pages of the sign-in")
     LanguageResponse keepLanguage(Authentication authentication, @Valid @RequestBody LanguageRequest request) {
         if (!(authentication.getCredentials() instanceof Jwt accessToken)) {
             throw new IllegalStateException("An API request is authorized by an access token");

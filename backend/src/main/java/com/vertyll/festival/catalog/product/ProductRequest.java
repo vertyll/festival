@@ -28,13 +28,18 @@ import com.vertyll.festival.media.MediaUrl;
 import com.vertyll.festival.settings.ShopCurrency;
 
 record ProductRequest(
-    @EveryLanguage @DescribedInEveryLanguage List<@Valid @NotNull(
+    @NotNull(
+        message = MessageKeys.REQUIRED
+    ) @EveryLanguage @DescribedInEveryLanguage List<@Valid @NotNull(
         message = MessageKeys.REQUIRED
     ) ProductTranslation> translations,
     @NotNull(message = MessageKeys.PRICE_INVALID) @Valid Price price,
     @Nullable @Valid ObjectReference category,
-    @Size(max = ValidationLimits.MAX_IMAGES, message = MessageKeys.TOO_MANY_IMAGES) List<@MediaUrl String> images,
-    @Size(
+    @NotNull(message = MessageKeys.REQUIRED) @Size(
+        max = ValidationLimits.MAX_IMAGES,
+        message = MessageKeys.TOO_MANY_IMAGES
+    ) List<@NotNull(message = MessageKeys.REQUIRED) @MediaUrl String> images,
+    @NotNull(message = MessageKeys.REQUIRED) @Size(
         max = ValidationLimits.MAX_PRODUCT_OPTIONS,
         message = MessageKeys.TOO_MANY_PRODUCT_OPTIONS
     ) List<@Valid @NotNull(message = MessageKeys.REQUIRED) Option> options,
@@ -43,13 +48,6 @@ record ProductRequest(
         message = MessageKeys.PRODUCT_TOO_MANY_VARIANTS
     ) List<@Valid @NotNull(message = MessageKeys.REQUIRED) Variant> variants
 ) {
-
-    ProductRequest {
-        translations = List.copyOf(translations);
-        images = List.copyOf(images);
-        options = List.copyOf(options);
-        variants = List.copyOf(variants);
-    }
 
     LocalizedText name() {
         return LocalizedText.of(translations, ProductTranslation::name);
@@ -86,17 +84,14 @@ record ProductRequest(
         @NotNull(
             message = MessageKeys.REQUIRED
         ) @Pattern(regexp = ValidationLimits.CODE_PATTERN, message = MessageKeys.CODE_INVALID) String code,
-        @EveryLanguage List<@Valid @NotNull(message = MessageKeys.REQUIRED) NameTranslation> translations,
+        @NotNull(
+            message = MessageKeys.REQUIRED
+        ) @EveryLanguage List<@Valid @NotNull(message = MessageKeys.REQUIRED) NameTranslation> translations,
         @NotEmpty(message = MessageKeys.OPTION_VALUES_REQUIRED) @Size(
             max = ValidationLimits.MAX_OPTION_VALUES,
             message = MessageKeys.TOO_MANY_OPTION_VALUES
         ) List<@Valid @NotNull(message = MessageKeys.REQUIRED) OptionValueRequest> values
     ) {
-
-        Option {
-            translations = List.copyOf(translations);
-            values = List.copyOf(values);
-        }
 
         ProductOption toOption() {
             return new ProductOption(
@@ -108,20 +103,16 @@ record ProductRequest(
     }
 
     record Variant(
-        @Size(
+        @NotNull(message = MessageKeys.REQUIRED) @Size(
             max = ValidationLimits.MAX_PRODUCT_OPTIONS,
             message = MessageKeys.TOO_MANY_PRODUCT_OPTIONS
         ) List<@NotNull(
             message = MessageKeys.REQUIRED
         ) @Pattern(regexp = ValidationLimits.CODE_PATTERN, message = MessageKeys.CODE_INVALID) String> valueCodes,
-        @PositiveOrZero(
+        @NotNull(message = MessageKeys.REQUIRED) @PositiveOrZero(
             message = MessageKeys.STOCK_INVALID
-        ) @Max(value = ValidationLimits.MAX_STOCK, message = MessageKeys.TOO_LARGE) int stock
+        ) @Max(value = ValidationLimits.MAX_STOCK, message = MessageKeys.TOO_LARGE) Integer stock
     ) {
-
-        Variant {
-            valueCodes = List.copyOf(valueCodes);
-        }
 
         ProductVariant toVariant() {
             return new ProductVariant(valueCodes, stock);

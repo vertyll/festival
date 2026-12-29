@@ -9,6 +9,7 @@ import jakarta.validation.constraints.Size;
 
 import org.bson.types.ObjectId;
 import org.jspecify.annotations.Nullable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,9 +28,14 @@ import com.vertyll.festival.common.PageResponse;
 import com.vertyll.festival.common.paging.PageCursor;
 import com.vertyll.festival.common.paging.PageRequest;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.headers.Header;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 @RestController
+@Tag(name = "Product administration", description = "Adding, changing and removing products")
 @RequestMapping("/admin/products")
 @RequiredArgsConstructor
 class ProductAdminController {
@@ -37,6 +43,7 @@ class ProductAdminController {
     private final ProductService service;
 
     @GetMapping
+    @Operation(summary = "Search the products to change them")
     PageResponse<ProductAdminResponse> search(
         @RequestParam(required = false) @Nullable @Size(max = 100) String q,
         @RequestParam(required = false) @Nullable PageCursor cursor,
@@ -48,17 +55,28 @@ class ProductAdminController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Get a product to change it")
     ProductFormResponse get(@PathVariable ObjectId id, Language language) {
         return service.findForForm(id, language);
     }
 
     @PostMapping
+    @Operation(summary = "Add a product")
+    @ApiResponse(
+        responseCode = "201",
+        description = "Created",
+        useReturnTypeSchema = true,
+        headers = {
+            @Header(name = HttpHeaders.LOCATION, ref = "#/components/headers/Location")
+        }
+    )
     ResponseEntity<ProductFormResponse> create(@Valid @RequestBody ProductRequest request, Language language) {
         ProductFormResponse created = service.create(request, language);
         return ResponseEntity.created(URI.create("products/" + created.id())).body(created);
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Replace a product")
     ProductFormResponse update(
         @PathVariable ObjectId id,
         @Valid @RequestBody ProductRequest request,
@@ -68,6 +86,7 @@ class ProductAdminController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Delete a product")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void delete(@PathVariable ObjectId id) {
         service.delete(id);

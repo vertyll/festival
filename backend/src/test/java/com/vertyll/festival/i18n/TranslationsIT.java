@@ -89,7 +89,7 @@ class TranslationsIT {
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errors.text.code").value(MessageKeys.ICU_INVALID));
 
-        mvc.perform(update(REQUIRED_PATH, "en", "Required"))
+        mvc.perform(update(REQUIRED_PATH, "en", " Required "))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.translations[0].customized").value(false))
             .andExpect(jsonPath("$.translations[1].language").value("en"))
