@@ -21,3 +21,10 @@ ngx-translate. The shared code reads the problem out of a failed call: its `{ co
 problem document becomes `errors.status.{status}`. The same catalog holds every label of both applications, so a new
 error or a new label is a new key, never a sentence in the code: [Translation
 catalog](../../backend/docs/mechanisms/translation-catalog.md).
+
+## The id of a request
+
+Every response, a refusal included, returns the id its request was followed by in `X-Flow-ID`, and every line logged for
+the request has it, so whoever reports a fault can say which request it was. The id is the one the caller sent, if it is
+1 to 128 letters, digits and `/`, `+`, `_`, `-` or `=`, and a new UUID otherwise. `FlowIdFilter` takes it before
+every other filter, and `logging.pattern.correlation` prints it before the name of the logger.
