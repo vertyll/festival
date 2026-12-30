@@ -41,12 +41,15 @@ endpoint is closed until it is listed there.
 - A field the API does not know is refused with `400` rather than passed over
   (`spring.jackson.deserialization.fail-on-unknown-properties`), so a misspelled name is found at once.
 - An identifier is a string in JSON; a path whose identifier is none answers `404`.
-- What `POST` creates is named in `Location`, relative to the request, so the prefix the proxy removed stays right.
-- A list that can grow comes by pages of `?limit=` entries, up to 100, with how many there are in all in `total` and the
+- What `POST` creates is named in `Location` by its whole address, which begins with the public one
+  of the configuration: neither the prefix the proxy removed nor the `Host` header decides it.
+- A list that can grow comes by pages of `?limit=` entries, up to 100, with the
   whole addresses of the pages one can go to: `self`, `first`, `prev`, `next` and `last`. `prev` is left out on the
   first page and `next` on the last. The addresses begin with that of the panel for the lists under `/admin`, and with
   that of the page for the others. `?q=` searches a list, and the products take `?sort=-created_at` or `?sort=price`,
   `-` for descending.
+- `Prefer: return=total-count` (RFC 7240) asks how many entries the list has, and the page then has it in `total`.
+  Counting reads the whole list, so it is done only for who shows the number.
 - An amount of money is `{ "amount": 49.99, "currency": "PLN" }`. A delivery address has `first_name`, `last_name`,
   `email`, `street`, `zip`, `city` and `country_code`, a two-letter code of ISO 3166-1.
 - A page starts from a cursor, the `?cursor=` in those addresses, rather than from a number of entries to skip, so

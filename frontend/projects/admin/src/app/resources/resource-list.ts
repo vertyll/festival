@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ListOf } from '@festival/shared/api/entries-of';
-import { PageOf } from '@festival/shared/api/page-of';
+import { CountedPageOf, WITH_TOTAL } from '@festival/shared/api/page-of';
 import { ErrorMessages } from '@festival/shared/errors/error-messages';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
@@ -89,13 +89,13 @@ export class ResourceList<T extends Resource> {
   protected readonly find = querySignal('find', { replaceUrl: true });
   protected readonly paging = cursorQuery(() => this.page());
 
-  protected readonly items = translatedResource<ListOf<T> | PageOf<T>>(() => {
+  protected readonly items = translatedResource<ListOf<T> | CountedPageOf<T>>(() => {
     const url = urlOf(this.kind());
     if (!this.paged()) {
       return url;
     }
     const term = this.find().trim();
-    return { url, params: { ...this.paging.params(), ...(term && { q: term }) } };
+    return { url, headers: WITH_TOTAL, params: { ...this.paging.params(), ...(term && { q: term }) } };
   });
   private readonly list = latest(this.items);
 

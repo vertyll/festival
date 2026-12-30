@@ -4,7 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { API } from '@festival/shared/api/api';
 import { entriesOf } from '@festival/shared/api/entries-of';
 import { Order } from '@festival/shared/api/order';
-import { PageOf } from '@festival/shared/api/page-of';
+import { CountedPageOf, WITH_TOTAL } from '@festival/shared/api/page-of';
 import { ProductCard } from '@festival/shared/api/product';
 import { ErrorMessages } from '@festival/shared/errors/error-messages';
 import { Failure } from '@festival/shared/forms/failure';
@@ -70,9 +70,9 @@ export class AccountPage {
     () => this.placed(),
     () => ORDERS_ON_PAGE,
   );
-  protected readonly orders = translatedResource<PageOf<Order>>(() => {
+  protected readonly orders = translatedResource<CountedPageOf<Order>>(() => {
     const url = this.ofAccount('orders');
-    return url === undefined ? undefined : { url, params: this.paging.params() };
+    return url === undefined ? undefined : { url, headers: WITH_TOTAL, params: this.paging.params() };
   });
   protected readonly products = translatedResource<ProductCard[]>(() => this.ofAccount('wishlist'), {
     parse: entriesOf,

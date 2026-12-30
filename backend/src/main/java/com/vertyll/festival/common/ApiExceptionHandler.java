@@ -32,8 +32,6 @@ import lombok.extern.slf4j.Slf4j;
 @RestControllerAdvice
 class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
-    static final String CODE_PROPERTY = "code";
-    static final String ARGS_PROPERTY = "args";
     static final String ERRORS_PROPERTY = "errors";
 
     private static final Pattern WORD_START = Pattern.compile("(?<=[a-z0-9])(?=[A-Z])");
@@ -43,13 +41,13 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     ProblemDetail handleApiException(ApiException exception, Language language) {
-        return problem(exception.status(), exception.messageKey(), inLanguage(exception.messageArgs(), language));
+        return Problems.of(exception.status(), exception.messageKey(), inLanguage(exception.messageArgs(), language));
     }
 
     @ExceptionHandler(DuplicateKeyException.class)
     ProblemDetail handleDuplicateKey(DuplicateKeyException exception) {
         log.debug("Unique index violation in MongoDB", exception);
-        return problem(HttpStatus.CONFLICT, MessageKeys.DUPLICATE_ENTRY, Map.of());
+        return Problems.of(HttpStatus.CONFLICT, MessageKeys.DUPLICATE_ENTRY, Map.of());
     }
 
     @Override
@@ -70,7 +68,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                     LinkedHashMap::new
                 )
             );
-        ProblemDetail problem = problem(status, MessageKeys.INVALID_FORM, Map.of());
+        ProblemDetail problem = Problems.of(status, MessageKeys.INVALID_FORM, Map.of());
         problem.setProperty(ERRORS_PROPERTY, errors);
         return handleExceptionInternal(exception, problem, headers, status, request);
     }
@@ -99,8 +97,8 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     ) {
         if (body instanceof ProblemDetail problem && !hasCode(problem)) {
             problem.setDetail(null);
-            problem.setProperty(CODE_PROPERTY, MessageKeys.HTTP_STATUS_PREFIX + statusCode.value());
-            problem.setProperty(ARGS_PROPERTY, Map.of());
+            problem.setProperty(Problems.CODE, MessageKeys.HTTP_STATUS_PREFIX + statusCode.value());
+            problem.setProperty(Problems.ARGS, Map.of());
         }
         return super.handleExceptionInternal(exception, body, headers, statusCode, request);
     }
@@ -117,13 +115,6 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             );
     }
 
-    private static ProblemDetail problem(HttpStatusCode status, String code, Map<String, Object> args) {
-        ProblemDetail problem = ProblemDetail.forStatus(status);
-        problem.setProperty(CODE_PROPERTY, code);
-        problem.setProperty(ARGS_PROPERTY, args);
-        return problem;
-    }
-
     /** The name of a field as the API writes it, such as {@code shipping.street_address}. */
     private static String nameInJson(String field) {
         return WORD_START.matcher(field).replaceAll("_").toLowerCase(Locale.ROOT);
@@ -131,7 +122,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static boolean hasCode(ProblemDetail problem) {
         Map<String, Object> properties = problem.getProperties();
-        return properties != null && properties.containsKey(CODE_PROPERTY);
+        return properties != null && properties.containsKey(Problems.CODE);
     }
 
     private static FieldMessage fieldMessage(FieldError error) {

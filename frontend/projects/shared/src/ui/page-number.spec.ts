@@ -1,13 +1,13 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { PageOf } from '../api/page-of';
+import { CountedPageOf } from '../api/page-of';
 import { cursorPages } from './page-number';
 
 const LIMIT = 10;
 const LIST = 'https://app.example/api/people?limit=10';
 
-function pageOf(links: { prev?: string; next?: string }, items = [1]): PageOf<number> {
+function pageOf(links: { prev?: string; next?: string }, items = [1]): CountedPageOf<number> {
   const link = (cursor?: string): string | undefined => cursor && `${LIST}&cursor=${cursor}`;
   return {
     items,
@@ -21,7 +21,7 @@ function pageOf(links: { prev?: string; next?: string }, items = [1]): PageOf<nu
 }
 
 describe('the page of a list the back end gives by pages', () => {
-  const shown = signal<PageOf<number> | undefined>(undefined);
+  const shown = signal<CountedPageOf<number> | undefined>(undefined);
   let pages: ReturnType<typeof cursorPages>;
 
   beforeEach(() => {

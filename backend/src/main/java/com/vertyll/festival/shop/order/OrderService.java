@@ -36,7 +36,6 @@ import com.vertyll.festival.common.Money;
 import com.vertyll.festival.common.MongoQueries;
 import com.vertyll.festival.common.SearchPatterns;
 import com.vertyll.festival.common.paging.CursorPage;
-import com.vertyll.festival.common.paging.PageCursor;
 import com.vertyll.festival.common.paging.PageRequest;
 import com.vertyll.festival.settings.ShopProperties;
 import com.vertyll.festival.settings.ShopSettingsService;
@@ -56,7 +55,7 @@ class OrderService {
     private static final String STATUS = "status";
 
     /** The identifier settles orders of one moment, so that none is on two pages. */
-    private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, CREATED_AT, "id");
+    static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, CREATED_AT, "id");
 
     private final OrderRepository repository;
     private final MongoTemplate mongo;
@@ -140,20 +139,14 @@ class OrderService {
         }
     }
 
-    CursorPage<OrderResponse> findByCustomer(
-        String customerId,
-        @Nullable PageCursor cursor,
-        int limit,
-        Language language
-    ) {
+    CursorPage<OrderResponse> findByCustomer(String customerId, PageRequest page, Language language) {
         Query query = query(where("customerId").is(customerId));
-        return MongoQueries.page(mongo, query, PageRequest.of(cursor, limit, NEWEST_FIRST), OrderDocument.class)
+        return MongoQueries.page(mongo, query, page, OrderDocument.class)
             .map(order -> mapper.toResponse(order, language));
     }
 
-    CursorPage<OrderResponse> search(OrderSearch search, @Nullable PageCursor cursor, int limit, Language language) {
-        return MongoQueries
-            .page(mongo, toQuery(search), PageRequest.of(cursor, limit, NEWEST_FIRST), OrderDocument.class)
+    CursorPage<OrderResponse> search(OrderSearch search, PageRequest page, Language language) {
+        return MongoQueries.page(mongo, toQuery(search), page, OrderDocument.class)
             .map(order -> mapper.toResponse(order, language));
     }
 

@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Size;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -16,6 +17,8 @@ import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.ListResponse;
 import com.vertyll.festival.common.PageResponse;
 import com.vertyll.festival.common.paging.PageCursor;
+import com.vertyll.festival.common.paging.PageRequest;
+import com.vertyll.festival.common.paging.TotalCount;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,10 +39,12 @@ class OrderAdminController {
         @RequestParam(required = false) @Nullable List<OrderStatus> status,
         @RequestParam(required = false) @Nullable PageCursor cursor,
         @RequestParam(defaultValue = PageResponse.DEFAULT_LIMIT) @Min(1) @Max(PageResponse.MAX_LIMIT) int limit,
+        @RequestHeader(name = TotalCount.PREFER, required = false) @Nullable String prefer,
         Language language
     ) {
         OrderSearch search = new OrderSearch(q, status == null ? List.of() : status);
-        return PageResponse.of(service.search(search, cursor, limit, language));
+        PageRequest page = PageRequest.of(cursor, limit, TotalCount.isAskedForBy(prefer), OrderService.NEWEST_FIRST);
+        return PageResponse.of(service.search(search, page, language));
     }
 
     @GetMapping("/statistics")

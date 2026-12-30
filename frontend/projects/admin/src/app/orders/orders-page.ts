@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { API } from '@festival/shared/api/api';
 import { Order, ORDER_STATUSES, OrderStatus } from '@festival/shared/api/order';
-import { PageOf } from '@festival/shared/api/page-of';
+import { CountedPageOf, WITH_TOTAL } from '@festival/shared/api/page-of';
 import { CountryPipe, DateTextPipe, PricePipe, SelectionPipe } from '@festival/shared/i18n/formats';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
@@ -78,8 +78,9 @@ export class OrdersPage {
     })),
   );
 
-  protected readonly orders = translatedResource<PageOf<Order>>(() => ({
+  protected readonly orders = translatedResource<CountedPageOf<Order>>(() => ({
     url: `${API}/admin/orders`,
+    headers: WITH_TOTAL,
     params: {
       ...this.paging.params(),
       ...(this.find().trim() && { q: this.find().trim() }),

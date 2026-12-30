@@ -1,7 +1,5 @@
 package com.vertyll.festival.lineup.stage;
 
-import java.net.URI;
-
 import jakarta.validation.Valid;
 
 import org.bson.types.ObjectId;
@@ -20,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.ListResponse;
+import com.vertyll.festival.common.paging.RequestAddress;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.headers.Header;
@@ -34,6 +33,7 @@ import lombok.RequiredArgsConstructor;
 class StageAdminController {
 
     private final StageService service;
+    private final RequestAddress address;
 
     @GetMapping
     @Operation(summary = "Get the stages to change them")
@@ -59,7 +59,7 @@ class StageAdminController {
     )
     ResponseEntity<StageFormResponse> create(@Valid @RequestBody StageRequest request, Language language) {
         StageFormResponse created = service.create(request, language);
-        return ResponseEntity.created(URI.create("stages/" + created.id())).body(created);
+        return ResponseEntity.created(address.of(created.id())).body(created);
     }
 
     @PutMapping("/{id}")

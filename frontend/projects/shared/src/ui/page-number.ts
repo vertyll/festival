@@ -1,6 +1,6 @@
 import { computed, effect, linkedSignal, Signal, untracked } from '@angular/core';
 import { querySignal } from '@vertyll/ui/router';
-import { PageOf } from '../api/page-of';
+import { CountedPageOf } from '../api/page-of';
 
 export interface PageNumber {
   /** The page shown, from 1. */
@@ -31,14 +31,14 @@ export interface CursorPages extends PageNumber {
  * @param shown - the page that is loaded, whose links lead to the others; none of a list that comes whole
  * @param limit - how many entries a page has
  */
-export function cursorPages(shown: () => PageOf<unknown> | undefined, limit: () => number): CursorPages {
+export function cursorPages(shown: () => CountedPageOf<unknown> | undefined, limit: () => number): CursorPages {
   const { page: number, set: setNumber } = pageNumber();
   const cursor = querySignal('cursor');
   const count = computed(() => Math.ceil((shown()?.total ?? 0) / limit()));
   const last = computed(() => Math.max(1, count()));
   // The number belongs to the links: while another page loads, both stay those of the page shown, and lead from it. The
   // list may have changed since the number was counted, but its first and its last page are known by having no link.
-  const numberOfShown = linkedSignal<PageOf<unknown> | undefined, number | undefined>({
+  const numberOfShown = linkedSignal<CountedPageOf<unknown> | undefined, number | undefined>({
     source: shown,
     computation: links => {
       if (!links) {
@@ -58,7 +58,7 @@ export function cursorPages(shown: () => PageOf<unknown> | undefined, limit: () 
     cursor.set(link ? cursorOf(link) : '');
     setNumber(to);
   };
-  const leaveEmptyPage = (links: PageOf<unknown> | undefined): void => {
+  const leaveEmptyPage = (links: CountedPageOf<unknown> | undefined): void => {
     if (links?.items.length === 0 && links.prev) {
       go(last(), links.prev);
     }

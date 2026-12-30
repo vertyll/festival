@@ -22,10 +22,12 @@ import com.jayway.jsonpath.JsonPath;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -117,7 +119,9 @@ class CatalogIT {
             .headers()
             .hasHeaderSatisfying(
                 HttpHeaders.LOCATION,
-                location -> assertThat(location).first().asString().startsWith("products/")
+                location -> assertThat(location).first()
+                    .asString()
+                    .startsWith("http://127.0.0.1:3001/api/admin/products/")
             );
         String body = new String(result.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8);
         String id = JsonPath.read(body, "$.id");
@@ -179,7 +183,9 @@ class CatalogIT {
             .headers()
             .hasHeaderSatisfying(
                 HttpHeaders.LOCATION,
-                location -> assertThat(location).first().asString().startsWith("attributes/")
+                location -> assertThat(location).first()
+                    .asString()
+                    .startsWith("http://127.0.0.1:3001/api/admin/attributes/")
             );
         String body = new String(result.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8);
         String id = JsonPath.read(body, "$.id");
@@ -369,16 +375,18 @@ class CatalogIT {
                     """.formatted(name, name));
         }
 
-        String first = mvc.perform(get("/products?q=strona&limit=2"))
+        String first = mvc.perform(get("/products?q=strona&limit=2").header("Prefer", "return=total-count"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.items[*].name").value(contains("Strona C", "Strona B")))
             .andExpect(jsonPath("$.total").value(3))
+            .andExpect(header().stringValues("Vary", hasItem("Prefer")))
             .andExpect(jsonPath("$.prev").doesNotExist())
             .andReturn()
             .getResponse()
             .getContentAsString();
         mvc.perform(get(follow(first, "$.next", "http://localhost:3000/api")))
             .andExpect(jsonPath("$.items[*].name").value(contains("Strona A")))
+            .andExpect(jsonPath("$.total").doesNotExist())
             .andExpect(jsonPath("$.next").doesNotExist());
         // The products cost the same, so their order rests on the identifier.
         String cheapest = mvc.perform(get("/products?q=strona&limit=2&sort=price"))

@@ -5,12 +5,14 @@ What the back-end answers when it refuses a request, and how the front-end turns
 The back-end never sends a sentence a person reads. Every refusal is an RFC 9457 problem document
 (`application/problem+json`, `common/ApiExceptionHandler`):
 
-| Field    | Holds                                                                                          |
-|----------|------------------------------------------------------------------------------------------------|
-| `status` | the HTTP status                                                                                |
-| `code`   | a key of the translation catalog; a refusal Spring raises itself gets `errors.status.{status}` |
-| `args`   | the ICU arguments for that key                                                                 |
-| `errors` | in a validation error, one `{ code, args }` per invalid field                                  |
+| Field    | Holds                                                                                                                              |
+|----------|------------------------------------------------------------------------------------------------------------------------------------|
+| `type`   | the address of what the kind of problem means, in [Problems](../problems.md); `about:blank`, or none, where the status says it all |
+| `title`  | the name of that kind, or of the status                                                                                            |
+| `status` | the HTTP status                                                                                                                    |
+| `code`   | a key of the translation catalog; a refusal Spring raises itself gets `errors.status.{status}`                                     |
+| `args`   | the ICU arguments for that key                                                                                                     |
+| `errors` | in a validation error, one `{ code, args }` per invalid field                                                                      |
 
 The catalog is the back-end's: it ships in `backend/src/main/resources/i18n` (`pl.json`, `en.json`, ICU
 MessageFormat), an admin can override any message, and `GET /translations/{language}` serves it.

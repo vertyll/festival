@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { API } from '@festival/shared/api/api';
-import { PageOf } from '@festival/shared/api/page-of';
+import { CountedPageOf, WITH_TOTAL } from '@festival/shared/api/page-of';
 import { ProductCard } from '@festival/shared/api/product';
 import { translatedResource } from '@festival/shared/i18n/translated-resource';
 import { latest } from '@festival/shared/ui/latest';
@@ -44,8 +44,9 @@ export class ProductsPage {
     () => this.page(),
     () => PAGE_SIZE,
   );
-  protected readonly source = translatedResource<PageOf<ProductCard>>(() => ({
+  protected readonly source = translatedResource<CountedPageOf<ProductCard>>(() => ({
     url: `${API}/products`,
+    headers: WITH_TOTAL,
     params: this.paging.params(),
   }));
   protected readonly page = latest(this.source);

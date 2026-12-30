@@ -1,5 +1,5 @@
 import { WritableSignal } from '@angular/core';
-import { PageOf } from '@festival/shared/api/page-of';
+import { CountedPageOf } from '@festival/shared/api/page-of';
 import { CursorPages, cursorPages, PageNumber, pageNumber } from '@festival/shared/ui/page-number';
 import { storedSignal } from '@vertyll/ui/utilities';
 
@@ -21,7 +21,7 @@ export function pageQuery(): PageQuery {
  *
  * @param shown - the page that is loaded, whose links lead to the others; none of a list that comes whole
  */
-export function cursorQuery(shown: () => PageOf<unknown> | undefined): CursorPages & PageQuery {
+export function cursorQuery(shown: () => CountedPageOf<unknown> | undefined): CursorPages & PageQuery {
   const size = pageSize();
   return { ...cursorPages(shown, size), size };
 }

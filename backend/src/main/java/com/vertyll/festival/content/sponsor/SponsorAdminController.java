@@ -1,7 +1,5 @@
 package com.vertyll.festival.content.sponsor;
 
-import java.net.URI;
-
 import jakarta.validation.Valid;
 
 import org.bson.types.ObjectId;
@@ -19,6 +17,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.vertyll.festival.common.ListResponse;
+import com.vertyll.festival.common.paging.RequestAddress;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.headers.Header;
@@ -33,6 +32,7 @@ import lombok.RequiredArgsConstructor;
 class SponsorAdminController {
 
     private final SponsorService service;
+    private final RequestAddress address;
 
     @GetMapping
     @Operation(summary = "Get the sponsors to change them")
@@ -58,7 +58,7 @@ class SponsorAdminController {
     )
     ResponseEntity<SponsorResponse> create(@Valid @RequestBody SponsorRequest request) {
         SponsorResponse created = service.create(request);
-        return ResponseEntity.created(URI.create("sponsors/" + created.id())).body(created);
+        return ResponseEntity.created(address.of(created.id())).body(created);
     }
 
     @PutMapping("/{id}")

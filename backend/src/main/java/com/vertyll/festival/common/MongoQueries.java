@@ -18,11 +18,11 @@ public final class MongoQueries {
         return limit == null ? query : query.limit(limit);
     }
 
-    /** One page of what the query finds, in the order of the page, and how much it finds in all. */
+    /** One page of what the query finds, in the order of the page. */
     public static <T> CursorPage<T> page(MongoOperations mongo, Query query, PageRequest page, Class<T> type) {
         return CursorPage.<T>read(
             page,
-            mongo.count(query, type),
+            () -> mongo.count(query, type),
             (from, limit) -> mongo.scroll(Query.of(query).with(page.sort()).with(from).limit(limit), type)
         );
     }

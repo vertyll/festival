@@ -10,6 +10,7 @@ import org.bson.types.ObjectId;
 import org.jspecify.annotations.Nullable;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -18,6 +19,7 @@ import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.PageResponse;
 import com.vertyll.festival.common.paging.PageCursor;
 import com.vertyll.festival.common.paging.PageRequest;
+import com.vertyll.festival.common.paging.TotalCount;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -39,11 +41,12 @@ class ProductPublicController {
         @RequestParam(defaultValue = ProductSort.NEWEST_FIRST) String sort,
         @RequestParam(required = false) @Nullable PageCursor cursor,
         @RequestParam(defaultValue = PageResponse.DEFAULT_LIMIT) @Min(1) @Max(PageResponse.MAX_LIMIT) int limit,
+        @RequestHeader(name = TotalCount.PREFER, required = false) @Nullable String prefer,
         Language language
     ) {
         ProductSearch search = new ProductSearch(q, ids == null ? List.of() : ids);
-        return PageResponse
-            .of(service.searchCards(search, PageRequest.of(cursor, limit, ProductSort.parse(sort)), language));
+        PageRequest page = PageRequest.of(cursor, limit, TotalCount.isAskedForBy(prefer), ProductSort.parse(sort));
+        return PageResponse.of(service.searchCards(search, page, language));
     }
 
     @GetMapping("/{id}")

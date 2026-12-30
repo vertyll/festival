@@ -19,6 +19,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.PageResponse;
 import com.vertyll.festival.common.paging.PageCursor;
+import com.vertyll.festival.common.paging.PageRequest;
+import com.vertyll.festival.common.paging.TotalCount;
 import com.vertyll.festival.security.UserIdentity;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -54,9 +56,11 @@ class CustomerOrderController {
     PageResponse<OrderResponse> myOrders(
         @RequestParam(required = false) @Nullable PageCursor cursor,
         @RequestParam(defaultValue = PageResponse.DEFAULT_LIMIT) @Min(1) @Max(PageResponse.MAX_LIMIT) int limit,
+        @RequestHeader(name = TotalCount.PREFER, required = false) @Nullable String prefer,
         UserIdentity user,
         Language language
     ) {
-        return PageResponse.of(service.findByCustomer(user.id(), cursor, limit, language));
+        PageRequest page = PageRequest.of(cursor, limit, TotalCount.isAskedForBy(prefer), OrderService.NEWEST_FIRST);
+        return PageResponse.of(service.findByCustomer(user.id(), page, language));
     }
 }

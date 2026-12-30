@@ -45,7 +45,7 @@ class OrderListIT {
 
     @Test
     void thePanelReadsOrdersByPagesFromTheNewest() throws Exception {
-        String first = mvc.perform(get("/admin/orders?limit=3").with(admin()))
+        String first = mvc.perform(get("/admin/orders?limit=3").header("Prefer", "return=total-count").with(admin()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.items[*].shipping.first_name").value(contains("Anna", "Jan", "Janina")))
             .andExpect(jsonPath("$.total").value(4))

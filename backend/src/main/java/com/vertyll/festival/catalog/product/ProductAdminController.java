@@ -1,7 +1,5 @@
 package com.vertyll.festival.catalog.product;
 
-import java.net.URI;
-
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -18,6 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -27,6 +26,8 @@ import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.PageResponse;
 import com.vertyll.festival.common.paging.PageCursor;
 import com.vertyll.festival.common.paging.PageRequest;
+import com.vertyll.festival.common.paging.RequestAddress;
+import com.vertyll.festival.common.paging.TotalCount;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.headers.Header;
@@ -41,6 +42,7 @@ import lombok.RequiredArgsConstructor;
 class ProductAdminController {
 
     private final ProductService service;
+    private final RequestAddress address;
 
     @GetMapping
     @Operation(summary = "Search the products to change them")
@@ -48,9 +50,11 @@ class ProductAdminController {
         @RequestParam(required = false) @Nullable @Size(max = 100) String q,
         @RequestParam(required = false) @Nullable PageCursor cursor,
         @RequestParam(defaultValue = PageResponse.DEFAULT_LIMIT) @Min(1) @Max(PageResponse.MAX_LIMIT) int limit,
+        @RequestHeader(name = TotalCount.PREFER, required = false) @Nullable String prefer,
         Language language
     ) {
-        PageRequest page = PageRequest.of(cursor, limit, ProductSort.parse(ProductSort.NEWEST_FIRST));
+        PageRequest page = PageRequest
+            .of(cursor, limit, TotalCount.isAskedForBy(prefer), ProductSort.parse(ProductSort.NEWEST_FIRST));
         return PageResponse.of(service.searchForAdmin(q, page, language));
     }
 
@@ -72,7 +76,7 @@ class ProductAdminController {
     )
     ResponseEntity<ProductFormResponse> create(@Valid @RequestBody ProductRequest request, Language language) {
         ProductFormResponse created = service.create(request, language);
-        return ResponseEntity.created(URI.create("products/" + created.id())).body(created);
+        return ResponseEntity.created(address.of(created.id())).body(created);
     }
 
     @PutMapping("/{id}")
