@@ -48,7 +48,8 @@ endpoint is closed until it is listed there.
   first page and `next` on the last. The addresses begin with that of the panel for the lists under `/admin`, and with
   that of the page for the others. `?q=` searches a list, and the products take `?sort=-created_at` or `?sort=price`,
   `-` for descending.
-- `Prefer: return=total-count` (RFC 7240) asks how many entries the list has, and the page then has it in `total`.
+- `Prefer: return=total-count` (RFC 7240) asks how many entries the list has, and the page then has it in `total`
+  and says `Preference-Applied: return=total-count`.
   Counting reads the whole list, so it is done only for who shows the number.
 - An amount of money is `{ "amount": 49.99, "currency": "PLN" }`. A delivery address has `first_name`, `last_name`,
   `email`, `street`, `zip`, `city` and `country_code`, a two-letter code of ISO 3166-1.

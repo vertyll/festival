@@ -13,9 +13,9 @@ import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import com.vertyll.festival.catalog.OptionValue;
-import com.vertyll.festival.common.InvalidRequestException;
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.LocalizedText;
-import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.ObjectReference;
 
 @Document("product")
@@ -84,14 +84,14 @@ record ProductDocument(
 
     List<String> valueCodesFor(Map<String, String> selection) {
         if (selection.size() != options.size()) {
-            throw new InvalidRequestException(MessageKeys.PRODUCT_OPTIONS_INCOMPLETE, Map.of("product", name));
+            throw new ApiException(ErrorCode.PRODUCT_OPTIONS_INCOMPLETE, Map.of("product", name));
         }
         List<String> valueCodes = new ArrayList<>(options.size());
         for (ProductOption option : options) {
             String valueCode = selection.get(option.code());
             if (valueCode == null || option.values().stream().noneMatch(value -> value.code().equals(valueCode))) {
-                throw new InvalidRequestException(
-                    MessageKeys.PRODUCT_OPTION_VALUE_INVALID,
+                throw new ApiException(
+                    ErrorCode.PRODUCT_OPTION_VALUE_INVALID,
                     Map.of("product", name, "option", option.name())
                 );
             }

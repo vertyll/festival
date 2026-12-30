@@ -7,9 +7,9 @@ import org.bson.types.ObjectId;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Service;
 
-import com.vertyll.festival.common.MessageKeys;
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.MongoQueries;
-import com.vertyll.festival.common.NotFoundException;
 
 import lombok.RequiredArgsConstructor;
 
@@ -46,6 +46,6 @@ class SponsorService {
     }
 
     private SponsorDocument get(ObjectId id) {
-        return repository.findById(id).orElseThrow(() -> new NotFoundException(MessageKeys.SPONSOR_NOT_FOUND));
+        return repository.findById(id).orElseThrow(() -> new ApiException(ErrorCode.SPONSOR_NOT_FOUND));
     }
 }

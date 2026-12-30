@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import com.vertyll.festival.IntegrationTest;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.MessageKeys;
 
 import com.jayway.jsonpath.JsonPath;
@@ -261,7 +262,9 @@ class CatalogIT {
                               }
                               """
             )
-        ).andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value(MessageKeys.PRODUCT_VARIANTS_MISMATCH));
+        )
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value(ErrorCode.PRODUCT_VARIANTS_MISMATCH.key()));
     }
 
     @Test
@@ -291,7 +294,7 @@ class CatalogIT {
             )
         )
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value(MessageKeys.INVALID_FORM))
+            .andExpect(jsonPath("$.code").value(ErrorCode.INVALID_FORM.key()))
             .andExpect(jsonPath("$.errors['translations[1].name'].code").value(MessageKeys.REQUIRED));
         mvc.perform(
             asAdmin(post("/admin/stages")).content(
@@ -380,6 +383,7 @@ class CatalogIT {
             .andExpect(jsonPath("$.items[*].name").value(contains("Strona C", "Strona B")))
             .andExpect(jsonPath("$.total").value(3))
             .andExpect(header().stringValues("Vary", hasItem("Prefer")))
+            .andExpect(header().string("Preference-Applied", "return=total-count"))
             .andExpect(jsonPath("$.prev").doesNotExist())
             .andReturn()
             .getResponse()
@@ -387,6 +391,7 @@ class CatalogIT {
         mvc.perform(get(follow(first, "$.next", "http://localhost:3000/api")))
             .andExpect(jsonPath("$.items[*].name").value(contains("Strona A")))
             .andExpect(jsonPath("$.total").doesNotExist())
+            .andExpect(header().doesNotExist("Preference-Applied"))
             .andExpect(jsonPath("$.next").doesNotExist());
         // The products cost the same, so their order rests on the identifier.
         String cheapest = mvc.perform(get("/products?q=strona&limit=2&sort=price"))

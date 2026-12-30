@@ -15,9 +15,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.Language;
-import com.vertyll.festival.common.MessageKeys;
-import com.vertyll.festival.common.NotFoundException;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.headers.Header;
@@ -72,8 +72,7 @@ class TranslationPublicController {
         @PathVariable String language,
         @RequestParam(required = false) @Nullable CatalogPart part
     ) {
-        Language chosen =
-                Language.fromCode(language).orElseThrow(() -> new NotFoundException(MessageKeys.LANGUAGE_NOT_FOUND));
+        Language chosen = Language.fromCode(language).orElseThrow(() -> new ApiException(ErrorCode.LANGUAGE_NOT_FOUND));
         Map<String, String> messages = part == null ? service.messages(chosen) : service.messages(chosen, part);
         return ResponseEntity.ok()
             .cacheControl(CacheControl.noCache())

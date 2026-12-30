@@ -12,9 +12,9 @@ import java.util.stream.Collectors;
 import org.bson.types.ObjectId;
 import org.jspecify.annotations.Nullable;
 
-import com.vertyll.festival.common.InvalidRequestException;
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.Language;
-import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.Reference;
 
 final class CategoryTree {
@@ -67,10 +67,10 @@ final class CategoryTree {
             return;
         }
         if (!byId.containsKey(parentId)) {
-            throw new InvalidRequestException(MessageKeys.CATEGORY_PARENT_NOT_FOUND);
+            throw new ApiException(ErrorCode.CATEGORY_PARENT_NOT_FOUND);
         }
         if (pathTo(parentId).stream().anyMatch(ancestor -> ancestor.id().equals(id))) {
-            throw new InvalidRequestException(MessageKeys.CATEGORY_CYCLE);
+            throw new ApiException(ErrorCode.CATEGORY_CYCLE);
         }
     }
 

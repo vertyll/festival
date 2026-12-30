@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.RequestBuilder;
 
 import com.vertyll.festival.IntegrationTest;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.MessageKeys;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -79,7 +80,7 @@ class TranslationsIT {
     void aMessageWithADefaultCannotBeEmpty() throws Exception {
         mvc.perform(update(REQUIRED_PATH, "pl", " "))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_EMPTY))
+            .andExpect(jsonPath("$.code").value(ErrorCode.TRANSLATION_EMPTY.key()))
             .andExpect(jsonPath("$.args.language").value("pl"));
     }
 
@@ -103,7 +104,7 @@ class TranslationsIT {
             .andExpect(jsonPath("$.translations[1].customized").value(false));
         mvc.perform(delete(REQUIRED_PATH + "/xx").with(admin()).with(csrf()))
             .andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.code").value(MessageKeys.LANGUAGE_NOT_FOUND));
+            .andExpect(jsonPath("$.code").value(ErrorCode.LANGUAGE_NOT_FOUND.key()));
         mvc.perform(get("/translations/en"))
             .andExpect(jsonPath("$.entries['validation.required']").value("This field is required."));
     }
@@ -112,7 +113,7 @@ class TranslationsIT {
     void placeholdersMissingFromDefaultMessageAreRejected() throws Exception {
         mvc.perform(update(TOO_LONG_PATH, "en", "At most {max} characters, {unknown}"))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_UNKNOWN_PLACEHOLDERS))
+            .andExpect(jsonPath("$.code").value(ErrorCode.TRANSLATION_UNKNOWN_PLACEHOLDERS.key()))
             .andExpect(jsonPath("$.args.language").value("en"))
             .andExpect(jsonPath("$.args.placeholders").value("{unknown}"));
     }
@@ -121,7 +122,7 @@ class TranslationsIT {
     void aPluralWithoutEveryFormOfItsLanguageIsRejected() throws Exception {
         mvc.perform(update(TOO_LONG_PATH, "pl", "{max, plural, one {#} other {#}}"))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_PLURAL_FORMS))
+            .andExpect(jsonPath("$.code").value(ErrorCode.TRANSLATION_PLURAL_FORMS.key()))
             .andExpect(jsonPath("$.args.forms").value("one, few, many, other"));
     }
 
@@ -131,7 +132,7 @@ class TranslationsIT {
 
         mvc.perform(update(termsPath, "pl", "Inne warunki"))
             .andExpect(status().isConflict())
-            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_LOCKED));
+            .andExpect(jsonPath("$.code").value(ErrorCode.TRANSLATION_LOCKED.key()));
         mvc.perform(delete(termsPath + "/pl").with(admin()).with(csrf())).andExpect(status().isConflict());
         mvc.perform(
             importFile(
@@ -150,7 +151,7 @@ class TranslationsIT {
             )
         )
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_IMPORT_REJECTED))
+            .andExpect(jsonPath("$.code").value(ErrorCode.TRANSLATION_IMPORT_REJECTED.key()))
             .andExpect(
                 jsonPath("$.args.rejections[*].code").value(
                     contains(MessageKeys.TRANSLATION_IMPORT_LOCKED_KEY, MessageKeys.TRANSLATION_IMPORT_LOCKED_KEY)
@@ -194,7 +195,7 @@ class TranslationsIT {
             )
         )
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_IMPORT_REJECTED))
+            .andExpect(jsonPath("$.code").value(ErrorCode.TRANSLATION_IMPORT_REJECTED.key()))
             .andExpect(jsonPath("$.args.count").value(1))
             .andExpect(jsonPath("$.args.rejections[0].code").value(MessageKeys.TRANSLATION_IMPORT_UNKNOWN_KEY))
             .andExpect(jsonPath("$.args.rejections[0].row").value(3))

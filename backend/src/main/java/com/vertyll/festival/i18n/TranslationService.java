@@ -21,12 +21,10 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.vertyll.festival.common.ConflictException;
-import com.vertyll.festival.common.InvalidRequestException;
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.LocalizedText;
-import com.vertyll.festival.common.MessageKeys;
-import com.vertyll.festival.common.NotFoundException;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -80,18 +78,18 @@ class TranslationService implements SmartInitializingSingleton {
     TranslationResponse customize(String key, Language language, String message) {
         TranslationDocument current = findUnlocked(key);
         if (message.isBlank()) {
-            throw new InvalidRequestException(MessageKeys.TRANSLATION_EMPTY, Map.of(LANGUAGE, language.code()));
+            throw new ApiException(ErrorCode.TRANSLATION_EMPTY, Map.of(LANGUAGE, language.code()));
         }
         IcuMessages.requiredPluralForms(language.code(), message).ifPresent(forms -> {
-            throw new InvalidRequestException(
-                MessageKeys.TRANSLATION_PLURAL_FORMS,
+            throw new ApiException(
+                ErrorCode.TRANSLATION_PLURAL_FORMS,
                 Map.of(LANGUAGE, language.code(), "forms", forms)
             );
         });
         Set<String> unknown = unknownPlaceholders(message, current);
         if (!unknown.isEmpty()) {
-            throw new InvalidRequestException(
-                MessageKeys.TRANSLATION_UNKNOWN_PLACEHOLDERS,
+            throw new ApiException(
+                ErrorCode.TRANSLATION_UNKNOWN_PLACEHOLDERS,
                 Map.of(LANGUAGE, language.code(), "placeholders", String.join(", ", unknown))
             );
         }
@@ -112,8 +110,8 @@ class TranslationService implements SmartInitializingSingleton {
                 repository.findAll().stream().collect(Collectors.toMap(TranslationDocument::key, Function.identity()));
         List<RejectedTranslation> rejections = TranslationImportCheck.rejections(rows, current);
         if (!rejections.isEmpty()) {
-            throw new InvalidRequestException(
-                MessageKeys.TRANSLATION_IMPORT_REJECTED,
+            throw new ApiException(
+                ErrorCode.TRANSLATION_IMPORT_REJECTED,
                 Map.of("count", rejections.size(), "rejections", rejections)
             );
         }
@@ -161,9 +159,9 @@ class TranslationService implements SmartInitializingSingleton {
 
     private TranslationDocument findUnlocked(String key) {
         TranslationDocument translation =
-                repository.findById(key).orElseThrow(() -> new NotFoundException(MessageKeys.TRANSLATION_NOT_FOUND));
+                repository.findById(key).orElseThrow(() -> new ApiException(ErrorCode.TRANSLATION_NOT_FOUND));
         if (translation.isLocked()) {
-            throw new ConflictException(MessageKeys.TRANSLATION_LOCKED);
+            throw new ApiException(ErrorCode.TRANSLATION_LOCKED);
         }
         return translation;
     }

@@ -7,10 +7,10 @@ import org.bson.types.ObjectId;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.LocalizedText;
-import com.vertyll.festival.common.MessageKeys;
-import com.vertyll.festival.common.NotFoundException;
 
 import lombok.RequiredArgsConstructor;
 
@@ -47,6 +47,6 @@ class AttributeService {
     }
 
     private AttributeDocument get(ObjectId id) {
-        return repository.findById(id).orElseThrow(() -> new NotFoundException(MessageKeys.ATTRIBUTE_NOT_FOUND));
+        return repository.findById(id).orElseThrow(() -> new ApiException(ErrorCode.ATTRIBUTE_NOT_FOUND));
     }
 }

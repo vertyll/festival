@@ -5,7 +5,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.data.domain.Sort;
 
-import com.vertyll.festival.common.InvalidRequestException;
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -30,6 +31,7 @@ class ProductSortTest {
         }
     )
     void aFieldOneMayNotSortByIsRefused(String fields) {
-        assertThatExceptionOfType(InvalidRequestException.class).isThrownBy(() -> ProductSort.parse(fields));
+        assertThatExceptionOfType(ApiException.class).isThrownBy(() -> ProductSort.parse(fields))
+            .withMessage(ErrorCode.INVALID_VALUE.key());
     }
 }

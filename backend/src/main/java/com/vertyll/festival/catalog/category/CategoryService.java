@@ -10,10 +10,10 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.LocalizedText;
-import com.vertyll.festival.common.MessageKeys;
-import com.vertyll.festival.common.NotFoundException;
 import com.vertyll.festival.common.ObjectReference;
 import com.vertyll.festival.common.Reference;
 
@@ -77,7 +77,7 @@ public class CategoryService {
     }
 
     private CategoryDocument get(ObjectId id) {
-        return repository.findById(id).orElseThrow(() -> new NotFoundException(MessageKeys.CATEGORY_NOT_FOUND));
+        return repository.findById(id).orElseThrow(() -> new ApiException(ErrorCode.CATEGORY_NOT_FOUND));
     }
 
 }

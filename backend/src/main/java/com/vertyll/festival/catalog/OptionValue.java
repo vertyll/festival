@@ -4,9 +4,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import com.vertyll.festival.common.InvalidRequestException;
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.LocalizedText;
-import com.vertyll.festival.common.MessageKeys;
 
 public record OptionValue(String code, LocalizedText label) {
 
@@ -14,7 +14,7 @@ public record OptionValue(String code, LocalizedText label) {
         Set<String> codes = new HashSet<>();
         for (OptionValue value : values) {
             if (!codes.add(value.code())) {
-                throw new InvalidRequestException(MessageKeys.OPTION_VALUE_DUPLICATED);
+                throw new ApiException(ErrorCode.OPTION_VALUE_DUPLICATED);
             }
         }
     }

@@ -14,9 +14,9 @@ import org.springframework.stereotype.Service;
 import com.vertyll.festival.catalog.product.ProductCardResponse;
 import com.vertyll.festival.catalog.product.ProductCatalog;
 import com.vertyll.festival.catalog.product.ProductDeletedEvent;
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.Language;
-import com.vertyll.festival.common.MessageKeys;
-import com.vertyll.festival.common.NotFoundException;
 
 import lombok.RequiredArgsConstructor;
 
@@ -42,7 +42,7 @@ class WishlistService {
 
     void add(String customerId, ObjectId productId) {
         if (!catalog.exists(productId)) {
-            throw new NotFoundException(MessageKeys.PRODUCT_NOT_FOUND);
+            throw new ApiException(ErrorCode.PRODUCT_NOT_FOUND);
         }
         mongo.upsert(
             entry(customerId, productId),

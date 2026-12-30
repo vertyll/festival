@@ -13,8 +13,8 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.vertyll.festival.common.InvalidRequestException;
-import com.vertyll.festival.common.MessageKeys;
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 
 import lombok.RequiredArgsConstructor;
 import software.amazon.awssdk.core.sync.RequestBody;
@@ -33,13 +33,10 @@ class ImageUploadService {
 
     List<String> upload(List<MultipartFile> files) {
         if (files.isEmpty()) {
-            throw new InvalidRequestException(MessageKeys.MEDIA_NO_FILES);
+            throw new ApiException(ErrorCode.MEDIA_NO_FILES);
         }
         if (files.size() > properties.maxFilesPerUpload()) {
-            throw new InvalidRequestException(
-                MessageKeys.MEDIA_TOO_MANY_FILES,
-                Map.of("max", properties.maxFilesPerUpload())
-            );
+            throw new ApiException(ErrorCode.MEDIA_TOO_MANY_FILES, Map.of("max", properties.maxFilesPerUpload()));
         }
         List<ValidatedImage> images = files.stream().map(this::validate).toList();
         return images.stream().map(this::store).toList();
@@ -47,14 +44,14 @@ class ImageUploadService {
 
     private ValidatedImage validate(MultipartFile file) {
         if (file.isEmpty() || file.getSize() > properties.maxFileSize().toBytes()) {
-            throw new InvalidRequestException(
-                MessageKeys.MEDIA_FILE_TOO_LARGE,
+            throw new ApiException(
+                ErrorCode.MEDIA_FILE_TOO_LARGE,
                 Map.of("maxMegabytes", properties.maxFileSize().toMegabytes())
             );
         }
         byte[] content = read(file);
-        ImageType type = ImageType.detect(content)
-            .orElseThrow(() -> new InvalidRequestException(MessageKeys.MEDIA_UNSUPPORTED_TYPE));
+        ImageType type =
+                ImageType.detect(content).orElseThrow(() -> new ApiException(ErrorCode.MEDIA_UNSUPPORTED_TYPE));
         return new ValidatedImage(ByteBuffer.wrap(content).asReadOnlyBuffer(), type);
     }
 

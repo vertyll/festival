@@ -28,10 +28,9 @@ import org.springframework.stereotype.Service;
 import com.vertyll.festival.catalog.product.InsufficientStockException;
 import com.vertyll.festival.catalog.product.OrderableProduct;
 import com.vertyll.festival.catalog.product.ProductCatalog;
-import com.vertyll.festival.common.FeatureUnavailableException;
-import com.vertyll.festival.common.InvalidRequestException;
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.Language;
-import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.Money;
 import com.vertyll.festival.common.MongoQueries;
 import com.vertyll.festival.common.SearchPatterns;
@@ -98,7 +97,7 @@ class OrderService {
         Optional<OrderDocument> order =
                 repository.findByCustomerIdAndIdempotencyKey(customerId, repeatable.key().toString());
         if (order.isPresent() && !repeatable.fingerprint().equals(order.get().requestFingerprint())) {
-            throw new InvalidRequestException(MessageKeys.IDEMPOTENCY_KEY_REUSED);
+            throw new ApiException(ErrorCode.IDEMPOTENCY_KEY_REUSED);
         }
         return order;
     }
@@ -109,7 +108,7 @@ class OrderService {
         @Nullable RepeatableRequest repeatable
     ) {
         if (!properties.checkoutEnabled()) {
-            throw new FeatureUnavailableException(MessageKeys.CHECKOUT_DISABLED);
+            throw new ApiException(ErrorCode.CHECKOUT_DISABLED);
         }
         List<CartLine> cart = resolve(mergeItems(request.items()));
         List<CartLine> reserved = new ArrayList<>(cart.size());
@@ -203,10 +202,7 @@ class OrderService {
                 )
             );
         if (cart.values().stream().anyMatch(quantity -> quantity > PlaceOrderRequest.MAX_QUANTITY)) {
-            throw new InvalidRequestException(
-                MessageKeys.CART_QUANTITY_TOO_LARGE,
-                Map.of("max", PlaceOrderRequest.MAX_QUANTITY)
-            );
+            throw new ApiException(ErrorCode.CART_QUANTITY_TOO_LARGE, Map.of("max", PlaceOrderRequest.MAX_QUANTITY));
         }
         return cart;
     }
@@ -217,7 +213,7 @@ class OrderService {
         return cart.entrySet().stream().map(entry -> {
             OrderableProduct product = products.get(entry.getKey().productId());
             if (product == null) {
-                throw new InvalidRequestException(MessageKeys.CART_PRODUCT_UNAVAILABLE);
+                throw new ApiException(ErrorCode.CART_PRODUCT_UNAVAILABLE);
             }
             return new CartLine(product, product.valueCodesFor(entry.getKey().selectedOptions()), entry.getValue());
         }).toList();

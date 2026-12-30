@@ -5,8 +5,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.vertyll.festival.TestTexts;
-import com.vertyll.festival.common.InvalidRequestException;
-import com.vertyll.festival.common.MessageKeys;
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -47,9 +47,8 @@ class ProductVariantsTest {
         List<ProductOption> options = List.of(SIZE);
         List<ProductVariant> variants = List.of(new ProductVariant(List.of("s"), 1));
 
-        assertThatThrownBy(() -> ProductVariants.validate(options, variants))
-            .isInstanceOf(InvalidRequestException.class)
-            .hasMessage(MessageKeys.PRODUCT_VARIANTS_MISMATCH);
+        assertThatThrownBy(() -> ProductVariants.validate(options, variants)).isInstanceOf(ApiException.class)
+            .hasMessage(ErrorCode.PRODUCT_VARIANTS_MISMATCH.key());
     }
 
     @Test
@@ -61,8 +60,8 @@ class ProductVariantsTest {
             new ProductVariant(List.of("xl"), 1)
         );
 
-        assertThatThrownBy(() -> ProductVariants.validate(options, variants))
-            .isInstanceOf(InvalidRequestException.class);
+        assertThatThrownBy(() -> ProductVariants.validate(options, variants)).isInstanceOf(ApiException.class)
+            .hasMessage(ErrorCode.PRODUCT_VARIANTS_MISMATCH.key());
     }
 
     @Test
@@ -74,9 +73,8 @@ class ProductVariantsTest {
             new ProductVariant(List.of("m"), 1)
         );
 
-        assertThatThrownBy(() -> ProductVariants.validate(options, variants))
-            .isInstanceOf(InvalidRequestException.class)
-            .hasMessage(MessageKeys.PRODUCT_VARIANT_DUPLICATED);
+        assertThatThrownBy(() -> ProductVariants.validate(options, variants)).isInstanceOf(ApiException.class)
+            .hasMessage(ErrorCode.PRODUCT_VARIANT_DUPLICATED.key());
     }
 
     @Test
@@ -85,9 +83,8 @@ class ProductVariantsTest {
                 List.of(SIZE, new ProductOption("size", TestTexts.text("Rozmiar"), TestTexts.values("l")));
         List<ProductVariant> variants = List.of();
 
-        assertThatThrownBy(() -> ProductVariants.validate(options, variants))
-            .isInstanceOf(InvalidRequestException.class)
-            .hasMessage(MessageKeys.PRODUCT_OPTION_DUPLICATED);
+        assertThatThrownBy(() -> ProductVariants.validate(options, variants)).isInstanceOf(ApiException.class)
+            .hasMessage(ErrorCode.PRODUCT_OPTION_DUPLICATED.key());
     }
 
     @Test
@@ -96,9 +93,8 @@ class ProductVariantsTest {
                 List.of(new ProductOption("size", TestTexts.text("Rozmiar"), TestTexts.values("s", "s")));
         List<ProductVariant> variants = List.of();
 
-        assertThatThrownBy(() -> ProductVariants.validate(options, variants))
-            .isInstanceOf(InvalidRequestException.class)
-            .hasMessage(MessageKeys.OPTION_VALUE_DUPLICATED);
+        assertThatThrownBy(() -> ProductVariants.validate(options, variants)).isInstanceOf(ApiException.class)
+            .hasMessage(ErrorCode.OPTION_VALUE_DUPLICATED.key());
     }
 
     @Test
@@ -121,7 +117,7 @@ class ProductVariantsTest {
             )
         );
 
-        assertThatThrownBy(() -> ProductVariants.combinations(options)).isInstanceOf(InvalidRequestException.class)
-            .hasMessage(MessageKeys.PRODUCT_TOO_MANY_VARIANTS);
+        assertThatThrownBy(() -> ProductVariants.combinations(options)).isInstanceOf(ApiException.class)
+            .hasMessage(ErrorCode.PRODUCT_TOO_MANY_VARIANTS.key());
     }
 }

@@ -6,8 +6,8 @@ import java.util.Map;
 
 import org.springframework.data.domain.Sort;
 
-import com.vertyll.festival.common.InvalidRequestException;
-import com.vertyll.festival.common.MessageKeys;
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 
 /** The order of a list of products, as a client asks for it: its fields, each with {@code -} before it to descend. */
 final class ProductSort {
@@ -29,7 +29,7 @@ final class ProductSort {
             boolean descending = field.startsWith("-");
             String property = PROPERTIES.get(descending || field.startsWith("+") ? field.substring(1) : field);
             if (property == null) {
-                throw new InvalidRequestException(MessageKeys.INVALID_VALUE);
+                throw new ApiException(ErrorCode.INVALID_VALUE);
             }
             last = descending ? Sort.Direction.DESC : Sort.Direction.ASC;
             orders.add(new Sort.Order(last, property));

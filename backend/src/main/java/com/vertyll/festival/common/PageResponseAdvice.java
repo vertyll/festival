@@ -12,7 +12,10 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 
 import com.vertyll.festival.common.paging.TotalCount;
 
-/** Tells a cache that a page with the total is not the answer to who did not ask for it. */
+/**
+ * Says which preference the page honors (RFC 7240), and tells a cache that a page with the total is not the answer to
+ * who did not ask for it.
+ */
 @RestControllerAdvice
 class PageResponseAdvice implements ResponseBodyAdvice<PageResponse<?>> {
 
@@ -31,6 +34,9 @@ class PageResponseAdvice implements ResponseBodyAdvice<PageResponse<?>> {
         ServerHttpResponse response
     ) {
         response.getHeaders().add(HttpHeaders.VARY, TotalCount.PREFER);
+        if (body != null && body.total() != null) {
+            response.getHeaders().set(TotalCount.PREFERENCE_APPLIED, TotalCount.PREFERENCE);
+        }
         return body;
     }
 }

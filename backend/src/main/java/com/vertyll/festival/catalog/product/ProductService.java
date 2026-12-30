@@ -17,12 +17,11 @@ import org.springframework.stereotype.Service;
 
 import com.vertyll.festival.catalog.category.CategoryDeletedEvent;
 import com.vertyll.festival.catalog.category.CategoryService;
-import com.vertyll.festival.common.InvalidRequestException;
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.LocalizedText;
-import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.MongoQueries;
-import com.vertyll.festival.common.NotFoundException;
 import com.vertyll.festival.common.ObjectReference;
 import com.vertyll.festival.common.Reference;
 import com.vertyll.festival.common.SearchPatterns;
@@ -126,11 +125,11 @@ class ProductService {
 
     private void requireCategoryExists(@Nullable ObjectId categoryId) {
         if (categoryId != null && !categories.exists(categoryId)) {
-            throw new InvalidRequestException(MessageKeys.PRODUCT_CATEGORY_NOT_FOUND);
+            throw new ApiException(ErrorCode.PRODUCT_CATEGORY_NOT_FOUND);
         }
     }
 
     private ProductDocument get(ObjectId id) {
-        return repository.findById(id).orElseThrow(() -> new NotFoundException(MessageKeys.PRODUCT_NOT_FOUND));
+        return repository.findById(id).orElseThrow(() -> new ApiException(ErrorCode.PRODUCT_NOT_FOUND));
     }
 }

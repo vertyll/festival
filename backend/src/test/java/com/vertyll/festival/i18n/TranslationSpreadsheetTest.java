@@ -13,9 +13,9 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 
-import com.vertyll.festival.common.InvalidRequestException;
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.LocalizedText;
-import com.vertyll.festival.common.MessageKeys;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -71,8 +71,8 @@ class TranslationSpreadsheetTest {
         );
 
         assertThatThrownBy(() -> TranslationSpreadsheet.read(new ByteArrayInputStream(file)))
-            .isInstanceOfSatisfying(InvalidRequestException.class, error -> {
-                assertThat(error.messageKey()).isEqualTo(MessageKeys.TRANSLATION_IMPORT_INVALID_HEADER);
+            .isInstanceOfSatisfying(ApiException.class, error -> {
+                assertThat(error.errorCode()).isEqualTo(ErrorCode.TRANSLATION_IMPORT_INVALID_HEADER);
                 assertThat(error.messageArgs()).containsEntry("expected", "key, pl, en");
             });
     }
@@ -100,8 +100,8 @@ class TranslationSpreadsheetTest {
         byte[] file = "key;pl;en".getBytes(StandardCharsets.UTF_8);
 
         assertThatThrownBy(() -> TranslationSpreadsheet.read(new ByteArrayInputStream(file))).isInstanceOfSatisfying(
-            InvalidRequestException.class,
-            error -> assertThat(error.messageKey()).isEqualTo(MessageKeys.TRANSLATION_IMPORT_INVALID_FILE)
+            ApiException.class,
+            error -> assertThat(error.errorCode()).isEqualTo(ErrorCode.TRANSLATION_IMPORT_INVALID_FILE)
         );
     }
 

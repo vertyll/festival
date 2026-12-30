@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.vertyll.festival.common.InvalidRequestException;
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.MessageKeys;
 
@@ -36,8 +37,8 @@ class AccountLanguageController {
         if (!(authentication.getCredentials() instanceof Jwt accessToken)) {
             throw new IllegalStateException("An API request is authorized by an access token");
         }
-        Language language = Language.fromCode(request.language())
-            .orElseThrow(() -> new InvalidRequestException(MessageKeys.INVALID_VALUE));
+        Language language =
+                Language.fromCode(request.language()).orElseThrow(() -> new ApiException(ErrorCode.INVALID_VALUE));
         account.keepLanguage(accessToken, language);
         return new LanguageResponse(language.code());
     }

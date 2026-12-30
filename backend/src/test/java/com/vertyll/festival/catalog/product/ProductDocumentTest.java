@@ -9,8 +9,8 @@ import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Test;
 
 import com.vertyll.festival.TestTexts;
-import com.vertyll.festival.common.InvalidRequestException;
-import com.vertyll.festival.common.MessageKeys;
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -42,16 +42,16 @@ class ProductDocumentTest {
     void incompleteSelectionIsRejected() {
         Map<String, String> selection = Map.of("size", "m");
 
-        assertThatThrownBy(() -> T_SHIRT.valueCodesFor(selection)).isInstanceOf(InvalidRequestException.class)
-            .hasMessage(MessageKeys.PRODUCT_OPTIONS_INCOMPLETE);
+        assertThatThrownBy(() -> T_SHIRT.valueCodesFor(selection)).isInstanceOf(ApiException.class)
+            .hasMessage(ErrorCode.PRODUCT_OPTIONS_INCOMPLETE.key());
     }
 
     @Test
     void valueOutsideOptionIsRejected() {
         Map<String, String> selection = Map.of("size", "xl", "color", "black");
 
-        assertThatThrownBy(() -> T_SHIRT.valueCodesFor(selection)).isInstanceOf(InvalidRequestException.class)
-            .hasMessage(MessageKeys.PRODUCT_OPTION_VALUE_INVALID);
+        assertThatThrownBy(() -> T_SHIRT.valueCodesFor(selection)).isInstanceOf(ApiException.class)
+            .hasMessage(ErrorCode.PRODUCT_OPTION_VALUE_INVALID.key());
     }
 
     @Test

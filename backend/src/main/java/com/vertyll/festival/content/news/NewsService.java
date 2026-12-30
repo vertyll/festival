@@ -8,10 +8,10 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Service;
 
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.Language;
-import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.MongoQueries;
-import com.vertyll.festival.common.NotFoundException;
 
 import lombok.RequiredArgsConstructor;
 
@@ -51,6 +51,6 @@ class NewsService {
     }
 
     private NewsDocument get(ObjectId id) {
-        return repository.findById(id).orElseThrow(() -> new NotFoundException(MessageKeys.NEWS_NOT_FOUND));
+        return repository.findById(id).orElseThrow(() -> new ApiException(ErrorCode.NEWS_NOT_FOUND));
     }
 }

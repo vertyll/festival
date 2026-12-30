@@ -6,7 +6,8 @@ import java.util.List;
 import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Test;
 
-import com.vertyll.festival.common.InvalidRequestException;
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.Reference;
 
@@ -35,15 +36,16 @@ class CategoryTreeTest {
 
     @Test
     void categoryCannotBecomeChildOfItsDescendant() {
-        assertThatThrownBy(() -> TREE.validateParent(CLOTHES, T_SHIRTS)).isInstanceOf(InvalidRequestException.class);
+        assertThatThrownBy(() -> TREE.validateParent(CLOTHES, T_SHIRTS)).isInstanceOf(ApiException.class)
+            .hasMessage(ErrorCode.CATEGORY_CYCLE.key());
     }
 
     @Test
     void parentMustExist() {
         ObjectId missingParent = new ObjectId();
 
-        assertThatThrownBy(() -> TREE.validateParent(T_SHIRTS, missingParent))
-            .isInstanceOf(InvalidRequestException.class);
+        assertThatThrownBy(() -> TREE.validateParent(T_SHIRTS, missingParent)).isInstanceOf(ApiException.class)
+            .hasMessage(ErrorCode.CATEGORY_PARENT_NOT_FOUND.key());
     }
 
     @Test

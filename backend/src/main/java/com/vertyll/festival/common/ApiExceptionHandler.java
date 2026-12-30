@@ -41,13 +41,13 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     ProblemDetail handleApiException(ApiException exception, Language language) {
-        return Problems.of(exception.status(), exception.messageKey(), inLanguage(exception.messageArgs(), language));
+        return Problems.of(exception.errorCode(), inLanguage(exception.messageArgs(), language));
     }
 
     @ExceptionHandler(DuplicateKeyException.class)
     ProblemDetail handleDuplicateKey(DuplicateKeyException exception) {
         log.debug("Unique index violation in MongoDB", exception);
-        return Problems.of(HttpStatus.CONFLICT, MessageKeys.DUPLICATE_ENTRY, Map.of());
+        return Problems.of(ErrorCode.DUPLICATE_ENTRY);
     }
 
     @Override
@@ -68,7 +68,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                     LinkedHashMap::new
                 )
             );
-        ProblemDetail problem = Problems.of(status, MessageKeys.INVALID_FORM, Map.of());
+        ProblemDetail problem = Problems.of(ErrorCode.INVALID_FORM);
         problem.setProperty(ERRORS_PROPERTY, errors);
         return handleExceptionInternal(exception, problem, headers, status, request);
     }
@@ -97,8 +97,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     ) {
         if (body instanceof ProblemDetail problem && !hasCode(problem)) {
             problem.setDetail(null);
-            problem.setProperty(Problems.CODE, MessageKeys.HTTP_STATUS_PREFIX + statusCode.value());
-            problem.setProperty(Problems.ARGS, Map.of());
+            Problems.withCodeOfStatus(problem, statusCode);
         }
         return super.handleExceptionInternal(exception, body, headers, statusCode, request);
     }

@@ -17,10 +17,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.ListResponse;
-import com.vertyll.festival.common.MessageKeys;
-import com.vertyll.festival.common.NotFoundException;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -80,6 +80,6 @@ class TranslationAdminController {
     }
 
     private static Language languageOf(String code) {
-        return Language.fromCode(code).orElseThrow(() -> new NotFoundException(MessageKeys.LANGUAGE_NOT_FOUND));
+        return Language.fromCode(code).orElseThrow(() -> new ApiException(ErrorCode.LANGUAGE_NOT_FOUND));
     }
 }

@@ -10,11 +10,10 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 
-import com.vertyll.festival.common.InvalidRequestException;
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.Language;
-import com.vertyll.festival.common.MessageKeys;
 import com.vertyll.festival.common.MongoQueries;
-import com.vertyll.festival.common.NotFoundException;
 import com.vertyll.festival.common.ObjectReference;
 import com.vertyll.festival.common.Reference;
 import com.vertyll.festival.lineup.stage.StageDeletedEvent;
@@ -79,11 +78,11 @@ class ArtistService {
 
     private void requireStageExists(@Nullable ObjectId stageId) {
         if (stageId != null && !stages.exists(stageId)) {
-            throw new InvalidRequestException(MessageKeys.ARTIST_STAGE_NOT_FOUND);
+            throw new ApiException(ErrorCode.ARTIST_STAGE_NOT_FOUND);
         }
     }
 
     private ArtistDocument get(ObjectId id) {
-        return repository.findById(id).orElseThrow(() -> new NotFoundException(MessageKeys.ARTIST_NOT_FOUND));
+        return repository.findById(id).orElseThrow(() -> new ApiException(ErrorCode.ARTIST_NOT_FOUND));
     }
 }

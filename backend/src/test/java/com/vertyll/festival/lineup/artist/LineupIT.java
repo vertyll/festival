@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import com.vertyll.festival.IntegrationTest;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.MessageKeys;
 
 import com.jayway.jsonpath.JsonPath;
@@ -39,7 +40,7 @@ class LineupIT {
     void artistCannotPlayOnUnknownStage() throws Exception {
         mvc.perform(asAdmin(post("/admin/artists")).content(artist(new ObjectId().toHexString())))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value(MessageKeys.ARTIST_STAGE_NOT_FOUND));
+            .andExpect(jsonPath("$.code").value(ErrorCode.ARTIST_STAGE_NOT_FOUND.key()));
     }
 
     @Test

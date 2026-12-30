@@ -32,7 +32,8 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import com.vertyll.festival.IntegrationTest;
 import com.vertyll.festival.catalog.product.InsufficientStockException;
-import com.vertyll.festival.common.InvalidRequestException;
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 import com.vertyll.festival.common.Language;
 import com.vertyll.festival.common.ObjectReference;
 import com.vertyll.festival.shop.ShippingDetailsRequest;
@@ -272,8 +273,8 @@ class CheckoutIT {
         orders.place("klient", orderOf(mug, Map.of(), 1), key, Language.PL);
         PlaceOrderRequest other = orderOf(mug, Map.of(), 2);
 
-        assertThatThrownBy(() -> orders.place("klient", other, key, Language.PL))
-            .isInstanceOf(InvalidRequestException.class);
+        assertThatThrownBy(() -> orders.place("klient", other, key, Language.PL)).isInstanceOf(ApiException.class)
+            .hasMessage(ErrorCode.IDEMPOTENCY_KEY_REUSED.key());
         orders.place("inny klient", other, key, Language.PL);
 
         assertThat(stockOf(mug)).containsExactly(6);

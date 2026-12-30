@@ -10,8 +10,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.vertyll.festival.catalog.OptionValue;
-import com.vertyll.festival.common.InvalidRequestException;
-import com.vertyll.festival.common.MessageKeys;
+import com.vertyll.festival.common.ApiException;
+import com.vertyll.festival.common.ErrorCode;
 
 final class ProductVariants {
 
@@ -25,10 +25,10 @@ final class ProductVariants {
         List<List<String>> expected = combinations(options);
         Map<List<String>, ProductVariant> provided =
                 variants.stream().collect(Collectors.toMap(ProductVariant::valueCodes, Function.identity(), (_, _) -> {
-                    throw new InvalidRequestException(MessageKeys.PRODUCT_VARIANT_DUPLICATED);
+                    throw new ApiException(ErrorCode.PRODUCT_VARIANT_DUPLICATED);
                 }));
         if (!provided.keySet().equals(Set.copyOf(expected))) {
-            throw new InvalidRequestException(MessageKeys.PRODUCT_VARIANTS_MISMATCH);
+            throw new ApiException(ErrorCode.PRODUCT_VARIANTS_MISMATCH);
         }
         return expected.stream().map(combination -> Objects.requireNonNull(provided.get(combination))).toList();
     }
@@ -40,7 +40,7 @@ final class ProductVariants {
                 .flatMap(prefix -> option.values().stream().map(value -> append(prefix, value.code())))
                 .toList();
             if (result.size() > MAX_VARIANTS) {
-                throw new InvalidRequestException(MessageKeys.PRODUCT_TOO_MANY_VARIANTS, Map.of("max", MAX_VARIANTS));
+                throw new ApiException(ErrorCode.PRODUCT_TOO_MANY_VARIANTS, Map.of("max", MAX_VARIANTS));
             }
         }
         return result;
@@ -54,7 +54,7 @@ final class ProductVariants {
         Set<String> codes = new HashSet<>();
         for (ProductOption option : options) {
             if (!codes.add(option.code())) {
-                throw new InvalidRequestException(MessageKeys.PRODUCT_OPTION_DUPLICATED);
+                throw new ApiException(ErrorCode.PRODUCT_OPTION_DUPLICATED);
             }
             OptionValue.requireUniqueCodes(option.values());
         }
