@@ -20,7 +20,7 @@ export interface SelectedOption {
   value: string;
 }
 
-/** The orders of the last days and what they brought, without the cancelled ones. */
+/** The orders of the last days and what they brought, without the canceled ones. */
 export interface OrderStatistics {
   days: number;
   count: number;

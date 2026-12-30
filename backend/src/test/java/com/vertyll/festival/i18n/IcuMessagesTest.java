@@ -13,7 +13,7 @@ class IcuMessagesTest {
     }
 
     @Test
-    void recognisesBrokenSyntax() {
+    void recognizesBrokenSyntax() {
         assertThat(IcuMessages.isValid("{count, plural, one {x}")).isFalse();
         assertThat(IcuMessages.isValid("{count, plural, other {# x}}")).isTrue();
     }

@@ -22,8 +22,7 @@ class OpenApiModels {
 
     /**
      * A cursor is written as an address and read from a text, an identifier is a text; who asks, and in which language,
-     * is no parameter of an endpoint
-     * but comes with the request.
+     * is no parameter of an endpoint but comes with the request.
      */
     OpenApiModels() {
         SpringDocUtils.getConfig()
