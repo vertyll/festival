@@ -90,6 +90,11 @@ ui-tab-bar-levels {
   main {
     padding: 1rem;
   }
+
+  /* Over both levels of the tab bar, which stay in reach. */
+  app-cookie-banner {
+    --app-cookie-banner-offset: 8rem;
+  }
 }
 
 @media (width >= 48rem) {
