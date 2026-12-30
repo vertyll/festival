@@ -202,7 +202,7 @@
   "common.notFound.title": "This page could not be found",
   "common.orderLine": "{quantity, number} × {product} - {total}",
   "common.orderStatus.AWAITING_PAYMENT": "Awaiting payment",
-  "common.orderStatus.CANCELLED": "Cancelled",
+  "common.orderStatus.CANCELLED": "Canceled",
   "common.orderStatus.PAID": "Paid",
   "common.orderTotal": "Total: {total}",
   "common.pagination.first": "First page",
