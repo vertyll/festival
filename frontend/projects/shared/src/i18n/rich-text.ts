@@ -10,7 +10,7 @@ export interface RichSegment {
 
 const TAGGED = /<(b|strong|amount)>(.*?)<\/\1>/gs;
 
-/** A text of the catalogue cut at its `<b>`, `<strong>` and `<amount>`, which stand side by side, never nested. */
+/** A text of the catalog cut at its `<b>`, `<strong>` and `<amount>`, which stand side by side, never nested. */
 export function richSegments(text: string): RichSegment[] {
   const segments: RichSegment[] = [];
   let last = 0;

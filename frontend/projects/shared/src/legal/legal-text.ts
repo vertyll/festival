@@ -4,7 +4,7 @@ import { UiHeading, UiLink } from '@vertyll/ui/typography';
 import { EmailLinksPipe } from './email-links';
 
 /**
- * How many sections each document has: a heading and a paragraph, `h<n>` and `p<n>` of it in the catalogue. A document
+ * How many sections each document has: a heading and a paragraph, `h<n>` and `p<n>` of it in the catalog. A document
  * of one section is a paragraph alone.
  */
 const SECTIONS = { privacyPolicy: 8, termsOfUse: 6, regulations: 1, bagPolicy: 1 } as const;

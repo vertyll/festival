@@ -5,7 +5,7 @@ import { LIMITS } from './limits';
 import { LocalizedText } from './translations';
 
 // The rules the back end keeps too, so that a person learns at once what it would refuse. Each says what is wrong as
-// a message of the catalogue, under `message`; that of a text in both languages, under the language it is wrong in.
+// a message of the catalog, under `message`; that of a text in both languages, under the language it is wrong in.
 
 /** Why a value will not do, or nothing. */
 type Check = (text: string) => Message | undefined;

@@ -22,7 +22,7 @@ import {
 } from '@ngx-translate/core';
 import { provideUiLocale } from '@vertyll/ui/utilities';
 import { forkJoin } from 'rxjs';
-import { CatalogueLoader } from './i18n/catalogue-loader';
+import { CatalogLoader } from './i18n/catalog-loader';
 import { IcuMessageCompiler } from './i18n/icu-message-compiler';
 import { LanguageChoice } from './i18n/language-choice';
 import { languageInterceptor } from './i18n/language-interceptor';
@@ -50,7 +50,7 @@ export function provideFestival(client: LoginClient, routes: Routes): Environmen
     { provide: TitleStrategy, useExisting: PageTitle },
     { provide: LOGIN_CLIENT, useValue: client },
     provideTranslateService(),
-    provideTranslateLoader(CatalogueLoader),
+    provideTranslateLoader(CatalogLoader),
     provideTranslateCompiler(IcuMessageCompiler),
     provideMissingTranslationHandler(ReportingMissingTranslationHandler),
     // The texts and who is signed in, before the first page shows. `/me` brings the CSRF cookie too.

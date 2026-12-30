@@ -21,7 +21,7 @@ type ListSource = Resource<List | undefined> & { reload(): boolean };
 export class ListingPage {
   readonly source = input.required<ListSource>();
 
-  /** The heading, and what stands in place of an empty list, as keys of the catalogue. */
+  /** The heading, and what stands in place of an empty list, as keys of the catalog. */
   readonly heading = input.required<string>();
   readonly emptyText = input.required<string>();
 

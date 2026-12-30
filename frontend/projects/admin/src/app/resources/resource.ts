@@ -2,7 +2,7 @@ import { API } from '@festival/shared/api/api';
 
 /**
  * What the panel keeps lists of. Each has the same endpoints, `/api/admin/<kind>`, the same addresses, `/<kind>` and
- * `/<kind>/<id>`, and its texts under `admin.<kind>` in the catalogue.
+ * `/<kind>/<id>`, and its texts under `admin.<kind>` in the catalog.
  */
 export type ResourceKind = 'artists' | 'attributes' | 'categories' | 'news' | 'products' | 'sponsors' | 'stages';
 

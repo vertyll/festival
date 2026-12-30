@@ -5,21 +5,21 @@ import { map, Observable } from 'rxjs';
 import { API } from '../api/api';
 import { LOGIN_CLIENT } from '../keycloak';
 
-type Catalogue = Record<string, string>;
+type Catalog = Record<string, string>;
 
-interface CatalogueResponse {
-  entries: Catalogue;
+interface CatalogResponse {
+  entries: Catalog;
 }
 
-/** The part of the back end's catalogue this application shows: its own texts, and those both applications share. */
+/** The part of the back end's catalog this application shows: its own texts, and those both applications share. */
 @Injectable()
-export class CatalogueLoader implements TranslateLoader {
+export class CatalogLoader implements TranslateLoader {
   private readonly http = inject(HttpClient);
   private readonly part = inject(LOGIN_CLIENT);
 
-  getTranslation(language: string): Observable<Catalogue> {
+  getTranslation(language: string): Observable<Catalog> {
     return this.http
-      .get<CatalogueResponse>(`${API}/translations/${language}`, { params: { part: this.part.toUpperCase() } })
+      .get<CatalogResponse>(`${API}/translations/${language}`, { params: { part: this.part.toUpperCase() } })
       .pipe(map(({ entries }) => entries));
   }
 }

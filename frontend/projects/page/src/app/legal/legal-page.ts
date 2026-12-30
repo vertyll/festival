@@ -3,7 +3,7 @@ import { LegalDocument, LegalText } from '@festival/shared/legal/legal-text';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UiText } from '@vertyll/ui/typography';
 
-/** A policy or the rules, in the words of the catalogue. */
+/** A policy or the rules, in the words of the catalog. */
 @Component({
   selector: 'app-legal-page',
   imports: [LegalText, TranslatePipe, UiText],

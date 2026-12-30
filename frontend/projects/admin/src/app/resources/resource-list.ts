@@ -32,7 +32,7 @@ import { Resource, ResourceKind, urlOf } from './resource';
 
 /** What a list shows of each thing beside its name. */
 export interface ResourceColumn<T> {
-  /** A key of the catalogue. */
+  /** A key of the catalog. */
   readonly header: string;
   readonly text: (item: T) => string | null | undefined;
   readonly number?: boolean;
